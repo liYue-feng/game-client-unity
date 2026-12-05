@@ -16,19 +16,58 @@ public class StyleIndicator : MonoBehaviour
     [Tooltip("特殊资源滑块")]
     public Slider resourceSlider;
 
+    Text _caption;
+    Image[] _seals;
+
+    /// <summary>在战斗 HUD 上生成水墨印章条。手机切换按钮不在这里。</summary>
+    public static StyleIndicator CreateSealBar(Transform parent)
+    {
+        var host = new GameObject("StyleSealBar");
+        host.transform.SetParent(parent, false);
+        var rect = host.AddComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(24f, -24f);
+        rect.sizeDelta = new Vector2(360f, 72f);
+
+        var back = host.AddComponent<Image>();
+        back.sprite = PlaceholderSpriteFactory.CreateInkPanelSprite(360, 72);
+        back.color = ShuiMoPalette.AgedPaper;
+        back.raycastTarget = false;
+
+        var indicator = host.AddComponent<StyleIndicator>();
+        indicator.BuildSeals(host.transform);
+        indicator.Bind();
+        return indicator;
+    }
+
     private void Start()
     {
-        StyleManager.Instance.OnStyleChanged += OnStyleChanged;
-        StyleManager.Instance.OnSpecialResourceChanged += OnResourceChanged;
-        UpdateDisplay(StyleManager.Instance.CurrentStyleID);
+        Bind();
+    }
+
+    void Bind()
+    {
+        if (StyleManager.ExistingInstance == null && !Application.isPlaying)
+        {
+            return;
+        }
+
+        var styles = StyleManager.Instance;
+        styles.OnStyleChanged -= OnStyleChanged;
+        styles.OnSpecialResourceChanged -= OnResourceChanged;
+        styles.OnStyleChanged += OnStyleChanged;
+        styles.OnSpecialResourceChanged += OnResourceChanged;
+        UpdateDisplay(styles.CurrentStyleID);
     }
 
     private void OnDestroy()
     {
-        if (StyleManager.Instance != null)
+        if (StyleManager.ExistingInstance != null)
         {
-            StyleManager.Instance.OnStyleChanged -= OnStyleChanged;
-            StyleManager.Instance.OnSpecialResourceChanged -= OnResourceChanged;
+            StyleManager.ExistingInstance.OnStyleChanged -= OnStyleChanged;
+            StyleManager.ExistingInstance.OnSpecialResourceChanged -= OnResourceChanged;
         }
     }
 
@@ -46,20 +85,96 @@ public class StyleIndicator : MonoBehaviour
         }
     }
 
+    void BuildSeals(Transform parent)
+    {
+        _seals = new Image[5];
+        styleIcons = _seals;
+        string[] names = { "刃", "印", "毒", "血", "剑" };
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (font == null)
+        {
+            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        }
+
+        for (int i = 0; i < names.Length; i++)
+        {
+            var seal = new GameObject("Seal" + names[i]);
+            seal.transform.SetParent(parent, false);
+            var sealRect = seal.AddComponent<RectTransform>();
+            sealRect.anchorMin = new Vector2(0f, 0.5f);
+            sealRect.anchorMax = new Vector2(0f, 0.5f);
+            sealRect.pivot = new Vector2(0f, 0.5f);
+            sealRect.anchoredPosition = new Vector2(16f + i * 56f, 8f);
+            sealRect.sizeDelta = new Vector2(48f, 48f);
+            var image = seal.AddComponent<Image>();
+            image.sprite = PlaceholderSpriteFactory.CreateRect(48, 48, ShuiMoPalette.RicePaper);
+            image.raycastTarget = false;
+            _seals[i] = image;
+
+            var labelObject = new GameObject("Label");
+            labelObject.transform.SetParent(seal.transform, false);
+            var labelRect = labelObject.AddComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            var label = labelObject.AddComponent<Text>();
+            label.font = font;
+            label.fontSize = 22;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = ShuiMoPalette.InkBlack;
+            label.raycastTarget = false;
+            label.text = names[i];
+        }
+
+        var captionObject = new GameObject("Caption");
+        captionObject.transform.SetParent(parent, false);
+        var captionRect = captionObject.AddComponent<RectTransform>();
+        captionRect.anchorMin = new Vector2(0f, 0f);
+        captionRect.anchorMax = new Vector2(1f, 0f);
+        captionRect.pivot = new Vector2(0f, 0f);
+        captionRect.anchoredPosition = new Vector2(16f, 4f);
+        captionRect.sizeDelta = new Vector2(320f, 20f);
+        _caption = captionObject.AddComponent<Text>();
+        _caption.font = font;
+        _caption.fontSize = 14;
+        _caption.alignment = TextAnchor.MiddleLeft;
+        _caption.color = ShuiMoPalette.InkDeep;
+        _caption.raycastTarget = false;
+    }
+
     private void UpdateDisplay(CombatStyleID currentStyle)
     {
+        var styles = StyleManager.ExistingInstance;
+        var data = styles != null ? styles.CurrentStyleData : null;
         for (int i = 0; i < styleIcons.Length; i++)
         {
             if (styleIcons[i] == null) continue;
             CombatStyleID styleId = (CombatStyleID)(i + 1);
-            styleIcons[i].color = styleId == currentStyle ? activeColor : inactiveColor;
+            bool unlocked = StyleUnlockStore.IsUnlocked(styleId);
+            if (styleId == currentStyle)
+            {
+                styleIcons[i].color = ShuiMoPalette.Vermillion;
+            }
+            else if (!unlocked)
+            {
+                styleIcons[i].color = ShuiMoPalette.InkPale;
+            }
+            else
+            {
+                styleIcons[i].color = ShuiMoPalette.AgedPaper;
+            }
         }
 
-        if (resourceSlider != null)
+        if (_caption != null && data != null && styles != null)
         {
-            var data = StyleManager.Instance.CurrentStyleData;
+            _caption.text = data.styleName + "  " + data.specialResourceName + " " + styles.SpecialResource + "/" + data.specialResourceMax;
+        }
+
+        if (resourceSlider != null && data != null && styles != null)
+        {
             resourceSlider.maxValue = data.specialResourceMax;
-            resourceSlider.value = StyleManager.Instance.SpecialResource;
+            resourceSlider.value = styles.SpecialResource;
         }
     }
 }

@@ -41,7 +41,9 @@ public class PoisonStyle : IStyleBehaviour
         cloud.transform.position = player.transform.position + new Vector3(player.GetComponent<PlayerController>()?.FacingDirection ?? 1, 0f, 0f) * 2f;
 
         var sr = cloud.AddComponent<SpriteRenderer>();
-        sr.sprite = PlaceholderSpriteFactory.CreateCircle(20, new Color(0.23f, 0.42f, 0.42f, 0.4f));
+        var cloudColor = ShuiMoPalette.JadeGreen;
+        cloudColor.a = 0.45f;
+        sr.sprite = PlaceholderSpriteFactory.CreateCircle(20, cloudColor, 0.55f);
         sr.sortingOrder = 3;
 
         var cloudEffect = cloud.AddComponent<PoisonCloudEffect>();

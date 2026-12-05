@@ -92,6 +92,12 @@ public class Hurtbox : MonoBehaviour
         if (stats != null && !stats.IsDead && hpAfter < hpBefore)
         {
             stats.GrantInvulnerability(CharacterStats.HurtInvulnerabilitySeconds);
+            if (CompareTag("Player")
+                && StyleManager.ExistingInstance != null
+                && StyleManager.ExistingInstance.CurrentStyleID == CombatStyleID.Blood)
+            {
+                StyleManager.ExistingInstance.AddSpecialResource(10);
+            }
         }
 
         return new CombatHitOutcome(

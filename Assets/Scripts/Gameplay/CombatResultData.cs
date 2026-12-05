@@ -11,6 +11,7 @@ namespace Game.Gameplay
         public int elementalUpgradeCount;
         public int summonUpgradeCount;
         public int styleSwitchCount;
+        public int styleId;
         public int[] obtainedUpgradeIds;
     }
 }

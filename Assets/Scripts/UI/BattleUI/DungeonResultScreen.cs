@@ -37,7 +37,12 @@ public class DungeonResultScreen : MonoBehaviour
         if (scoreText != null) scoreText.text = $"得分: {score}";
         if (killsText != null) killsText.text = $"击杀: {kills}";
         if (timeText != null) timeText.text = $"时间: {time:F1}s";
-        if (styleText != null) styleText.text = $"流派: {StyleManager.Instance.CurrentStyleData.styleName}";
+        if (styleText != null && StyleManager.Instance.CurrentStyleData != null)
+        {
+            styleText.text = $"流派: {StyleManager.Instance.CurrentStyleData.styleName}";
+        }
+
+        StyleUnlockBoard.Open(transform);
     }
 
     private void OnContinue()

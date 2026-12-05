@@ -337,6 +337,7 @@ public class PlayerStateMachine : MonoBehaviour
         _isInParryWindow = false;
         ChangeState(PlayerState.ParrySuccess);
         CombatEvents.InvokeParrySuccess(transform.position);
+        StyleManager.ExistingInstance?.NotifyParrySuccess();
 
         // 启动慢动作协程（结束时自动开启反击窗口）
         if (!_isSlowMoActive)

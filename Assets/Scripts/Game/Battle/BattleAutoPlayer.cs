@@ -20,6 +20,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     public int DeathWaveNumber { get; private set; }
     public int HighestWaveNumber { get; private set; }
     public int ErrorCount { get; private set; }
+    public bool StyleRoundSucceeded { get; private set; }
+    public string StyleRoundNote { get; private set; } = "未执行";
     public string Report { get; private set; } = string.Empty;
 
     private CharacterStats _stats;
@@ -156,6 +158,43 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         return input;
     }
 
+    void RunStyleRound()
+    {
+        if (_stats == null)
+        {
+            StyleRoundNote = "没有玩家";
+            return;
+        }
+
+        var styles = StyleManager.ExistingInstance;
+        if (styles == null)
+        {
+            StyleRoundNote = "没有 StyleManager";
+            return;
+        }
+
+        PlayerPrefs.SetInt(StyleUnlockStore.LastStyleKey, (int)CombatStyleID.Blade);
+        styles.PrepareForBattle();
+        StyleUnlockStore.SetOfflineGold(StyleUnlockStore.UnlockGoldCost);
+        if (!StyleUnlockStore.TryUnlock(CombatStyleID.Poison, out var reason))
+        {
+            StyleRoundNote = "解锁毒失败: " + reason;
+            return;
+        }
+
+        if (!styles.SwitchStyle(CombatStyleID.Poison))
+        {
+            StyleRoundNote = "切换毒失败";
+            return;
+        }
+
+        styles.AddSpecialResource(9999);
+        bool used = styles.TryUseSpecial(_stats.gameObject);
+        bool cloud = GameObject.Find("PoisonCloud") != null;
+        StyleRoundSucceeded = used && cloud;
+        StyleRoundNote = StyleRoundSucceeded ? "已切到毒并放出毒雾" : "特殊技能未生效";
+    }
+
     private bool IsSwinging()
     {
         if (_state == null)
@@ -219,6 +258,11 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         if (Finished)
         {
             return;
+        }
+
+        if (!StyleRoundSucceeded && StyleRoundNote == "未执行")
+        {
+            RunStyleRound();
         }
 
         if (_levelUp != null && _levelUp.IsOpen)
@@ -308,6 +352,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         builder.AppendLine("升级次数: " + _levelUpCount);
         builder.AppendLine("最终等级: " + (_stats != null ? _stats.level.ToString() : "?"));
         builder.AppendLine("构筑: " + DescribeBuild());
+        builder.AppendLine("流派回合: " + StyleRoundNote);
         builder.AppendLine("错误数: " + ErrorCount);
         if (Stalled || PlayerDied)
         {

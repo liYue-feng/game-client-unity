@@ -97,7 +97,7 @@ public class AutoWeapon : MonoBehaviour
         int attrDef = enemy.GetDefense(_playerStats.combatStyle);
         int targetCritResist = PrimaryAttributeConverter.Convert(enemy.primary, 1).critResistValue;
 
-        return DamageCalculator.CalculateHpDamage(
+        int hpDamage = DamageCalculator.CalculateHpDamage(
             attrAtk, attrDef,
             damageReduction: enemy.damageReduction,
             critValue: sec.critValue + _playerStats.extraCritValue,
@@ -105,6 +105,7 @@ public class AutoWeapon : MonoBehaviour
             critDamageBonus: _playerStats.critDamageBonus,
             attackerLevel: _playerStats.level
         );
+        return BloodStyle.ApplyPlayerDamage(_playerStats, hpDamage);
     }
 
     /// <summary>随机伤害 ±20% 浮动</summary>

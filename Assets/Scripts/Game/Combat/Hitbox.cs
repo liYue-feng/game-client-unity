@@ -145,7 +145,7 @@ public class Hitbox : MonoBehaviour
             }
         }
 
-        return DamageCalculator.CalculateHpDamage(
+        int hpDamage = DamageCalculator.CalculateHpDamage(
             attrAtk, attrDef,
             damageReduction: targetDamageReduction,
             critValue: sec.critValue + attackerStats.extraCritValue,
@@ -153,6 +153,7 @@ public class Hitbox : MonoBehaviour
             critDamageBonus: attackerStats.critDamageBonus,
             attackerLevel: attackerStats.level
         );
+        return BloodStyle.ApplyPlayerDamage(attackerStats, hpDamage);
     }
 
     /// <summary>根据攻击者背包中的元素升级施加效果</summary>

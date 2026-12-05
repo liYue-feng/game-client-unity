@@ -24,7 +24,7 @@ namespace Game.Online
                 Score = Math.Max(0, data.killCount) * 100L,
                 Kills = Math.Max(0, data.killCount),
                 SurvivalTime = Math.Max(0, data.survivalTime),
-                StyleId = 1,
+                StyleId = data.styleId > 0 ? data.styleId : 1,
                 Outcome = outcome == BattleRunOutcome.Victory
                     ? BattleOutcome.Victory
                     : BattleOutcome.Defeat,

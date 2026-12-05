@@ -27,6 +27,10 @@ public class InputMediator : MonoBehaviour
     public bool InventoryPressed { get; private set; }
     /// <summary>本帧是否按了重击</summary>
     public bool HeavyAttackPressed { get; private set; }
+    /// <summary>本帧是否按了流派特殊技能（键盘 U）</summary>
+    public bool StyleSpecialPressed { get; private set; }
+    /// <summary>本帧要切换的流派序号，0 表示不切，1 到 5 对应键盘 1 到 5</summary>
+    public int StyleSwitchDigit { get; private set; }
 
     /// <summary>
     /// 自动游玩或测试注入的本帧输入。有供应器时不再读键盘。
@@ -49,6 +53,8 @@ public class InputMediator : MonoBehaviour
         PausePressed = false;
         InventoryPressed = false;
         HeavyAttackPressed = false;
+        StyleSpecialPressed = false;
+        StyleSwitchDigit = 0;
 
         if (ScriptedInputSupplier != null)
         {
@@ -58,6 +64,8 @@ public class InputMediator : MonoBehaviour
             DashPressed = scripted.Dash;
             HeavyAttackPressed = scripted.HeavyAttack;
             ParryPressed = scripted.Parry;
+            StyleSpecialPressed = scripted.StyleSpecial;
+            StyleSwitchDigit = scripted.StyleSwitch;
             return;
         }
 
@@ -76,6 +84,16 @@ public class InputMediator : MonoBehaviour
             PausePressed = true;
         if (Input.GetKeyDown(KeyCode.Tab))
             InventoryPressed = true;
+        if (Input.GetKeyDown(KeyCode.U))
+            StyleSpecialPressed = true;
+        for (int digit = 0; digit < 5; digit++)
+        {
+            if (Input.GetKeyDown(KeyCode.Alpha1 + digit))
+            {
+                StyleSwitchDigit = digit + 1;
+                break;
+            }
+        }
 
         // 阶段5 加入手势时取消注释：
         // if (_gesture != null)
@@ -96,4 +114,6 @@ public struct ScriptedBattleInput
     public bool Dash;
     public bool HeavyAttack;
     public bool Parry;
+    public bool StyleSpecial;
+    public int StyleSwitch;
 }

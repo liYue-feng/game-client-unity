@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -44,6 +45,7 @@ public class BattleSceneSetup : MonoBehaviour
     private int _elementalUpgradeCount;
     private int _summonUpgradeCount;
     private int _styleSwitchCount;
+    private readonly HashSet<int> _stylesUsed = new HashSet<int>();
 
     // 运行时引用
     private InputMediator _inputMediator;
@@ -83,6 +85,7 @@ public class BattleSceneSetup : MonoBehaviour
         InitializeUpgradeManager();
         _inputMediator = _player.GetComponent<InputMediator>();
         ApplyTalentBonuses();
+        BindBattleStyle();
         SummonManager.Instance.InitializeForBattle(_player);
         CreateWaveSpawner();
         CreateGameOverUI();
@@ -301,6 +304,7 @@ public class BattleSceneSetup : MonoBehaviour
 
         // 武器系统（监听升级事件，自动激活武器）
         _player.AddComponent<WeaponSystem>();
+        _player.AddComponent<StyleSwitchController>();
 
         // 地面检测层级
         _player.layer = LayerMask.NameToLayer("Default");
@@ -312,9 +316,29 @@ public class BattleSceneSetup : MonoBehaviour
         // 创建HUD对象
         var hudObj = new GameObject("[BattleHUD]");
         var hud = hudObj.AddComponent<BattleHUD>();
+        StyleIndicator.CreateSealBar(hud.transform);
 
         // 等待一帧后初始化（确保玩家组件都已就绪）
         StartCoroutine(InitializeHUDCoroutine(hud));
+    }
+
+    void BindBattleStyle()
+    {
+        var styles = StyleManager.Instance;
+        styles.PrepareForBattle();
+        _stylesUsed.Clear();
+        _stylesUsed.Add((int)styles.CurrentStyleID);
+        _styleSwitchCount = _stylesUsed.Count;
+        styles.OnStyleChanged -= HandleStyleChanged;
+        styles.OnStyleChanged += HandleStyleChanged;
+    }
+
+    void HandleStyleChanged(CombatStyleID style)
+    {
+        if (_stylesUsed.Add((int)style))
+        {
+            _styleSwitchCount = _stylesUsed.Count;
+        }
     }
 
     private System.Collections.IEnumerator InitializeHUDCoroutine(BattleHUD hud)
@@ -446,7 +470,10 @@ public class BattleSceneSetup : MonoBehaviour
             bossKills = _bossKills,
             elementalUpgradeCount = _elementalUpgradeCount,
             summonUpgradeCount = _summonUpgradeCount,
-            styleSwitchCount = _styleSwitchCount
+            styleSwitchCount = _styleSwitchCount,
+            styleId = (int)(StyleManager.ExistingInstance != null
+                ? StyleManager.ExistingInstance.CurrentStyleID
+                : CombatStyleID.Blade)
         };
     }
 
@@ -570,6 +597,11 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void UnsubscribeSceneListeners()
     {
+        if (StyleManager.ExistingInstance != null)
+        {
+            StyleManager.ExistingInstance.OnStyleChanged -= HandleStyleChanged;
+        }
+
         if (_waveSpawner != null)
         {
             _waveSpawner.OnWaveCleared -= HandleWaveCleared;
