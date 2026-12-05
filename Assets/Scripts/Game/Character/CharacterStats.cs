@@ -88,6 +88,8 @@ public class CharacterStats : MonoBehaviour
 
     private float _lastStaminaUseTime;
     private float _hpRegenAccumulator;
+    private float _hpRegenResumeAt;
+    public float BattleRegenScale { get; set; } = 1f;
     private float _hurtInvulnerableUntil;
     private bool _dashInvulnerable;
     private float _baseDashCooldown = -1f;
@@ -260,6 +262,7 @@ public class CharacterStats : MonoBehaviour
     {
         if (IsDead) return;
         if (amount > 0 && IsInvulnerable) return;
+        if (amount > 0 && BattleRegenScale < 1f) _hpRegenResumeAt = Time.time + 4f;
 
         currentHp = Mathf.Max(0, currentHp - amount);
         OnHpChanged?.Invoke(currentHp, maxHp);
@@ -317,9 +320,9 @@ public class CharacterStats : MonoBehaviour
 
     public void TickHpRegen(float deltaTime)
     {
-        if (IsDead || deltaTime <= 0f || currentHp >= maxHp) return;
+        if (IsDead || deltaTime <= 0f || currentHp >= maxHp || Time.time < _hpRegenResumeAt) return;
 
-        float rate = Secondary.hpRegen;
+        float rate = Secondary.hpRegen * BattleRegenScale;
         if (rate <= 0f) return;
 
         _hpRegenAccumulator += rate * deltaTime;

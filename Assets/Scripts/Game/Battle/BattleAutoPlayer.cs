@@ -177,6 +177,14 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         input.Attack = command.Attack;
         input.Dash = command.Dash;
         input.Parry = command.Parry;
+        // 普通玩家可以从一次成功格挡反馈识别墨僧，随后尝试正式重击破防。
+        if (input.Attack && enemy is InkMonk monk && !monk.IsGuardBroken && monk.BlockFeedbackCount > 0
+            && Mathf.Abs(enemy.transform.position.x - _stats.transform.position.x) <= NormalPlayerProfile.Default.HitRangeX
+            && _stats.currentStamina >= 30)
+        {
+            input.Attack = false;
+            input.HeavyAttack = true;
+        }
         return input;
     }
 
@@ -220,6 +228,25 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         var inRange = absX <= 0.72f && Mathf.Abs(dy) <= 0.8f;
         var hpRatio = _stats.maxHp <= 0 ? 1f : (float)_stats.currentHp / _stats.maxHp;
         var swinging = IsSwinging();
+        if (!swinging && enemy.CurrentAttackPhase == EnemyAttackPhase.Telegraph && absX < 2.4f)
+        {
+            if (enemy.TelegraphTimeRemaining > 0.18f)
+            {
+                if (!inRange && enemy.CurrentAttackPlan.IsParryable) input.Move = dx >= 0f ? 1f : -1f;
+                return input;
+            }
+            if (enemy.CurrentAttackPlan.IsParryable && _stats.currentStamina >= 15)
+            {
+                input.Parry = true;
+                return input;
+            }
+            if (_stats.currentStamina >= 25)
+            {
+                input.Dash = true;
+                input.Move = dx >= 0f ? -1f : 1f;
+                return input;
+            }
+        }
         if (!swinging
             && hpRatio < 0.55f
             && absX < 2.6f
@@ -233,8 +260,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
 
         if (inRange)
         {
-            input.Attack = true;
-            input.Move = 0f;
+            input.HeavyAttack = enemy is InkMonk monk && !monk.IsGuardBroken && _stats.currentStamina >= 30;
+            input.Attack = !input.HeavyAttack;
             return input;
         }
 

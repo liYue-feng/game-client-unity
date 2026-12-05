@@ -64,6 +64,8 @@ namespace Game.Gameplay
         public float expScale = 1f;
         /// <summary>精英和 Boss 的招式伤害倍率，不影响小怪。缺省按 1。</summary>
         public float finisherDamage = 1f;
+        /// <summary>持续回血倍率；墨壶、吸血、波清奖励不受影响。</summary>
+        public float passiveRecovery = 1f;
     }
 
     [Serializable]

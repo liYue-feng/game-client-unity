@@ -75,13 +75,15 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void ProductionCatalog_DifficultyRisesMonotonically()
+        public void ProductionCatalog_ScalesRiseWithinEachChapter()
         {
             var levels = LoadProductionCatalog().Levels;
             for (var i = 1; i < levels.Count; i++)
             {
                 Assert.That(levels[i].scale.hp, Is.GreaterThanOrEqualTo(levels[i - 1].scale.hp), levels[i].title);
-                Assert.That(levels[i].scale.damage, Is.GreaterThanOrEqualTo(levels[i - 1].scale.damage), levels[i].title);
+                // 跨章切换基础伤害、挥击范围和墨池机制，倍率不能直接比较；跨章难度由完整战斗采样验证。
+                if (levels[i].chapter == levels[i - 1].chapter)
+                    Assert.That(levels[i].scale.damage, Is.GreaterThanOrEqualTo(levels[i - 1].scale.damage), levels[i].title);
             }
         }
 
@@ -105,7 +107,9 @@ namespace Game.Tests.EditMode.Gameplay
             {
                 // 排程只算出怪节奏，不含清怪和精英/Boss 战；再加上这部分正好落在 3~4 分钟。
                 var seconds = LevelCatalog.ScheduledSpawnSeconds(level);
-                Assert.That(seconds, Is.InRange(105f, 165f), $"{level.title} 排程 {seconds:F1}s");
+                // 首领的援军计时可与首领战并行；实际 180–240 秒仍由 PlayMode 检验。
+                var maximum = level.bossLevel ? 180f : 165f;
+                Assert.That(seconds, Is.InRange(105f, maximum), $"{level.title} 排程 {seconds:F1}s");
             }
         }
 

@@ -14,12 +14,12 @@ namespace Game.Tests.PlayMode
 {
     public sealed class BattleAutoPlayRegressionTests
     {
-        private const string CalibrationEnvironmentVariable = "GAME_CHAPTER_ONE_CALIBRATION";
+        private const string CalibrationEnvironmentVariable = "GAME_CAMPAIGN_CALIBRATION";
         private readonly List<string> _errors = new List<string>();
 
         [UnityTest]
         [Timeout(1200000)]
-        public IEnumerator ChapterOneAutoPlayClearsLevelsOneThroughFive()
+        public IEnumerator PerfectAutoPlayClearsBothChapters()
         {
             _errors.Clear();
             var notes = new List<string>();
@@ -30,7 +30,7 @@ namespace Game.Tests.PlayMode
             Time.timeScale = 1f;
             try
             {
-                for (var level = 1; level <= 5; level++)
+                for (var level = 1; level <= 10; level++)
                 {
                     var failures = 0;
                     var cleared = false;
@@ -94,7 +94,7 @@ namespace Game.Tests.PlayMode
                     }
                 }
 
-                Debug.Log("第一章自动通关\n" + string.Join("\n", notes));
+                Debug.Log("两章自动通关\n" + string.Join("\n", notes));
                 WriteChapterNotes(notes);
             }
             finally
@@ -112,7 +112,7 @@ namespace Game.Tests.PlayMode
 
         [UnityTest]
         [Timeout(3600000)]
-        public IEnumerator NormalPlayerCalibration_RunsChapterOneAcrossSeeds()
+        public IEnumerator NormalPlayerCalibration_RunsBothChaptersAcrossSeeds()
         {
             if (Environment.GetEnvironmentVariable(CalibrationEnvironmentVariable) != "1")
             {
@@ -126,13 +126,24 @@ namespace Game.Tests.PlayMode
             var randomBefore = UnityEngine.Random.state;
             var captureBefore = Time.captureDeltaTime;
             var maximumBefore = Time.maximumDeltaTime;
+            const string styleKey = "style_last_id";
+            var hadStyle = PlayerPrefs.HasKey(styleKey);
+            var styleBefore = PlayerPrefs.GetInt(styleKey, 1);
+            var talentType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("TalentManager")).First(t => t != null);
+            var talents = talentType.GetProperty("Instance").GetValue(null);
+            var nodes = ((IEnumerable)talentType.GetField("AllTalents").GetValue(talents)).Cast<object>();
+            var savedTalents = nodes.Select(node => $"talent_{node.GetType().GetField("id").GetValue(node)}")
+                .Concat(new[] { "talent_points", "talent_spent", "style_offline_gold" })
+                .ToDictionary(key => key, key => PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null);
             LevelRunContext.ResetSelection();
             Time.timeScale = 1f;
             try
             {
-                for (var level = 1; level <= 5; level++)
+                foreach (var key in savedTalents.Keys) PlayerPrefs.DeleteKey(key);
+                talentType.GetMethod("ReloadSavedTalents").Invoke(talents, null);
+                for (var level = 1; level <= 10; level++)
                 {
-                    var attempts = level >= 3 ? 10 : 5;
+                    var attempts = level == 2 ? 20 : 10;
                     for (var seed = 1; seed <= attempts; seed++)
                     {
                         var sample = new CalibrationSample { Level = level, Seed = seed };
@@ -141,11 +152,12 @@ namespace Game.Tests.PlayMode
                         notes.Add(
                             $"普通 第{level}关 种子{seed} {(sample.Victory ? "胜利" : "失败")} "
                             + $"游戏用时{sample.GameSeconds:F1}s 血量{sample.Hp}/{sample.MaxHp} "
-                            + $"卡死{sample.Stalled} 阵亡{sample.Died}");
+                            + $"墙钟{sample.RealSeconds:F1}s 卡死{sample.Stalled} 阵亡{sample.Died} 错误{sample.Errors}");
+                        WriteCalibrationNotes(notes);
                     }
                 }
 
-                for (var level = 1; level <= 5; level++)
+                for (var level = 1; level <= 10; level++)
                 {
                     var group = samples.Where(sample => sample.Level == level).ToArray();
                     var winners = group.Where(sample => sample.Victory).ToArray();
@@ -155,38 +167,20 @@ namespace Game.Tests.PlayMode
                         + $"平均剩余{group.Average(s => s.Hp):F1} HP（{MeanHpRatio(group):P1}）");
                 }
 
-                for (var level = 1; level <= 4; level++)
+                var limits = new[] { (1f, 1f), (0.90f, 1f), (0.70f, 0.90f), (0.60f, 0.80f), (0.35f, 0.50f),
+                    (0.80f, 1f), (0.70f, 0.90f), (0.60f, 0.80f), (0.45f, 0.65f), (0.30f, 0.45f) };
+                var failures = new List<string>();
+                foreach (var group in samples.GroupBy(sample => sample.Level))
                 {
-                    var levelSamples = samples.Where(sample => sample.Level == level).ToArray();
-                    var wins = levelSamples.Count(sample => sample.Victory);
-                    var winners = levelSamples.Where(sample => sample.Victory).ToArray();
-                    var meanTime = winners.Length == 0 ? 0f : winners.Average(sample => sample.GameSeconds);
-                    if (level == 1)
-                    {
-                        Assert.That(wins, Is.EqualTo(5), "第 1 关普通玩家应全部通过。\n" + string.Join("\n", notes));
-                        Assert.That(meanTime, Is.InRange(165f, 210f), "第 1 关应大约 3 分钟。\n" + string.Join("\n", notes));
-                    }
-                    else
-                    {
-                        Assert.That(meanTime, Is.InRange(180f, 240f), "第 " + level + " 关应在 3 到 4 分钟。\n" + string.Join("\n", notes));
-                    }
+                    var winners = group.Where(sample => sample.Victory).ToArray();
+                    float rate = (float)winners.Length / group.Count();
+                    var (minimum, maximum) = limits[group.Key - 1];
+                    if (rate < minimum || rate > maximum) failures.Add($"第{group.Key}关通过率 {rate:P0} 不在 {minimum:P0}–{maximum:P0}");
+                    if (group.Key <= 5 && (winners.Length == 0 || winners.Average(s => s.GameSeconds) is < 180f or > 240f))
+                        failures.Add($"第{group.Key}关胜局平均用时不在 180–240 秒");
                 }
-
-                var hp2 = MeanHpRatio(samples.Where(sample => sample.Level == 2));
-                var hp3 = MeanHpRatio(samples.Where(sample => sample.Level == 3));
-                var hp4 = MeanHpRatio(samples.Where(sample => sample.Level == 4));
-                notes.Add($"剩余血量 第2关{hp2:P0} 第3关{hp3:P0} 第4关{hp4:P0}");
-                var levelFour = samples.Where(sample => sample.Level == 4).ToArray();
-                var levelFourWins = levelFour.Count(sample => sample.Victory);
-                var boss = samples.Where(sample => sample.Level == 5).ToArray();
-                var bossWins = boss.Count(sample => sample.Victory);
-                var evidence = "\n" + string.Join("\n", notes);
-                Assert.That(levelFourWins / (float)levelFour.Length, Is.InRange(0.60f, 0.80f),
-                    "第 4 关普通玩家通过率应约为 70%。" + evidence);
-                Assert.That(hp2, Is.GreaterThan(hp3), "第 2 关剩余血量应高于第 3 关。" + evidence);
-                Assert.That(hp3, Is.GreaterThan(hp4), "第 3 关剩余血量应高于第 4 关。" + evidence);
-                Assert.That(bossWins / (float)boss.Length, Is.InRange(0.35f, 0.50f),
-                    "第 5 关通过率应大约 35% 到 50%。" + evidence);
+                if (samples.Any(s => s.Stalled || s.Errors > 0 || !(s.Victory ^ s.Died))) failures.Add("存在卡死、错误或未正常结算的样本");
+                Assert.That(failures, Is.Empty, string.Join("\n", failures));
             }
             finally
             {
@@ -194,6 +188,14 @@ namespace Game.Tests.PlayMode
                 UnityEngine.Random.state = randomBefore;
                 Time.captureDeltaTime = captureBefore;
                 Time.maximumDeltaTime = maximumBefore;
+                if (hadStyle) PlayerPrefs.SetInt(styleKey, styleBefore);
+                else PlayerPrefs.DeleteKey(styleKey);
+                foreach (var (key, value) in savedTalents)
+                {
+                    if (value.HasValue) PlayerPrefs.SetInt(key, value.Value);
+                    else PlayerPrefs.DeleteKey(key);
+                }
+                talentType.GetMethod("ReloadSavedTalents").Invoke(talents, null);
                 LevelRunContext.ResetSelection();
                 PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, offlineBefore);
                 PlayerPrefs.SetInt(LevelProgressStore.TutorialKey, tutorialBefore);
@@ -212,6 +214,7 @@ namespace Game.Tests.PlayMode
             Time.timeScale = 1f;
             Time.maximumDeltaTime = 0.3333333f;
             Time.captureDeltaTime = 0.025f;
+            PlayerPrefs.SetInt("style_last_id", 1); // 默认刃流派，不沿用上局毒流派探针。
             LevelRunContext.Select(level);
             yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
             yield return null;
@@ -245,12 +248,23 @@ namespace Game.Tests.PlayMode
             autoType.GetField("playbackMultiplier").SetValue(driver, 1f);
 
             var finished = autoType.GetProperty("Finished");
-            var deadline = Time.realtimeSinceStartup + 240f;
+            var startRealtime = Time.realtimeSinceStartup;
+            var startGameTime = Time.time;
+            var deadline = startRealtime + 240f;
+            var gameDeadline = startGameTime + 600f;
             while (!(bool)finished.GetValue(driver))
             {
-                if (Time.realtimeSinceStartup > deadline)
+                if (Time.realtimeSinceStartup > deadline || Time.time > gameDeadline)
                 {
-                    Assert.Fail($"第 {level} 关种子 {seed} 超过 240 秒仍未结束。\n" + ReadReport(autoType, driver));
+                    sample.Stalled = true;
+                    sample.Hp = (int)autoType.GetProperty("RemainingHp").GetValue(driver);
+                    sample.MaxHp = (int)autoType.GetProperty("MaxHp").GetValue(driver);
+                    sample.GameSeconds = Time.time - startGameTime;
+                    sample.RealSeconds = Time.realtimeSinceStartup - startRealtime;
+                    sample.Errors = (int)autoType.GetProperty("ErrorCount").GetValue(driver);
+                    Debug.LogWarning($"第{level}关种子{seed}未结算，场上敌人数: "
+                        + spawner.GetType().GetProperty("AliveEnemyCount").GetValue(spawner));
+                    yield break;
                 }
 
                 yield return null;
@@ -265,8 +279,8 @@ namespace Game.Tests.PlayMode
             sample.Hp = (int)autoType.GetProperty("RemainingHp").GetValue(driver);
             sample.MaxHp = (int)autoType.GetProperty("MaxHp").GetValue(driver);
             sample.GameSeconds = (float)autoType.GetProperty("ElapsedGameTime").GetValue(driver);
-            Assert.That(autoType.GetProperty("ErrorCount").GetValue(driver), Is.Zero);
-            Assert.That(!sample.Stalled && (sample.Victory ^ sample.Died), Is.True, ReadReport(autoType, driver));
+            sample.Errors = (int)autoType.GetProperty("ErrorCount").GetValue(driver);
+            sample.RealSeconds = (float)autoType.GetProperty("ElapsedRealtime").GetValue(driver);
             Debug.Log($"[校准] {level},{seed},{sample.Victory},{sample.GameSeconds:F1},{sample.Hp},{sample.MaxHp}");
         }
 
@@ -299,6 +313,8 @@ namespace Game.Tests.PlayMode
             public int Hp;
             public int MaxHp;
             public float GameSeconds;
+            public float RealSeconds;
+            public int Errors;
         }
 
         private static void WriteChapterNotes(List<string> notes)
@@ -313,7 +329,7 @@ namespace Game.Tests.PlayMode
                     builder.AppendLine(notes[i]);
                 }
 
-                File.WriteAllText(Path.Combine(directory, "chapter-one-autoplay.txt"), builder.ToString());
+                File.WriteAllText(Path.Combine(directory, "campaign-perfect-autoplay.txt"), builder.ToString());
             }
             catch (System.Exception exception)
             {

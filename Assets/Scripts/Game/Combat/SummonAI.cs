@@ -291,6 +291,9 @@ public class SummonManager : MonoBehaviour
     /// <summary>根据背包初始化所有召唤物，并在局中获得新召唤时增量生成。</summary>
     public void InitializeForBattle(GameObject player)
     {
+        // 单例跨场景；上一局还在下落的墨滴不能命中新租约或访问已销毁的敌人。
+        StopAllCoroutines();
+        _inkRainTimer = 0f;
         _player = player;
         ClearAll();
 
@@ -391,7 +394,7 @@ public class SummonManager : MonoBehaviour
     void Update()
     {
         // 墨雨：周期性AOE
-        if (Inventory.Instance != null)
+        if (_player != null && Inventory.Instance != null)
         {
             for (int i = 0; i < Inventory.Instance.Count; i++)
             {
@@ -422,10 +425,10 @@ public class SummonManager : MonoBehaviour
 
         for (int t = 0; t < targets; t++)
         {
-            if (t >= enemies.Length) break;
-            if (enemies[t].IsDead) continue;
+            var enemy = enemies[t];
+            if (enemy == null || !enemy.isActiveAndEnabled || enemy.IsDead) continue;
 
-            var pos = enemies[t].transform.position;
+            var pos = enemy.transform.position;
             int hitDmg = dmg;
 
             // 墨点下落视觉效果
@@ -449,8 +452,9 @@ public class SummonManager : MonoBehaviour
             }
 
             // 命中
-            var hurtbox = enemies[t].GetComponent<Hurtbox>();
-            if (hurtbox != null && !enemies[t].IsDead)
+            var hurtbox = enemy != null && enemy.isActiveAndEnabled && !enemy.IsDead
+                ? enemy.GetComponent<Hurtbox>() : null;
+            if (hurtbox != null)
             {
                 var facing = pos.x < transform.position.x ? -1 : 1;
                 CombatHitResolver.ResolveAndPublish(

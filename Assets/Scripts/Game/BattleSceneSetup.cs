@@ -428,6 +428,7 @@ public class BattleSceneSetup : MonoBehaviour
         var catalog = LevelCatalog.LoadProduction();
         var level = catalog.Find(LevelRunContext.SelectedLevel) ?? catalog.Find(catalog.FirstLevel);
         _waveSpawner.ApplyLevel(level);
+        _player.GetComponent<CharacterStats>().BattleRegenScale = Mathf.Clamp01(level.scale?.passiveRecovery ?? 1f);
     }
 
     private void CreateBattlePresentation()
