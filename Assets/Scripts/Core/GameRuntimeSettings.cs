@@ -12,7 +12,9 @@ namespace Game.Core
         [SerializeField] private string _onlineStartupSceneName = "MenuScene";
         [SerializeField] private string _editorLoginIdentity = "editor-001";
         [SerializeField] private float _onlineSessionTimeoutSeconds = 20f;
-        [SerializeField] private string _serverUrl = "ws://localhost:8080/ws";
+        [SerializeField] private ServerEndpointProfile _serverEndpointProfile = ServerEndpointProfile.Development;
+        [SerializeField] private string _serverUrl = "ws://127.0.0.1:8080/ws";
+        [SerializeField] private string _productionServerUrl = "wss://YOUR_DOMAIN/ws";
         [SerializeField] private float _heartbeatIntervalSeconds = 30f;
         [SerializeField] private float _connectionTimeoutSeconds = 10f;
         [SerializeField] private int _maxReconnectAttempts = 5;
@@ -28,7 +30,12 @@ namespace Game.Core
             : _offlineStartupSceneName;
         public string EditorLoginIdentity => _editorLoginIdentity;
         public float OnlineSessionTimeoutSeconds => _onlineSessionTimeoutSeconds;
-        public string ServerUrl => _serverUrl;
+        public ServerEndpointProfile EndpointProfile => _serverEndpointProfile;
+        public string DevelopmentServerUrl => _serverUrl;
+        public string ProductionServerUrl => _productionServerUrl;
+        public string ServerUrl => _serverEndpointProfile == ServerEndpointProfile.Production
+            ? _productionServerUrl
+            : _serverUrl;
         public float HeartbeatIntervalSeconds => _heartbeatIntervalSeconds;
         public float ConnectionTimeoutSeconds => _connectionTimeoutSeconds;
         public int MaxReconnectAttempts => _maxReconnectAttempts;
@@ -62,11 +69,29 @@ namespace Game.Core
                 return false;
             }
 
-            if (!Uri.TryCreate(_serverUrl, UriKind.Absolute, out var serverUri) ||
-                (!string.Equals(serverUri.Scheme, "ws", StringComparison.OrdinalIgnoreCase) &&
-                 !string.Equals(serverUri.Scheme, "wss", StringComparison.OrdinalIgnoreCase)))
+            if (!Enum.IsDefined(typeof(ServerEndpointProfile), _serverEndpointProfile))
+            {
+                error = $"ServerEndpointProfile value '{_serverEndpointProfile}' is not defined.";
+                return false;
+            }
+
+            if (!TryReadWebSocketUri(_serverUrl, out _))
             {
                 error = "ServerUrl must be an absolute ws:// or wss:// URI.";
+                return false;
+            }
+
+            if (!Uri.TryCreate(_productionServerUrl, UriKind.Absolute, out var productionUri) ||
+                !string.Equals(productionUri.Scheme, "wss", StringComparison.OrdinalIgnoreCase))
+            {
+                error = "Production ServerUrl must be an absolute wss:// URI.";
+                return false;
+            }
+
+            if (_serverEndpointProfile == ServerEndpointProfile.Production &&
+                string.Equals(productionUri.Host, "YOUR_DOMAIN", StringComparison.OrdinalIgnoreCase))
+            {
+                error = "Production ServerUrl still uses the YOUR_DOMAIN placeholder.";
                 return false;
             }
 
@@ -127,6 +152,17 @@ namespace Game.Core
 
             error = null;
             return true;
+        }
+
+        private static bool TryReadWebSocketUri(string value, out Uri uri)
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out uri))
+            {
+                return false;
+            }
+
+            return string.Equals(uri.Scheme, "ws", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(uri.Scheme, "wss", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

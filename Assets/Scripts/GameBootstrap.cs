@@ -27,7 +27,7 @@ namespace Game
     {
         [Header("服务器配置")]
         [Tooltip("WebSocket 服务器地址")]
-        public string serverUrl = "ws://localhost:8080/ws";
+        public string serverUrl = "ws://127.0.0.1:8080/ws";
 
         private void Start()
         {

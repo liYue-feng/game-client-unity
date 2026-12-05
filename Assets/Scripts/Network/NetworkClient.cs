@@ -71,7 +71,7 @@ namespace Game.Network
 
         public string Token => _token;
 
-        public string serverUrl { get; set; } = "ws://localhost:8080/ws";
+        public string serverUrl { get; set; } = "ws://127.0.0.1:8080/ws";
 
         public bool IsTransportTerminationFailure(string reason)
         {

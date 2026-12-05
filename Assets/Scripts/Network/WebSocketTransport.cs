@@ -1,3 +1,15 @@
+#if UNITY_WEBGL && WEIXINMINIGAME
+namespace Game.Network
+{
+    public sealed class WebSocketTransportFactory : IWebSocketTransportFactory
+    {
+        public IWebSocketTransport Create(string url)
+        {
+            return new WeChatMiniGameWebSocketTransport(url);
+        }
+    }
+}
+#else
 using System;
 using WebSocketSharp;
 
@@ -116,3 +128,4 @@ namespace Game.Network
         }
     }
 }
+#endif
