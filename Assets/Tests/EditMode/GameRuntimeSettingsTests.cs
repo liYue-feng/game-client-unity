@@ -98,7 +98,10 @@ namespace Game.Tests.EditMode
             Assert.That(_settings.StartupSceneName, Is.EqualTo("BattleScene"));
             Assert.That(_settings.EditorLoginIdentity, Is.EqualTo("editor-001"));
             Assert.That(_settings.OnlineSessionTimeoutSeconds, Is.EqualTo(20f));
-            Assert.That(_settings.ServerUrl, Is.EqualTo("ws://localhost:8080/ws"));
+            Assert.That(_settings.EndpointProfile, Is.EqualTo(ServerEndpointProfile.Development));
+            Assert.That(_settings.DevelopmentServerUrl, Is.EqualTo("ws://127.0.0.1:8080/ws"));
+            Assert.That(_settings.ProductionServerUrl, Is.EqualTo("wss://YOUR_DOMAIN/ws"));
+            Assert.That(_settings.ServerUrl, Is.EqualTo("ws://127.0.0.1:8080/ws"));
             Assert.That(_settings.HeartbeatIntervalSeconds, Is.EqualTo(30f));
             Assert.That(_settings.ConnectionTimeoutSeconds, Is.EqualTo(10f));
             Assert.That(_settings.MaxReconnectAttempts, Is.EqualTo(5));
@@ -210,6 +213,60 @@ namespace Game.Tests.EditMode
             var settings = CreateSettings(RuntimeMode.Online, "BattleScene", serverUrl, 64);
 
             Assert.That(settings.TryValidate(_ => true, out var error), Is.True, error);
+        }
+
+        [Test]
+        public void DevelopmentProfileKeepsTheDevelopmentUrlAndAllowsTheProductionPlaceholder()
+        {
+            var settings = CreateSettings(RuntimeMode.Offline, "BattleScene", "ws://127.0.0.1:8080/ws", 64);
+            SetString(settings, "_productionServerUrl", "wss://YOUR_DOMAIN/ws");
+            SetInteger(settings, "_serverEndpointProfile", (int)ServerEndpointProfile.Development);
+
+            Assert.That(settings.ServerUrl, Is.EqualTo("ws://127.0.0.1:8080/ws"));
+            Assert.That(settings.TryValidate(_ => true, out var error), Is.True, error);
+        }
+
+        [Test]
+        public void ProductionProfileReturnsTheProductionUrl()
+        {
+            var settings = CreateSettings(RuntimeMode.Online, "BattleScene", "ws://127.0.0.1:8080/ws", 64);
+            SetString(settings, "_onlineStartupSceneName", "MenuScene");
+            SetString(settings, "_productionServerUrl", "wss://game.example/ws");
+            SetInteger(settings, "_serverEndpointProfile", (int)ServerEndpointProfile.Production);
+
+            Assert.That(settings.ServerUrl, Is.EqualTo("wss://game.example/ws"));
+            Assert.That(settings.TryValidate(_ => true, out var error), Is.True, error);
+        }
+
+        [Test]
+        public void ProductionPlaceholderIsRejectedOnlyForTheProductionProfile()
+        {
+            var settings = CreateSettings(RuntimeMode.Online, "BattleScene", "ws://127.0.0.1:8080/ws", 64);
+            SetString(settings, "_productionServerUrl", "wss://YOUR_DOMAIN/ws");
+            SetInteger(settings, "_serverEndpointProfile", (int)ServerEndpointProfile.Production);
+
+            AssertValidationFailure(settings, _ => true, "ServerUrl");
+            AssertValidationFailure(settings, _ => true, "YOUR_DOMAIN");
+        }
+
+        [TestCase("ws://127.0.0.1:8080/ws")]
+        [TestCase("https://game.example/ws")]
+        [TestCase("not a url")]
+        public void ProductionUrlMustStayAbsoluteWssInEveryProfile(string productionUrl)
+        {
+            var settings = CreateSettings(RuntimeMode.Offline, "BattleScene", "ws://127.0.0.1:8080/ws", 64);
+            SetString(settings, "_productionServerUrl", productionUrl);
+
+            AssertValidationFailure(settings, _ => true, "ServerUrl");
+        }
+
+        [Test]
+        public void UndefinedServerEndpointProfileIsRejected()
+        {
+            var settings = CreateSettings(RuntimeMode.Offline, "BattleScene", "ws://127.0.0.1:8080/ws", 64);
+            SetInteger(settings, "_serverEndpointProfile", 99);
+
+            AssertValidationFailure(settings, _ => true, "ServerEndpointProfile");
         }
 
         [TestCase("_heartbeatIntervalSeconds", "HeartbeatIntervalSeconds")]

@@ -17,7 +17,9 @@ MonoBehaviour:
   _onlineStartupSceneName: MenuScene
   _editorLoginIdentity: editor-001
   _onlineSessionTimeoutSeconds: 20
-  _serverUrl: ws://localhost:8080/ws
+  _serverEndpointProfile: 0
+  _serverUrl: ws://127.0.0.1:8080/ws
+  _productionServerUrl: wss://YOUR_DOMAIN/ws
   _heartbeatIntervalSeconds: 30
   _connectionTimeoutSeconds: 10
   _maxReconnectAttempts: 5
