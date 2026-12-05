@@ -39,7 +39,7 @@ public class InkInputField : MonoBehaviour
         _placeholderLabel.fontSize = fontSize;
         _placeholderLabel.alignment = TextAnchor.MiddleLeft;
         _placeholderLabel.color = new Color(0.5f, 0.45f, 0.4f);
-        _placeholderLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(_placeholderLabel, UiFontWeight.Regular);
         _placeholderLabel.rectTransform.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 10, 280);
         _placeholderLabel.rectTransform.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, 50);
 
@@ -50,7 +50,7 @@ public class InkInputField : MonoBehaviour
         textLabel.fontSize = fontSize;
         textLabel.alignment = TextAnchor.MiddleLeft;
         textLabel.color = new Color(0.1f, 0.1f, 0.1f);
-        textLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(textLabel, UiFontWeight.Regular);
         textLabel.rectTransform.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, 10, 280);
         textLabel.rectTransform.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 0, 50);
 
@@ -81,7 +81,7 @@ public class InkInputField : MonoBehaviour
             }
         }
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }

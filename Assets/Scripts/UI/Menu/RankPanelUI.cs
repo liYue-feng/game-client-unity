@@ -39,7 +39,7 @@ public class RankPanelUI : MonoBehaviour
 
     void BuildUI()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
 
         // Canvas
         var canvasGo = new GameObject("RankCanvas");
@@ -65,7 +65,7 @@ public class RankPanelUI : MonoBehaviour
         _root.transform.localPosition = Vector3.zero;
 
         // 标题
-        var title = CreateText(_root.transform, "T", "排行榜", 52, TextAnchor.MiddleCenter);
+        var title = CreateText(_root.transform, "T", "排行榜", 52, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         title.color = new Color(0.08f, 0.08f, 0.08f);
         title.rectTransform.anchoredPosition = new Vector2(0, 320);
         title.rectTransform.sizeDelta = new Vector2(400, 70);
@@ -141,12 +141,13 @@ public class RankPanelUI : MonoBehaviour
         go.AddComponent<InkPanel>(); return go;
     }
 
-    Text CreateText(Transform p, string n, string c, int s, TextAnchor a)
+    Text CreateText(Transform p, string n, string c, int s, TextAnchor a, UiFontWeight weight = UiFontWeight.Regular)
     {
         var go = new GameObject(n); go.transform.SetParent(p, false);
         go.AddComponent<RectTransform>();
         var t = go.AddComponent<Text>();
-        t.text = c; t.fontSize = s; t.alignment = a; t.font = _font;
+        t.text = c; t.fontSize = s; t.alignment = a;
+        t.font = weight == UiFontWeight.Bold ? CombatUiFontProvider.GetTitleFont() : _font;
         return t;
     }
 

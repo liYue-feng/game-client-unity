@@ -260,8 +260,8 @@ public class AchievementUI : MonoBehaviour
         var go = new GameObject("Text"); go.transform.SetParent(parent, false);
         var txt = go.AddComponent<Text>();
         txt.text = text; txt.fontSize = size; txt.alignment = align;
-        txt.color = color; txt.fontStyle = style;
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        txt.color = color;
+        CombatUiFontProvider.ApplyWithStyle(txt, style);
         return txt;
     }
 
@@ -280,7 +280,7 @@ public class AchievementUI : MonoBehaviour
         var txt = txtObj.AddComponent<Text>();
         txt.text = text; txt.fontSize = 16; txt.alignment = TextAnchor.MiddleCenter;
         txt.color = ShuiMoPalette.InkBlack;
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold);
         var tRT = txtObj.GetComponent<RectTransform>(); tRT.sizeDelta = size;
         return go;
     }

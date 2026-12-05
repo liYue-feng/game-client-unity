@@ -137,7 +137,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
         _titleText.fontSize = 80;
         _titleText.alignment = TextAnchor.MiddleCenter;
         _titleText.color = new Color(0.1f, 0.1f, 0.1f);
-        _titleText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(_titleText, UiFontWeight.Bold);
         _titleText.rectTransform.anchorMin = new Vector2(0.5f, 0.55f);
         _titleText.rectTransform.anchorMax = new Vector2(0.5f, 0.55f);
         _titleText.rectTransform.sizeDelta = new Vector2(200, 100);
@@ -150,7 +150,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
         _hintText.fontSize = 24;
         _hintText.alignment = TextAnchor.MiddleCenter;
         _hintText.color = new Color(0.3f, 0.3f, 0.3f);
-        _hintText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(_hintText, UiFontWeight.Regular);
         _hintText.rectTransform.anchorMin = new Vector2(0.5f, 0.42f);
         _hintText.rectTransform.anchorMax = new Vector2(0.5f, 0.42f);
         _hintText.rectTransform.sizeDelta = new Vector2(600, 40);

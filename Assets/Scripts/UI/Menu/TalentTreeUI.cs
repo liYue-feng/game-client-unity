@@ -258,8 +258,7 @@ public class TalentTreeUI : MonoBehaviour
         txt.fontSize = fontSize;
         txt.alignment = align;
         txt.color = color;
-        txt.fontStyle = style;
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.ApplyWithStyle(txt, style);
         return txt;
     }
 
@@ -286,7 +285,7 @@ public class TalentTreeUI : MonoBehaviour
         txt.fontSize = 18;
         txt.alignment = TextAnchor.MiddleCenter;
         txt.color = ShuiMoPalette.InkBlack;
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold);
         var txtRT = txtObj.GetComponent<RectTransform>();
         txtRT.sizeDelta = size;
 
@@ -318,7 +317,7 @@ public class TalentTreeUI : MonoBehaviour
             }
         }
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }

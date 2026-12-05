@@ -69,7 +69,7 @@ public class GameOverUI : MonoBehaviour
 
     private void Build(CombatResultData data)
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
 
         _canvasRoot = new GameObject("OverlayCanvas");
         _canvasRoot.transform.SetParent(transform, false);
@@ -93,7 +93,7 @@ public class GameOverUI : MonoBehaviour
         var panel = CreatePanel(_canvasRoot.transform, "ResultPanel", 600, 500);
         panel.transform.localPosition = Vector3.zero;
 
-        _resultText = CreateText(panel.transform, "Title", string.Empty, 72, TextAnchor.MiddleCenter);
+        _resultText = CreateText(panel.transform, "Title", string.Empty, 72, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         _resultText.rectTransform.anchoredPosition = new Vector2(0, 160);
         _resultText.rectTransform.sizeDelta = new Vector2(400, 100);
 
@@ -184,7 +184,8 @@ public class GameOverUI : MonoBehaviour
         string objectName,
         string content,
         int fontSize,
-        TextAnchor alignment)
+        TextAnchor alignment,
+        UiFontWeight weight = UiFontWeight.Regular)
     {
         var textObject = new GameObject(objectName);
         textObject.transform.SetParent(parent, false);
@@ -193,7 +194,7 @@ public class GameOverUI : MonoBehaviour
         text.text = content;
         text.fontSize = fontSize;
         text.alignment = alignment;
-        text.font = _font;
+        text.font = weight == UiFontWeight.Bold ? CombatUiFontProvider.GetTitleFont() : _font;
         return text;
     }
 
@@ -222,7 +223,7 @@ public class GameOverUI : MonoBehaviour
         labelObject.transform.SetParent(buttonObject.transform, false);
         var labelText = labelObject.AddComponent<Text>();
         labelText.text = label;
-        labelText.font = _font;
+        CombatUiFontProvider.Apply(labelText, UiFontWeight.Bold);
         labelText.fontSize = 28;
         labelText.alignment = TextAnchor.MiddleCenter;
         labelText.color = new Color(0.1f, 0.1f, 0.1f, 1f);

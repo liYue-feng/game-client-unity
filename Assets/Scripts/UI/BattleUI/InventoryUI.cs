@@ -76,7 +76,7 @@ public class InventoryUI : MonoBehaviour
         titleText.fontSize = 18;
         titleText.alignment = TextAnchor.MiddleCenter;
         titleText.color = inkText;
-        titleText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold);
 
         // 槽位
         int rows = Mathf.CeilToInt(Inventory.MaxSlots / (float)itemsPerRow);
@@ -110,7 +110,7 @@ public class InventoryUI : MonoBehaviour
             txt.fontSize = 11;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = inkText;
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(txt, UiFontWeight.Regular);
             txt.text = "";
 
             _slotGOs[i] = slotGo;
@@ -192,7 +192,7 @@ public class InventoryUI : MonoBehaviour
         for (int i = 0; i < colors.Length; i++)
             colors[i] = new Color32(245, 240, 232, 235);
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }
@@ -222,7 +222,7 @@ public class InventoryUI : MonoBehaviour
             }
         }
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }

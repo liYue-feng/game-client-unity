@@ -8,37 +8,39 @@ using UnityEngine;
 /// </summary>
 public static class ShuiMoPalette
 {
-    // ====== 墨色系 (Ink Scale) ======
-    /// <summary>焦墨 — 最黑，用于主要线条和文字</summary>
-    public static readonly Color InkBlack      = new Color(0.10f, 0.10f, 0.10f, 1f);
-    /// <summary>浓墨 — 用于深色渲染和阴影</summary>
-    public static readonly Color InkDeep       = new Color(0.18f, 0.18f, 0.18f, 1f);
-    /// <summary>重墨 — 用于中等深度的笔触</summary>
-    public static readonly Color InkMedium     = new Color(0.30f, 0.30f, 0.30f, 1f);
-    /// <summary>淡墨 — 浅色水墨渲染</summary>
-    public static readonly Color InkLight      = new Color(0.55f, 0.55f, 0.55f, 1f);
-    /// <summary>清墨 — 最淡的水墨痕迹</summary>
-    public static readonly Color InkPale       = new Color(0.75f, 0.75f, 0.75f, 1f);
+    // ====== 墨色系 (Ink Scale，严格对齐 docs/art-direction.md 第 2 节固定色板) ======
+    /// <summary>焦墨 #1A1917 — 最深轮廓、角色剪影与主文字</summary>
+    public static readonly Color InkBlack      = new Color32(0x1A, 0x19, 0x17, 0xFF);
+    /// <summary>浓墨 #2E2B28 — 主体暗部</summary>
+    public static readonly Color InkDeep       = new Color32(0x2E, 0x2B, 0x28, 0xFF);
+    /// <summary>重墨 #4A4642 — 中间调</summary>
+    public static readonly Color InkMedium     = new Color32(0x4A, 0x46, 0x42, 0xFF);
+    /// <summary>淡墨 #8A857E — 远景、次要元素与禁用态</summary>
+    public static readonly Color InkLight      = new Color32(0x8A, 0x85, 0x7E, 0xFF);
+    /// <summary>清墨 #C9C3B8 — 晕染、最远景</summary>
+    public static readonly Color InkPale       = new Color32(0xC9, 0xC3, 0xB8, 0xFF);
 
     // ====== 宣纸色 (Paper) ======
-    /// <summary>宣纸白 — 带暖黄调的纸色，用作背景</summary>
-    public static readonly Color RicePaper     = new Color(0.96f, 0.94f, 0.89f, 1f);
-    /// <summary>旧宣纸 — 偏灰黄的旧纸色</summary>
-    public static readonly Color AgedPaper     = new Color(0.90f, 0.87f, 0.80f, 1f);
+    /// <summary>宣纸 #F2ECE0 — 主背景</summary>
+    public static readonly Color RicePaper     = new Color32(0xF2, 0xEC, 0xE0, 0xFF);
+    /// <summary>旧纸 #E6DDCB — 面板、卡片</summary>
+    public static readonly Color AgedPaper     = new Color32(0xE6, 0xDD, 0xCB, 0xFF);
 
     // ====== 传统颜料 (Traditional Pigments) ======
-    /// <summary>朱砂红 — 醒目的红色，用于伤害和警告</summary>
-    public static readonly Color Vermillion    = new Color(0.75f, 0.25f, 0.25f, 1f);
-    /// <summary>花青 — 偏灰的蓝绿色，用于特殊效果</summary>
-    public static readonly Color FlowerBlue    = new Color(0.23f, 0.42f, 0.42f, 1f);
-    /// <summary>藤黄 — 暖黄色，用于警示和金币</summary>
-    public static readonly Color Gamboge       = new Color(0.83f, 0.63f, 0.19f, 1f);
-    /// <summary>赭石 — 暖棕色，用于地面和自然元素</summary>
-    public static readonly Color BurntSienna   = new Color(0.55f, 0.35f, 0.17f, 1f);
-    /// <summary>靛蓝 — 深蓝紫色，玩家主色</summary>
-    public static readonly Color Indigo        = new Color(0.20f, 0.30f, 0.55f, 1f);
-    public static readonly Color InkPurple     = new Color(0.35f, 0.15f, 0.45f, 1f);
-    public static readonly Color JadeGreen     = new Color(0.15f, 0.55f, 0.35f, 1f);
+    /// <summary>朱砂 #B8322A — 点睛（面积不超过画面 5%）</summary>
+    public static readonly Color Vermillion    = new Color32(0xB8, 0x32, 0x2A, 0xFF);
+    /// <summary>花青 #3D5A6C — 少量冷色（水、冰、夜）</summary>
+    public static readonly Color FlowerBlue    = new Color32(0x3D, 0x5A, 0x6C, 0xFF);
+    /// <summary>藤黄 — 暖色点缀（向赭石调和，避免高饱和）</summary>
+    public static readonly Color Gamboge       = new Color32(0x9C, 0x6B, 0x3C, 0xFF);
+    /// <summary>赭石 #9C6B3C — 少量暖色（木、土、金币）</summary>
+    public static readonly Color BurntSienna   = new Color32(0x9C, 0x6B, 0x3C, 0xFF);
+    /// <summary>靛蓝 — 花青调和深色</summary>
+    public static readonly Color Indigo        = new Color32(0x3D, 0x5A, 0x6C, 0xFF);
+    /// <summary>墨紫 — 浓墨与朱砂低饱和调和</summary>
+    public static readonly Color InkPurple     = new Color32(0x4A, 0x38, 0x3C, 0xFF);
+    /// <summary>石青墨绿 — 花青与淡墨调和，禁用荧光绿</summary>
+    public static readonly Color JadeGreen     = new Color32(0x46, 0x63, 0x58, 0xFF);
 
     // ====== 别名（兼容旧代码） ======
     public static Color CinnabarRed => Vermillion;

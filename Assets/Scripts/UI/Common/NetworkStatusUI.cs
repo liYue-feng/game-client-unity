@@ -15,7 +15,7 @@ public class NetworkStatusUI : MonoBehaviour
 
     void Start()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
         BuildUI();
 
         if (NetworkClient.Instance != null)

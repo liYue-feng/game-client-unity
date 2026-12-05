@@ -49,7 +49,7 @@ public class SettingsUI : MonoBehaviour
 
     void BuildUI()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
 
         var canvasGo = new GameObject("SettingsCanvas");
         canvasGo.transform.SetParent(transform);
@@ -76,13 +76,13 @@ public class SettingsUI : MonoBehaviour
         _root.transform.localPosition = Vector3.zero;
 
         // 标题
-        var title = CreateText(_root.transform, "Title", "设  置", 56, TextAnchor.MiddleCenter);
+        var title = CreateText(_root.transform, "Title", "设  置", 56, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         title.color = new Color(0.08f, 0.08f, 0.08f);
         title.rectTransform.anchoredPosition = new Vector2(0, 260);
         title.rectTransform.sizeDelta = new Vector2(400, 80);
 
         // === 音量 ===
-        var audioTitle = CreateText(_root.transform, "AudioLabel", "— 音量 —", 32, TextAnchor.MiddleCenter);
+        var audioTitle = CreateText(_root.transform, "AudioLabel", "— 音量 —", 32, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         audioTitle.color = new Color(0.3f, 0.3f, 0.3f);
         audioTitle.rectTransform.anchoredPosition = new Vector2(0, 180);
         audioTitle.rectTransform.sizeDelta = new Vector2(200, 50);
@@ -94,7 +94,7 @@ public class SettingsUI : MonoBehaviour
             (v) => { _sfxVolume = v; PlayerPrefs.SetFloat("audio_sfx", v); AudioManager.Instance?.SetSfxVolume(v); });
 
         // === 画质 ===
-        var gfxTitle = CreateText(_root.transform, "GfxLabel", "— 画质 —", 32, TextAnchor.MiddleCenter);
+        var gfxTitle = CreateText(_root.transform, "GfxLabel", "— 画质 —", 32, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         gfxTitle.color = new Color(0.3f, 0.3f, 0.3f);
         gfxTitle.rectTransform.anchoredPosition = new Vector2(0, 10);
         gfxTitle.rectTransform.sizeDelta = new Vector2(200, 50);
@@ -110,7 +110,7 @@ public class SettingsUI : MonoBehaviour
             }, new Vector2(0, -40));
 
         // === 操作说明 ===
-        var ctrlTitle = CreateText(_root.transform, "CtrlLabel", "— 操作说明 —", 32, TextAnchor.MiddleCenter);
+        var ctrlTitle = CreateText(_root.transform, "CtrlLabel", "— 操作说明 —", 32, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         ctrlTitle.color = new Color(0.3f, 0.3f, 0.3f);
         ctrlTitle.rectTransform.anchoredPosition = new Vector2(0, -100);
         ctrlTitle.rectTransform.sizeDelta = new Vector2(200, 50);
@@ -217,12 +217,13 @@ public class SettingsUI : MonoBehaviour
         }
     }
 
-    Text CreateText(Transform p, string n, string c, int s, TextAnchor a)
+    Text CreateText(Transform p, string n, string c, int s, TextAnchor a, UiFontWeight weight = UiFontWeight.Regular)
     {
         var go = new GameObject(n); go.transform.SetParent(p, false);
         go.AddComponent<RectTransform>();
         var t = go.AddComponent<Text>();
-        t.text = c; t.fontSize = s; t.alignment = a; t.font = _font;
+        t.text = c; t.fontSize = s; t.alignment = a;
+        t.font = weight == UiFontWeight.Bold ? CombatUiFontProvider.GetTitleFont() : _font;
         return t;
     }
 

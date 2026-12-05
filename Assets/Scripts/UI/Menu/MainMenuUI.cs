@@ -31,7 +31,7 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void Start()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
         BuildUi();
         BindOnlineSession();
     }
@@ -113,23 +113,23 @@ public sealed class MainMenuUI : MonoBehaviour
         inkWash.texture = _inkWashTexture;
         PlaceBand(inkWash.rectTransform, 0.70f, 0.90f);
 
-        var title = CreateText(canvasObject.transform, "Title", "剑", 92, TextAnchor.MiddleCenter);
-        title.color = new Color(0.94f, 0.95f, 0.92f);
+        var title = CreateText(canvasObject.transform, "Title", "剑", CombatUiFontProvider.FontSizeHero, TextAnchor.MiddleCenter, UiFontWeight.Bold);
+        title.color = ShuiMoPalette.RicePaper;
         Place(title.rectTransform, new Vector2(0.5f, 0.82f), new Vector2(680, 120));
 
-        var subtitle = CreateText(canvasObject.transform, "Subtitle", "水墨武侠 · 行于无尽", 26, TextAnchor.MiddleCenter);
-        subtitle.color = new Color(0.82f, 0.87f, 0.84f);
+        var subtitle = CreateText(canvasObject.transform, "Subtitle", "水墨武侠 · 行于无尽", CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter);
+        subtitle.color = ShuiMoPalette.AgedPaper;
         Place(subtitle.rectTransform, new Vector2(0.5f, 0.75f), new Vector2(680, 48));
 
-        _nicknameText = CreateText(canvasObject.transform, "Nickname", "游侠", 30, TextAnchor.MiddleCenter);
-        Place(_nicknameText.rectTransform, new Vector2(0.5f, 0.64f), new Vector2(600, 52));
+        _nicknameText = CreateText(canvasObject.transform, "Nickname", "游侠", CombatUiFontProvider.FontSizeSubTitle, TextAnchor.MiddleCenter);
+        Place(_nicknameText.rectTransform, new Vector2(0.5f, 0.64f), new Vector2(600, 48));
 
-        _statusText = CreateText(canvasObject.transform, "Status", "离线游玩", 24, TextAnchor.MiddleCenter);
+        _statusText = CreateText(canvasObject.transform, "Status", "离线游玩", CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter);
         _statusText.color = ShuiMoPalette.FlowerBlue;
         _statusText.resizeTextForBestFit = true;
-        _statusText.resizeTextMinSize = 14;
-        _statusText.resizeTextMaxSize = 24;
-        Place(_statusText.rectTransform, new Vector2(0.5f, 0.60f), new Vector2(720, 52));
+        _statusText.resizeTextMinSize = CombatUiFontProvider.FontSizeCaption;
+        _statusText.resizeTextMaxSize = CombatUiFontProvider.FontSizeBody;
+        Place(_statusText.rectTransform, new Vector2(0.5f, 0.60f), new Vector2(720, 48));
 
         _startButton = CreateButton(canvasObject.transform, "BtnStart", "开始战斗", new Vector2(0.5f, 0.46f));
         _startButton.onClick.AddListener(StartGame);
@@ -226,22 +226,28 @@ public sealed class MainMenuUI : MonoBehaviour
         var buttonObject = new GameObject(name);
         buttonObject.transform.SetParent(parent, false);
         var rectTransform = buttonObject.AddComponent<RectTransform>();
-        Place(rectTransform, anchor, new Vector2(360, 76));
+        Place(rectTransform, anchor, new Vector2(360, 72));
         var inkButton = buttonObject.AddComponent<InkButton>();
         inkButton.buttonText = label;
-        inkButton.fontSize = 32;
+        inkButton.fontSize = CombatUiFontProvider.FontSizeSubTitle;
         return buttonObject.GetComponent<Button>();
     }
 
-    private Text CreateText(Transform parent, string name, string content, int fontSize, TextAnchor alignment)
+    private Text CreateText(
+        Transform parent,
+        string name,
+        string content,
+        int fontSize,
+        TextAnchor alignment,
+        UiFontWeight weight = UiFontWeight.Regular)
     {
         var textObject = new GameObject(name);
         textObject.transform.SetParent(parent, false);
         var text = textObject.AddComponent<Text>();
-        text.font = _font;
+        text.font = weight == UiFontWeight.Bold ? CombatUiFontProvider.GetTitleFont() : _font;
         text.fontSize = fontSize;
         text.alignment = alignment;
-        text.color = new Color(0.1f, 0.1f, 0.1f);
+        text.color = ShuiMoPalette.InkBlack;
         text.text = content;
         return text;
     }
@@ -288,8 +294,8 @@ public sealed class MainMenuUI : MonoBehaviour
             {
                 var grain = Mathf.PerlinNoise(x * 0.055f, y * 0.08f);
                 var fiber = Mathf.PerlinNoise(x * 0.015f, y * 0.32f);
-                var tone = (byte)Mathf.Clamp(224 + grain * 18 + fiber * 8, 0, 255);
-                pixels[y * width + x] = new Color32(tone, (byte)Mathf.Min(255, tone + 2), tone, 255);
+                var tone = (byte)Mathf.Clamp(234 + grain * 10 + fiber * 4, 0, 255);
+                pixels[y * width + x] = new Color32(tone, (byte)Mathf.Clamp(tone - 6, 0, 255), (byte)Mathf.Clamp(tone - 18, 0, 255), 255);
             }
         }
 
@@ -311,7 +317,7 @@ public sealed class MainMenuUI : MonoBehaviour
             {
                 var wash = Mathf.PerlinNoise(x * 0.035f, y * 0.09f);
                 var alpha = (byte)(Mathf.Clamp01(edge * (0.66f + wash * 0.34f)) * 235);
-                pixels[y * width + x] = new Color32(24, 34, 34, alpha);
+                pixels[y * width + x] = new Color32(0x1A, 0x19, 0x17, alpha);
             }
         }
 

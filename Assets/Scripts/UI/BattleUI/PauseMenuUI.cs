@@ -61,7 +61,7 @@ public class PauseMenuUI : MonoBehaviour
         panelRect.sizeDelta = Vector2.zero;
 
         // 标题"暂停"
-        var title = CreateText("title", "— 暂 停 —", 48, panel.transform);
+        var title = CreateText("title", "— 暂 停 —", 48, panel.transform, UiFontWeight.Bold);
         var titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0.5f, 0.8f);
         titleRect.anchorMax = new Vector2(0.5f, 0.8f);
@@ -109,7 +109,7 @@ public class PauseMenuUI : MonoBehaviour
         var btn = go.AddComponent<Button>();
         btn.onClick.AddListener(() => onClick());
 
-        var txt = CreateText("label", label, 28, go.transform);
+        var txt = CreateText("label", label, 28, go.transform, UiFontWeight.Bold);
         txt.alignment = TextAnchor.MiddleCenter;
         txt.color = new Color(0.1f, 0.1f, 0.1f);
         var txtRect = txt.rectTransform;
@@ -118,7 +118,7 @@ public class PauseMenuUI : MonoBehaviour
         txtRect.sizeDelta = Vector2.zero;
     }
 
-    private Text CreateText(string name, string label, int fontSize, Transform parent)
+    private Text CreateText(string name, string label, int fontSize, Transform parent, UiFontWeight weight = UiFontWeight.Regular)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -127,7 +127,7 @@ public class PauseMenuUI : MonoBehaviour
         txt.fontSize = fontSize;
         txt.alignment = TextAnchor.MiddleCenter;
         txt.color = new Color(0.15f, 0.15f, 0.15f);
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(txt, weight);
         return txt;
     }
 

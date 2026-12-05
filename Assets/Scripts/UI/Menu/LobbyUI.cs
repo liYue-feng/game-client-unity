@@ -18,7 +18,7 @@ public class LobbyUI : MonoBehaviour
 
     void Start()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
         BuildUI();
     }
 
@@ -38,7 +38,7 @@ public class LobbyUI : MonoBehaviour
         var topBar = CreatePanel(canvasGo.transform, "TopBar", 900, 120);
         topBar.transform.localPosition = new Vector3(0, 700, 0);
 
-        var nameText = CreateText(topBar.transform, "Name", $"角色: {playerName}", 36, TextAnchor.MiddleLeft);
+        var nameText = CreateText(topBar.transform, "Name", $"角色: {playerName}", 36, TextAnchor.MiddleLeft, UiFontWeight.Bold);
         nameText.rectTransform.anchoredPosition = new Vector2(-350, 0);
         nameText.rectTransform.sizeDelta = new Vector2(400, 60);
 
@@ -51,7 +51,7 @@ public class LobbyUI : MonoBehaviour
         var centerPanel = CreatePanel(canvasGo.transform, "Center", 700, 500);
         centerPanel.transform.localPosition = new Vector3(0, 50, 0);
 
-        var infoTitle = CreateText(centerPanel.transform, "InfoTitle", "— 战前准备 —", 36, TextAnchor.MiddleCenter);
+        var infoTitle = CreateText(centerPanel.transform, "InfoTitle", "— 战前准备 —", 36, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         infoTitle.color = new Color(0.4f, 0.35f, 0.3f);
         infoTitle.rectTransform.anchoredPosition = new Vector2(0, 180);
         infoTitle.rectTransform.sizeDelta = new Vector2(500, 60);
@@ -142,12 +142,13 @@ public class LobbyUI : MonoBehaviour
         go.AddComponent<InkPanel>(); return go;
     }
 
-    Text CreateText(Transform p, string n, string c, int s, TextAnchor a)
+    Text CreateText(Transform p, string n, string c, int s, TextAnchor a, UiFontWeight weight = UiFontWeight.Regular)
     {
         var go = new GameObject(n); go.transform.SetParent(p, false);
         go.AddComponent<RectTransform>();
         var t = go.AddComponent<Text>();
-        t.text = c; t.fontSize = s; t.alignment = a; t.font = _font;
+        t.text = c; t.fontSize = s; t.alignment = a;
+        t.font = weight == UiFontWeight.Bold ? CombatUiFontProvider.GetTitleFont() : _font;
         t.color = new Color(0.1f, 0.1f, 0.1f); return t;
     }
 

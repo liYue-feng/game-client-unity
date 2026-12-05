@@ -109,7 +109,7 @@ namespace Game.Editor
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritesheet = metas;
             importer.spritePixelsPerUnit = 64f;
-            importer.filterMode = FilterMode.Point;
+            importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
@@ -132,14 +132,14 @@ namespace Game.Editor
                      })
             {
                 if (!File.Exists(path)) continue;
-                ConfigureSingleSprite(path, 64f, FilterMode.Point, new Vector2(0.5f, 0.5f), Vector4.zero);
+                ConfigureSingleSprite(path, 64f, FilterMode.Bilinear, new Vector2(0.5f, 0.5f), Vector4.zero);
             }
 
             if (Directory.Exists("Assets/Resources/Sprites/Items"))
             {
                 foreach (var f in Directory.GetFiles("Assets/Resources/Sprites/Items", "*.png"))
                 {
-                    ConfigureSingleSprite(f.Replace('\\', '/'), 64f, FilterMode.Point, new Vector2(0.5f, 0.5f), Vector4.zero);
+                    ConfigureSingleSprite(f.Replace('\\', '/'), 64f, FilterMode.Bilinear, new Vector2(0.5f, 0.5f), Vector4.zero);
                 }
             }
 

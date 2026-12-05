@@ -190,9 +190,8 @@ public class BattleHUD : MonoBehaviour
 
         var txt = go.AddComponent<Text>();
         txt.text = "";
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        txt.fontSize = 36;
-        txt.fontStyle = FontStyle.Bold;
+        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold, FontStyle.Bold);
+        txt.fontSize = CombatUiFontProvider.FontSizeSubTitle;
         txt.color = ShuiMoPalette.InkBlack;
         txt.alignment = TextAnchor.UpperRight;
 
@@ -246,9 +245,8 @@ public class BattleHUD : MonoBehaviour
 
         var txt = go.AddComponent<Text>();
         txt.text = text;
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        txt.fontSize = 24;
-        txt.fontStyle = FontStyle.Bold;
+        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold, FontStyle.Bold);
+        txt.fontSize = CombatUiFontProvider.FontSizeBody;
         txt.color = color;
         txt.alignment = TextAnchor.MiddleCenter;
 
@@ -288,20 +286,22 @@ public class BattleHUD : MonoBehaviour
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -18f);
-            rect.sizeDelta = new Vector2(280f, 64f);
+            rect.anchoredPosition = new Vector2(0f, -8f);
+            rect.sizeDelta = new Vector2(288f, 72f);
 
             _waveObjectiveView = objectiveObject.AddComponent<WaveObjectiveView>();
             _waveObjectiveView.waveText = CreateBattleLabel(
                 objectiveObject.transform,
                 "WaveText",
-                new Vector2(0f, -14f),
-                22);
+                new Vector2(0f, -4f),
+                CombatUiFontProvider.FontSizeBody,
+                40f);
             _waveObjectiveView.aliveText = CreateBattleLabel(
                 objectiveObject.transform,
                 "AliveText",
-                new Vector2(0f, -42f),
-                18);
+                new Vector2(0f, -44f),
+                CombatUiFontProvider.FontSizeCaption,
+                28f);
         }
 
         if (_bossHpBar == null)
@@ -310,7 +310,7 @@ public class BattleHUD : MonoBehaviour
                 _canvas.transform,
                 "BossHPBar",
                 new Vector2(520f, 76f),
-                new Vector2(0f, -92f));
+                new Vector2(0f, -96f));
             var panelRect = panel.GetComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 1f);
             panelRect.anchorMax = new Vector2(0.5f, 1f);
@@ -322,11 +322,11 @@ public class BattleHUD : MonoBehaviour
                 new Vector2(460f, 30f),
                 new Vector2(0f, -16f),
                 ShuiMoPalette.CinnabarRed);
-            var bossName = CreateBattleLabel(panel.transform, "BossName", new Vector2(-145f, -46f), 18);
-            bossName.rectTransform.sizeDelta = new Vector2(210f, 24f);
+            var bossName = CreateBattleLabel(panel.transform, "BossName", new Vector2(-144f, -48f), CombatUiFontProvider.FontSizeCaption);
+            bossName.rectTransform.sizeDelta = new Vector2(208f, 24f);
             bossName.alignment = TextAnchor.MiddleLeft;
-            var phase = CreateBattleLabel(panel.transform, "PhaseText", new Vector2(145f, -46f), 18);
-            phase.rectTransform.sizeDelta = new Vector2(210f, 24f);
+            var phase = CreateBattleLabel(panel.transform, "PhaseText", new Vector2(144f, -48f), CombatUiFontProvider.FontSizeCaption);
+            phase.rectTransform.sizeDelta = new Vector2(208f, 24f);
             phase.alignment = TextAnchor.MiddleRight;
 
             _bossHpBar = panel.gameObject.AddComponent<BossHPBar>();
@@ -341,7 +341,8 @@ public class BattleHUD : MonoBehaviour
         Transform parent,
         string name,
         Vector2 position,
-        int fontSize)
+        int fontSize,
+        float height = 28f)
     {
         var labelObject = new GameObject(name);
         labelObject.transform.SetParent(parent, false);
@@ -350,12 +351,11 @@ public class BattleHUD : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
         rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(220f, 28f);
+        rect.sizeDelta = new Vector2(240f, height);
 
         var text = labelObject.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(text, UiFontWeight.Bold, FontStyle.Bold);
         text.fontSize = fontSize;
-        text.fontStyle = FontStyle.Bold;
         text.color = ShuiMoPalette.InkBlack;
         text.alignment = TextAnchor.MiddleCenter;
         text.horizontalOverflow = HorizontalWrapMode.Overflow;

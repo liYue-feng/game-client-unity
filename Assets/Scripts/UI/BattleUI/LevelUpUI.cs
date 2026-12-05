@@ -182,9 +182,8 @@ public class LevelUpUI : MonoBehaviour
             rareObj.transform.SetParent(go.transform, false);
             var rareText = rareObj.AddComponent<Text>();
             rareText.text = item.rarity == ItemData.Rarity.Epic ? "史诗" : "稀有";
-            rareText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(rareText, UiFontWeight.Bold, FontStyle.Bold);
             rareText.fontSize = 14;
-            rareText.fontStyle = FontStyle.Bold;
             rareText.color = item.rarity == ItemData.Rarity.Epic ? ShuiMoPalette.InkPurple : ShuiMoPalette.FlowerBlue;
             rareText.alignment = TextAnchor.MiddleCenter;
             var rareRect = rareObj.GetComponent<RectTransform>();
@@ -200,9 +199,8 @@ public class LevelUpUI : MonoBehaviour
         nameObj.transform.SetParent(go.transform, false);
         var nameText = nameObj.AddComponent<Text>();
         nameText.text = item.itemName;
-        nameText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(nameText, UiFontWeight.Bold, FontStyle.Bold);
         nameText.fontSize = 28;
-        nameText.fontStyle = FontStyle.Bold;
         nameText.color = item.GetColor();
         nameText.alignment = TextAnchor.MiddleCenter;
         var nameRect = nameObj.GetComponent<RectTransform>();
@@ -217,7 +215,7 @@ public class LevelUpUI : MonoBehaviour
         descObj.transform.SetParent(go.transform, false);
         var descText = descObj.AddComponent<Text>();
         descText.text = item.description;
-        descText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(descText, UiFontWeight.Regular);
         descText.fontSize = 18;
         descText.color = ShuiMoPalette.InkBlack;
         descText.alignment = TextAnchor.MiddleCenter;
@@ -237,7 +235,7 @@ public class LevelUpUI : MonoBehaviour
             statObj.transform.SetParent(go.transform, false);
             var statText = statObj.AddComponent<Text>();
             statText.text = primaryStr;
-            statText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(statText, UiFontWeight.Regular);
             statText.fontSize = 14;
             statText.color = ShuiMoPalette.InkBlack;
             statText.alignment = TextAnchor.MiddleCenter;
@@ -262,9 +260,8 @@ public class LevelUpUI : MonoBehaviour
             lvlObj.transform.SetParent(go.transform, false);
             var lvlText = lvlObj.AddComponent<Text>();
             lvlText.text = currentLevel >= item.maxLevel ? "MAX" : $"Lv.{currentLevel} → Lv.{currentLevel + 1}";
-            lvlText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(lvlText, UiFontWeight.Bold, FontStyle.Bold);
             lvlText.fontSize = 16;
-            lvlText.fontStyle = FontStyle.Bold;
             lvlText.color = ShuiMoPalette.Vermillion;
             lvlText.alignment = TextAnchor.MiddleCenter;
             var lvlRect = lvlObj.GetComponent<RectTransform>();
@@ -354,9 +351,8 @@ public class LevelUpUI : MonoBehaviour
             titleObj.transform.SetParent(panel.transform, false);
             var titleText = titleObj.AddComponent<Text>();
             titleText.text = "升级！选择强化";
-            titleText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold, FontStyle.Bold);
             titleText.fontSize = 42;
-            titleText.fontStyle = FontStyle.Bold;
             titleText.color = ShuiMoPalette.CinnabarRed;
             titleText.alignment = TextAnchor.MiddleCenter;
             var titleRect = titleObj.GetComponent<RectTransform>();
