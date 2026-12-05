@@ -116,11 +116,11 @@ v9 调整 1-2 精英与小怪伤害、1-5 小怪伤害及回复，并提高 2-3 
 | 2-4 | 45–65% | 5/10（50%） | 149.7 | 255.8 | 127.0 | v13 |
 | 2-5 | 30–45% | 4/10（40%） | 96.6 | 201.6 | 104.0 | v11 |
 
-十关通过率均落入既定区间，但多关靠近阈值，不能将这组样本外推到其他种子或真人。各批逐局记录在 `Logs/calibration-v{10,11,13,15}.txt`；中间批次 XML 中的失败项对应随后另行复调的关卡。
+十关通过率均落入既定区间，但多关靠近阈值，不能将这组样本外推到其他种子或真人。最终 110 局见[逐局记录](battle-1to1-evidence/calibration-final-samples.txt)，原始批次在 `Logs/calibration-v{10,11,13,15}.txt`。中间批次 XML 中的失败项对应随后另行复调的关卡。最终 2-3 种子 4、5 分别于 209.8、293.9 游戏秒获胜，无卡死或错误。
 
 ## 合并分支验证
 
 - 4 项带图形专项通过：两章首领战截图、四界面布局及截图、离线排行榜、设置与流派入口（`Logs/ui-merged-first.xml`）。四界面 5% 脚本全部通过，主角实测 29.84%。
-- v10 合并版 EditMode 433/433；全量 PlayMode 130 通过、0 失败、5 项跳过（普通校准、寺道诊断、真实后端三例均单独运行）；完美机器人十关全部首过且满血（`Logs/edit-merged.xml`、`Logs/play-final.xml`、`Logs/perfect-v10.txt`）。
-- Pester 52/52、Python 美术工具 62/62（`Logs/pester-merged.txt`、`Logs/art-merged.txt`）。
+- 最终 EditMode 433/433；全量 PlayMode 130 通过、0 失败、5 项跳过（普通校准、寺道诊断、真实后端三例均单独运行）；完美机器人十关全部首过且满血（`Logs/edit-final-v15.xml`、`Logs/play-final-v15.xml`、`Logs/perfect-v15.txt`）。
+- Pester 52/52、Python 美术工具 62/62；资源完整性检查通过，无 GUID 冲突或断链，扫描到 281 个 SpriteTexture、25 个 AudioClip、4 个 Font、15 个 Material、27 个 Prefab、3 个 Scene（`Logs/pester-merged.txt`、`Logs/art-merged.txt`、`Logs/asset-integrity-final.txt`）。
 - 用 `go run ./cmd/server -config configs/config.dev.yaml` 启动授权的开发服，Unity 真实后端测试 3/3：存档保存回读、胜利进度持久化、落败结算；协议序列验证三例均通过（`Logs/real-backend-final.xml`、`Logs/backend-final-run.txt`），本次启动的服务已清理。仓库的 `tools/integration/Invoke-A4BackendIntegration.ps1` 通过生成协议一致性及 Go 测试、vet、构建，但其旧 Go devprobe 前置错误地要求客户端存档写入服务端权威金币、分数和关卡进度，退出 1；未更改协议、后端或前置断言（`Logs/backend-wrapper-final.txt`）。
