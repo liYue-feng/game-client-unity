@@ -44,6 +44,8 @@ class ScaleSpriteMetaTests(unittest.TestCase):
         self.assertIn("spritePixelsToUnits: 256", scaled)
         self.assertIn("x: 256", scaled)
         self.assertIn("width: 256", scaled)
+        self.assertIn("height: 256", scaled)
+        self.assertNotIn("height: 1024", scaled)
         self.assertIn("pivot: {x: 0.5, y: 0}", scaled)
         self.assertIn("maxTextureSize: 2048", scaled)
         self.assertEqual(scale_character_meta(scaled), scaled)
@@ -53,6 +55,8 @@ class ScaleSpriteMetaTests(unittest.TestCase):
         self.assertNotIn("maxTextureSize: 2048", scaled)
         self.assertIn("maxTextureSize: 4096", scaled)
         self.assertIn("x: 1920", scaled)
+        self.assertIn("height: 384", scaled)
+        self.assertNotIn("height: 1536", scaled)
 
     def test_single_sprite_only_changes_ppu(self):
         text = "  spritePixelsToUnits: 64\n  filterMode: 1\n"

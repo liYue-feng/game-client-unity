@@ -60,3 +60,6 @@ logs/
 
 # Superpowers isolated implementation worktrees
 .worktrees/
+
+# Max JOJO 原图，体积大，对照用的是 SourceArt/Review/candidates
+SourceArt/Generated/RedrawRaw/

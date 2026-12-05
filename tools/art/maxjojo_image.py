@@ -18,7 +18,7 @@ MODEL = "gpt-image-2"
 DOWNLOAD_HOST = "download.xmimage2.cc.cd"
 RETRY_EXIT_CODES = {7, 18, 28, 35, 52, 56}
 RETRY_HTTP_CODES = {"502", "503", "504"}
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 6
 
 
 def unique_operation_id(logical: str) -> str:

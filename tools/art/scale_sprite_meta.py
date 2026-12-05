@@ -40,7 +40,7 @@ def scale_character_meta(
         height = int(match.group(8)) * factor
         return (
             f"{match.group(1)}{x}{match.group(3)}{y}"
-            f"{match.group(5)}{width * factor}{match.group(7)}{height * factor}"
+            f"{match.group(5)}{width * factor}{match.group(7)}{height}"
         )
 
     scaled = _RECT.sub(scale_rect, text) if legacy else text
