@@ -1,5 +1,7 @@
 # 《剑》界面层 1:1 概念稿还原验收报告
 
+合并后的结果见 [5% 验收报告](accept-5pct-report.md) 与[两章战斗截图](battle-1to1.md#构图取证)。本页下文保留 agy 分支的历史测量；`ui-1to1-evidence/` 已更新为合并后的 1920×1080 样本和布局数据，其中战斗 HUD 使用新墨林底图和角色。截帧的资源路径、PPU、缩放与相机高度见 `ui-1to1-evidence/accept-hud-player-frame.csv`，按原图 Alpha > 40 的可见高度换算得 29.84%。
+
 > 分支：`liyuefeng/agy-1to1-ui`（基于 `liyuefeng/integration` `8a69e1a`）  
 > 规格依据：`F:\ui-concepts\spec-1to1.md`、`docs/art-direction.md`（含第 11 节中国风硬性规定）  
 > 验收硬标准：布局、比例、色调三项与概念稿出入均不超过 **5%**。
