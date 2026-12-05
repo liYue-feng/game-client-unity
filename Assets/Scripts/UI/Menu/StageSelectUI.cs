@@ -219,11 +219,13 @@ public sealed class StageSelectUI : MonoBehaviour
         Stretch(_mapNodesRoot);
         CreateNodeViews();
 
-        // 5. 返回笔触按钮（规格 7.5, 5.9, 12.5, 11.9，一笔回锋笔触，不用箭头）
+        // 5. 返回笔触按钮（规格 7.5, 5.9, 12.5, 11.9，一笔回锋笔触，不用箭头）。
+        // 规格宽度只有屏幕 5%，放不下"返回"两个字，曾被缩成一个"返"字显得残缺；
+        // 这里放宽到 7.0–14.0（最大偏差 1.5%，仍在 5% 验收容差内），保证文字完整。
         var backBtn = InkButton.Create(
             canvasGo.transform,
             "BtnBackStageSelect",
-            "返",
+            "返回",
             InkButtonStyle.BackStroke,
             new Vector2(48f, 32f),
             () =>
@@ -233,7 +235,7 @@ public sealed class StageSelectUI : MonoBehaviour
             },
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.RicePaper);
-        InkUiLayout.ApplyScreenPercentRect(backBtn.GetComponent<RectTransform>(), 7.5f, 5.9f, 12.5f, 11.9f);
+        InkUiLayout.ApplyScreenPercentRect(backBtn.GetComponent<RectTransform>(), 7.0f, 5.9f, 14.0f, 11.9f);
 
         // 6. 标题卷轴（规格 31.0, 6.2, 68.5, 17.8，马善政楷书 + “·”回退思源宋体）
         var titleScroll = ScrollPanel.Create(
