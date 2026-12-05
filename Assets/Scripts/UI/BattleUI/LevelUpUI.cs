@@ -58,6 +58,18 @@ public class LevelUpUI : MonoBehaviour
         RefreshOptions();
     }
 
+    /// <summary>自动游玩时选第一项，避免升级界面把时间停在 0。</summary>
+    public bool TrySelectFirstOption()
+    {
+        if (!_isOpen || _currentOptions == null || _currentOptions.Count == 0)
+        {
+            return false;
+        }
+
+        OnOptionSelected(_currentOptions[0]);
+        return true;
+    }
+
     /// <summary>隐藏升级界面</summary>
     public void Hide()
     {

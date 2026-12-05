@@ -15,6 +15,22 @@ public sealed class BattleTimeController : MonoBehaviour
     public int ActiveRequestCount => _requests.Count;
     public float EffectiveScale => _requests.EffectiveScale;
 
+    /// <summary>
+    /// 测试和自动游玩用的播放倍率。命中停顿、升级暂停仍乘在这个倍率上，0 保持暂停。
+    /// </summary>
+    public float PlaybackMultiplier { get; private set; } = 1f;
+
+    public void SetPlaybackMultiplier(float multiplier)
+    {
+        if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
+        {
+            multiplier = 1f;
+        }
+
+        PlaybackMultiplier = Mathf.Clamp(multiplier, 0f, 12f);
+        ApplyEffectiveScale();
+    }
+
     private void Awake()
     {
         _authoritativeController = this;
@@ -54,7 +70,7 @@ public sealed class BattleTimeController : MonoBehaviour
     {
         if (_authoritativeController == this)
         {
-            Time.timeScale = _requests.EffectiveScale;
+            Time.timeScale = _requests.EffectiveScale * PlaybackMultiplier;
         }
     }
 

@@ -28,6 +28,11 @@ public class InputMediator : MonoBehaviour
     /// <summary>本帧是否按了重击</summary>
     public bool HeavyAttackPressed { get; private set; }
 
+    /// <summary>
+    /// 自动游玩或测试注入的本帧输入。有供应器时不再读键盘。
+    /// </summary>
+    public System.Func<ScriptedBattleInput> ScriptedInputSupplier;
+
     private void Awake()
     {
         _inputHandler = GetComponent<InputHandler>();
@@ -44,6 +49,17 @@ public class InputMediator : MonoBehaviour
         PausePressed = false;
         InventoryPressed = false;
         HeavyAttackPressed = false;
+
+        if (ScriptedInputSupplier != null)
+        {
+            var scripted = ScriptedInputSupplier();
+            MoveInput = Mathf.Clamp(scripted.Move, -1f, 1f);
+            AttackPressed = scripted.Attack;
+            DashPressed = scripted.Dash;
+            HeavyAttackPressed = scripted.HeavyAttack;
+            ParryPressed = scripted.Parry;
+            return;
+        }
 
         // 使用老输入系统
         if (_inputHandler != null)
@@ -70,4 +86,14 @@ public class InputMediator : MonoBehaviour
         //     if (_gesture.HeavyAttackPressed) HeavyAttackPressed = true;
         // }
     }
+}
+
+/// <summary>一帧脚本输入。未赋值的布尔量保持 false。</summary>
+public struct ScriptedBattleInput
+{
+    public float Move;
+    public bool Attack;
+    public bool Dash;
+    public bool HeavyAttack;
+    public bool Parry;
 }
