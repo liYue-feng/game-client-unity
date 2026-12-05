@@ -38,44 +38,74 @@ namespace Game.Editor
         };
 
         /// <summary>
-        /// 为存在的贴图创建含 SpriteRenderer 与 ParticleSystem 的特效 Prefab。
+        /// 导入白底反乘成品并创建可池化的粒子 Prefab。
         /// </summary>
         [MenuItem("Tools/Game/Build Ink VFX Prefabs")]
         public static void Build()
         {
             const string outputDirectory = "Assets/Resources/VFX";
+            const string textureDirectory = "Assets/Art/InkVfx";
             Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(textureDirectory);
+            AssetDatabase.Refresh();
             foreach (var effect in Effects)
             {
                 var effectId = effect.id;
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"SourceArt/Generated/VFX/{effectId}-alpha.png");
-                if (sprite == null)
+                var sourcePath = $"SourceArt/Generated/VFX/{effectId}-alpha.png";
+                if (!File.Exists(sourcePath))
                 {
-                    sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"SourceArt/Generated/VFX/{effectId}.png");
+                    sourcePath = $"SourceArt/Generated/VFX/{effectId}.png";
                 }
 
-                if (sprite == null)
+                // Unity 不会自动导入 Assets 之外的 SourceArt。
+                var texturePath = $"{textureDirectory}/{effectId}.png";
+                File.Copy(sourcePath, texturePath, true);
+                AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 100;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+
+                var materialPath = $"{textureDirectory}/{effectId}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+                if (material == null)
                 {
-                    continue;
+                    material = new Material(Shader.Find("Sprites/Default"));
+                    AssetDatabase.CreateAsset(material, materialPath);
                 }
+                material.mainTexture = texture;
+                EditorUtility.SetDirty(material);
 
                 var root = new GameObject(effectId);
-                var renderer = root.AddComponent<SpriteRenderer>();
-                renderer.sprite = sprite;
-                renderer.sortingOrder = 30;
                 var particles = root.AddComponent<ParticleSystem>();
+                var renderer = root.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.sortingOrder = 30;
                 var main = particles.main;
                 main.loop = false;
+                main.playOnAwake = false;
                 main.duration = effect.duration;
                 main.startLifetime = effect.lifetime;
-                main.startSpeed = 0f;
-                main.startSize = effect.startSize;
+                main.startSpeed = effect.burstCount > 1 ? new ParticleSystem.MinMaxCurve(0.35f, 1.8f) : 0f;
+                main.startSize3D = true;
+                main.startSizeX = effect.startSize;
+                main.startSizeY = effect.startSize * texture.height / texture.width;
+                main.startSizeZ = 1f;
                 main.simulationSpace = ParticleSystemSimulationSpace.Local;
                 var emission = particles.emission;
                 emission.enabled = true;
+                emission.rateOverTime = 0f;
                 emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)effect.burstCount) });
-                var shape = root.GetComponent<ParticleSystem>().shape;
-                shape.enabled = false;
+                var shape = particles.shape;
+                shape.enabled = effect.burstCount > 1;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 0.06f;
                 var color = root.GetComponent<ParticleSystem>().colorOverLifetime;
                 color.enabled = true;
                 var gradient = new Gradient();
@@ -87,6 +117,7 @@ namespace Game.Editor
                 Object.DestroyImmediate(root);
             }
 
+            AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
     }
