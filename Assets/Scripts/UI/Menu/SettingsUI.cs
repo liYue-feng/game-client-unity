@@ -12,19 +12,22 @@ public class SettingsUI : MonoBehaviour
     private GameObject _root;
     private Texture2D _maskTexture;
     private Text _masterVolumeLabel;
+    private Text _bgmVolumeLabel;
     private Text _sfxVolumeLabel;
     private Text _qualityLabel;
     private int _currentQuality;
 
     private float _masterVolume = 0.8f;
+    private float _bgmVolume = 0.6f;
     private float _sfxVolume = 0.8f;
     private string[] _qualityNames = { "低", "中", "高" };
 
     void Awake()
     {
         // 加载存档设置
-        _masterVolume = PlayerPrefs.GetFloat("audio_master", 0.8f);
-        _sfxVolume = PlayerPrefs.GetFloat("audio_sfx", 0.8f);
+        _masterVolume = PlayerPrefs.GetFloat(AudioManager.MasterVolumePrefKey, 0.8f);
+        _bgmVolume = PlayerPrefs.GetFloat(AudioManager.BgmVolumePrefKey, 0.6f);
+        _sfxVolume = PlayerPrefs.GetFloat(AudioManager.SfxVolumePrefKey, 0.8f);
         _currentQuality = PlayerPrefs.GetInt("graphics_quality", QualitySettings.GetQualityLevel());
     }
 
@@ -82,22 +85,30 @@ public class SettingsUI : MonoBehaviour
         title.rectTransform.sizeDelta = new Vector2(400, 80);
 
         // === 音量 ===
+        // 位置、字号按 docs/art-direction.md 第 6 节：8px 网格，正文 24、小标题 32，思源宋体。
+        var legacyFont = _font;
+        _font = LoadSourceHan(false);
         var audioTitle = CreateText(_root.transform, "AudioLabel", "— 音量 —", 32, TextAnchor.MiddleCenter);
-        audioTitle.color = new Color(0.3f, 0.3f, 0.3f);
-        audioTitle.rectTransform.anchoredPosition = new Vector2(0, 180);
-        audioTitle.rectTransform.sizeDelta = new Vector2(200, 50);
+        audioTitle.font = LoadSourceHan(true);
+        audioTitle.color = InkDense;
+        audioTitle.rectTransform.anchoredPosition = new Vector2(0, 192);
+        audioTitle.rectTransform.sizeDelta = new Vector2(200, 32);
 
-        _masterVolumeLabel = CreateVolumeRow(_root.transform, "主音量", _masterVolume, new Vector2(0, 120),
-            (v) => { _masterVolume = v; PlayerPrefs.SetFloat("audio_master", v); AudioManager.Instance?.SetMasterVolume(v); });
+        _masterVolumeLabel = CreateVolumeRow(_root.transform, "主音量", _masterVolume, new Vector2(0, 144),
+            (v) => { _masterVolume = v; PlayerPrefs.SetFloat(AudioManager.MasterVolumePrefKey, v); AudioManager.SetMasterVolumeIfReady(v); });
 
-        _sfxVolumeLabel = CreateVolumeRow(_root.transform, "音效", _sfxVolume, new Vector2(0, 70),
-            (v) => { _sfxVolume = v; PlayerPrefs.SetFloat("audio_sfx", v); AudioManager.Instance?.SetSfxVolume(v); });
+        _bgmVolumeLabel = CreateVolumeRow(_root.transform, "音乐", _bgmVolume, new Vector2(0, 96),
+            (v) => { _bgmVolume = v; PlayerPrefs.SetFloat(AudioManager.BgmVolumePrefKey, v); AudioManager.SetBgmVolumeIfReady(v); });
+
+        _sfxVolumeLabel = CreateVolumeRow(_root.transform, "音效", _sfxVolume, new Vector2(0, 48),
+            (v) => { _sfxVolume = v; PlayerPrefs.SetFloat(AudioManager.SfxVolumePrefKey, v); AudioManager.SetSfxVolumeIfReady(v); });
+        _font = legacyFont;
 
         // === 画质 ===
         var gfxTitle = CreateText(_root.transform, "GfxLabel", "— 画质 —", 32, TextAnchor.MiddleCenter);
         gfxTitle.color = new Color(0.3f, 0.3f, 0.3f);
-        gfxTitle.rectTransform.anchoredPosition = new Vector2(0, 10);
-        gfxTitle.rectTransform.sizeDelta = new Vector2(200, 50);
+        gfxTitle.rectTransform.anchoredPosition = new Vector2(0, -16);
+        gfxTitle.rectTransform.sizeDelta = new Vector2(200, 32);
 
         CreatePresetButtons(_root.transform, "QualityBtns", _qualityNames, _currentQuality,
             (idx) =>
@@ -107,7 +118,7 @@ public class SettingsUI : MonoBehaviour
                 PlayerPrefs.SetInt("graphics_quality", idx);
                 if (_qualityLabel != null)
                     _qualityLabel.text = $"画质: {_qualityNames[idx]}";
-            }, new Vector2(0, -40));
+            }, new Vector2(0, -64));
 
         // === 操作说明 ===
         var ctrlTitle = CreateText(_root.transform, "CtrlLabel", "— 操作说明 —", 32, TextAnchor.MiddleCenter);
@@ -129,14 +140,16 @@ public class SettingsUI : MonoBehaviour
         float currentValue = Mathf.Clamp01(initialValue);
 
         // 标签
-        var labelText = CreateText(parent, $"VolLabel_{label}", label, 28, TextAnchor.MiddleLeft);
+        var labelText = CreateText(parent, $"VolLabel_{label}", label, 24, TextAnchor.MiddleLeft);
+        labelText.color = InkDense;
         labelText.rectTransform.anchoredPosition = pos + new Vector2(-200, 0);
-        labelText.rectTransform.sizeDelta = new Vector2(100, 40);
+        labelText.rectTransform.sizeDelta = new Vector2(96, 32);
 
         // 值显示
         var valText = CreateText(parent, $"VolVal_{label}", $"{Mathf.RoundToInt(currentValue * 100)}%", 24, TextAnchor.MiddleCenter);
+        valText.color = InkDense;
         valText.rectTransform.anchoredPosition = pos;
-        valText.rectTransform.sizeDelta = new Vector2(80, 40);
+        valText.rectTransform.sizeDelta = new Vector2(80, 32);
 
         // 减号按钮
         CreateSmallBtn(parent, "−", () =>
@@ -144,7 +157,7 @@ public class SettingsUI : MonoBehaviour
             currentValue = Mathf.Clamp01(Mathf.Round((currentValue - 0.1f) * 10f) / 10f);
             valText.text = $"{Mathf.RoundToInt(currentValue * 100)}%";
             onChange(currentValue);
-        }, pos + new Vector2(-80, 0));
+        }, pos + new Vector2(-80, 0), 64, 32, 24, _font);
 
         // 加号按钮
         CreateSmallBtn(parent, "+", () =>
@@ -152,7 +165,7 @@ public class SettingsUI : MonoBehaviour
             currentValue = Mathf.Clamp01(Mathf.Round((currentValue + 0.1f) * 10f) / 10f);
             valText.text = $"{Mathf.RoundToInt(currentValue * 100)}%";
             onChange(currentValue);
-        }, pos + new Vector2(80, 0));
+        }, pos + new Vector2(80, 0), 64, 32, 24, _font);
 
         return valText;
     }
@@ -175,15 +188,56 @@ public class SettingsUI : MonoBehaviour
         }
     }
 
-    void CreateSmallBtn(Transform parent, string text, Action onClick, Vector2 pos)
+    void CreateSmallBtn(Transform parent, string text, Action onClick, Vector2 pos, int width = 70, int height = 40, int fontSize = 22, Font font = null)
     {
         var go = new GameObject($"Btn_{text}");
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
-        rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(70, 40);
+        rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(width, height);
         var ib = go.AddComponent<InkButton>();
-        ib.buttonText = text; ib.fontSize = 22;
+        ib.buttonText = text;
+        ib.fontSize = fontSize;
         go.GetComponent<Button>().onClick.AddListener(() => onClick());
+        if (font == null)
+        {
+            return;
+        }
+
+        var label = go.GetComponentInChildren<Text>();
+        if (label == null)
+        {
+            return;
+        }
+
+        label.font = font;
+        label.fontSize = fontSize;
+        label.color = InkBlack;
+    }
+
+    static readonly Color InkDense = new Color(46f / 255f, 43f / 255f, 40f / 255f, 1f);
+    static readonly Color InkBlack = new Color(26f / 255f, 25f / 255f, 23f / 255f, 1f);
+
+    Font LoadSourceHan(bool bold)
+    {
+        var path = bold
+            ? "Fonts/SourceHanSerif/SourceHanSerifCN-Bold"
+            : "Fonts/SourceHanSerif/SourceHanSerifCN-Regular";
+        var font = Resources.Load<Font>(path);
+        if (font != null)
+        {
+            return font;
+        }
+
+        if (bold)
+        {
+            font = Resources.Load<Font>("Fonts/SourceHanSerif/SourceHanSerifCN-Regular");
+            if (font != null)
+            {
+                return font;
+            }
+        }
+
+        return _font;
     }
 
     Texture2D MakeOverlayTex(int w, int h)

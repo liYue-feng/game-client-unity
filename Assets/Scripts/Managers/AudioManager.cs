@@ -98,6 +98,59 @@ public class AudioManager : MonoBehaviour, IGameService
         _instance.PlaySFX(clipName);
     }
 
+    /// <summary>
+    /// 设置界面写入音量。静态引用可能被 SubsystemRegistration 清掉，组件还在。
+    /// 这里重新绑上，并且服务缺失时不打错误日志。
+    /// </summary>
+    public static void SetMasterVolumeIfReady(float v)
+    {
+        var audio = ResolveInstalled();
+        if (audio == null)
+        {
+            return;
+        }
+
+        audio.SetMasterVolume(v);
+    }
+
+    public static void SetBgmVolumeIfReady(float v)
+    {
+        var audio = ResolveInstalled();
+        if (audio == null)
+        {
+            return;
+        }
+
+        audio.SetBgmVolume(v);
+    }
+
+    public static void SetSfxVolumeIfReady(float v)
+    {
+        var audio = ResolveInstalled();
+        if (audio == null)
+        {
+            return;
+        }
+
+        audio.SetSfxVolume(v);
+    }
+
+    private static AudioManager ResolveInstalled()
+    {
+        if (_instance != null)
+        {
+            return _instance;
+        }
+
+        var found = FindObjectOfType<AudioManager>();
+        if (found != null)
+        {
+            _instance = found;
+        }
+
+        return found;
+    }
+
     private void Awake()
     {
         if (_instance != null && _instance != this)
@@ -130,6 +183,11 @@ public class AudioManager : MonoBehaviour, IGameService
         _initializing = true;
         try
         {
+            if (_instance == null)
+            {
+                _instance = this;
+            }
+
             ApplySavedVolumes();
             _bgmA = CreateBgmSource();
             _bgmB = CreateBgmSource();
@@ -258,11 +316,12 @@ public class AudioManager : MonoBehaviour, IGameService
 
     private void OnDestroy()
     {
-        Shutdown();
         if (ReferenceEquals(_instance, this))
         {
             _instance = null;
         }
+
+        Shutdown();
     }
 
     /// <summary>

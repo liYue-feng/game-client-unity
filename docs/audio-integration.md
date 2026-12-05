@@ -13,7 +13,7 @@ BGM 切换和结算界面音效已经接上。挥砍、受击、脚步等仍在 
 | victory | `GameOverUI.DisplayGameOver` | `victory == true` 时 `PlaySfxIfReady("victory")`。失败不在这里再播 `game_over`。 |
 | ui_coin | `GameOverUI.SetSettlementState` | 状态第一次变成 `Saved` 且 `RewardGold > 0` 时播一次。 |
 
-`AudioManager.Initialize` 会读取 `audio_master`、`audio_bgm`、`audio_sfx`。设置界面有主音量、音乐、音效三行。
+`AudioManager.Initialize` 会读取 `audio_master`、`audio_bgm`、`audio_sfx`。设置界面有主音量、音乐、音效三行，位置和字号按 `docs/art-direction.md` 第 6 节。音量回调走 `SetMasterVolumeIfReady` / `SetBgmVolumeIfReady` / `SetSfxVolumeIfReady`：静态实例被清掉时重新绑回场景里仍在的 `AudioManager`，服务缺失时不打错误日志。
 
 ## 已经有调用，不要再加一次
 

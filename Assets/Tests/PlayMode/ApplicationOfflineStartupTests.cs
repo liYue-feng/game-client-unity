@@ -291,7 +291,8 @@ namespace Game.Tests.PlayMode
             var audioType = audio.GetType();
             source.clip = resourceReference;
             audioType.GetField("_initialized", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(audio, false);
-            audioType.GetField("_bgmSource", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(audio, source);
+            audioType.GetField("_bgmA", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(audio, source);
+            audioType.GetField("_bgmActive", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(audio, source);
 
             var pool = audioType.GetField("_sfxPool", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio);
             pool.GetType().GetMethod("Enqueue").Invoke(pool, new object[] { source });
@@ -320,12 +321,16 @@ namespace Game.Tests.PlayMode
 
             Assert.That(generatedClip == null, Is.True, "Generated runtime clips must be destroyed after partial cleanup.");
             Assert.That(resourceReference != null, Is.True, "Resource-owned clips must not be destroyed by AudioManager.");
-            Assert.That(source.clip, Is.Null, "Stopped AudioSources must release cached clip references.");
+            Assert.That(source == null || source.clip == null, Is.True,
+                "Stopped AudioSources must release cached clip references.");
             Assert.That((int)pool.GetType().GetProperty("Count").GetValue(pool), Is.Zero);
             Assert.That((int)clips.GetType().GetProperty("Count").GetValue(clips), Is.Zero);
             Assert.That((int)loaded.GetType().GetProperty("Count").GetValue(loaded), Is.Zero);
             Assert.That((int)generated.GetType().GetProperty("Count").GetValue(generated), Is.Zero);
-            Assert.That(audioType.GetField("_bgmSource", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.Null);
+            Assert.That(audioType.GetField("_bgmA", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.Null);
+            Assert.That(audioType.GetField("_bgmB", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.Null);
+            Assert.That(audioType.GetField("_bgmActive", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.Null);
+            Assert.That(audioType.GetField("_bgmIncoming", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.Null);
             Assert.That(audioType.GetField("_initialized", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.False);
             Assert.That(audioType.GetField("_initializing", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(audio), Is.False);
         }
