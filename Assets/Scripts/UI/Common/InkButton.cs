@@ -2,9 +2,23 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 水墨风格按钮 — 配合 Unity Button 使用，自动创建水墨纹理背景和书法文字。
-/// 用法: go.AddComponent<InkButton>().buttonText = "开始游戏";
-///       go.GetComponent<Button>().onClick.AddListener(() => ...);
+/// 水墨按钮视觉样式档位：主次分明，摆脱同尺寸模板矩形。
+/// </summary>
+public enum InkButtonStyle
+{
+    /// <summary>主操作：不规则浓墨手绘框 + 旧纸微底</summary>
+    PrimaryFrame = 0,
+    /// <summary>次级成长入口：淡旧纸晕底 + 下方一笔浓墨飞白</summary>
+    BrushUnderline = 1,
+    /// <summary>辅助入口：纯墨字 + 下方一笔淡墨飞白（无矩形框）</summary>
+    BrushUnderlineSubtle = 2,
+    /// <summary>朱砂强调框（用于领奖/关键操作，克制小面积使用）</summary>
+    VermillionAccent = 3
+}
+
+/// <summary>
+/// 水墨风格按钮 — 配合 Unity Button 使用，自动创建毛笔笔触背景和思源宋体文字。
+/// 遵守 docs/art-direction.md 第 6 节：常态墨字或墨框、按下墨晕加深、禁用淡墨、180ms 过渡。
 /// </summary>
 [RequireComponent(typeof(Button), typeof(RectTransform))]
 public class InkButton : MonoBehaviour
@@ -15,10 +29,15 @@ public class InkButton : MonoBehaviour
     public int fontSize = CombatUiFontProvider.FontSizeBody;
     [Tooltip("墨水颜色")]
     public Color inkColor = new Color32(0x1A, 0x19, 0x17, 0xFF);
+    [Tooltip("按钮水墨样式")]
+    public InkButtonStyle buttonStyle = InkButtonStyle.PrimaryFrame;
+    [Tooltip("文字水平对齐方式")]
+    public TextAnchor textAlignment = TextAnchor.MiddleCenter;
 
     private Text _label;
     private RawImage _bg;
     private Texture2D _ownedTexture;
+    private InkButtonStyle _builtStyle;
 
     void Awake()
     {
@@ -33,6 +52,32 @@ public class InkButton : MonoBehaviour
 
     void Start()
     {
+        if (_builtStyle != buttonStyle)
+        {
+            RebuildBackgroundTexture();
+        }
+
+        RefreshLabel();
+    }
+
+    /// <summary>在运行时显式配置按钮样式并立即重建纹理与文本</summary>
+    public void ConfigureStyle(
+        InkButtonStyle style,
+        string label,
+        int size,
+        Color? textColor = null,
+        TextAnchor alignment = TextAnchor.MiddleCenter)
+    {
+        buttonStyle = style;
+        buttonText = label;
+        fontSize = size;
+        textAlignment = alignment;
+        if (textColor.HasValue)
+        {
+            inkColor = textColor.Value;
+        }
+
+        RebuildBackgroundTexture();
         RefreshLabel();
     }
 
@@ -44,35 +89,73 @@ public class InkButton : MonoBehaviour
         _label.text = buttonText;
         _label.fontSize = fontSize;
         _label.color = inkColor;
+        _label.alignment = textAlignment;
+        CombatUiFontProvider.Apply(
+            _label,
+            buttonStyle == InkButtonStyle.BrushUnderlineSubtle ? UiFontWeight.Regular : UiFontWeight.Bold);
     }
 
     void SetupBackground()
     {
         var existingBg = GetComponent<RawImage>();
-        if (existingBg == null)
-            _bg = gameObject.AddComponent<RawImage>();
-        else
-            _bg = existingBg;
+        _bg = existingBg == null ? gameObject.AddComponent<RawImage>() : existingBg;
 
         var rt = GetComponent<RectTransform>();
         if (rt.sizeDelta == Vector2.zero)
-            rt.sizeDelta = new Vector2(240, 60);
+            rt.sizeDelta = new Vector2(240, 64);
 
-        int texWidth = Mathf.Max(1, Mathf.RoundToInt(rt.sizeDelta.x));
-        int texHeight = Mathf.Max(1, Mathf.RoundToInt(rt.sizeDelta.y));
-        _ownedTexture = CreateInkButtonTex(texWidth, texHeight);
-        _bg.texture = _ownedTexture;
+        RebuildBackgroundTexture();
 
         var button = GetComponent<Button>();
         if (button != null)
         {
+            button.targetGraphic = _bg;
             var colors = button.colors;
             colors.normalColor = Color.white;
             colors.highlightedColor = new Color32(0xF2, 0xEC, 0xE0, 0xFF);
             colors.pressedColor = new Color32(0xC9, 0xC3, 0xB8, 0xFF); // 按下墨晕加深
-            colors.disabledColor = new Color32(0x8A, 0x85, 0x7E, 0xCC); // 禁用态降为淡墨 #8A857E
+            colors.disabledColor = new Color32(0x8A, 0x85, 0x7E, 0xB8); // 禁用态降为淡墨 #8A857E
             colors.fadeDuration = 0.18f; // 180ms 墨晕过渡（150-250ms 规范区间）
             button.colors = colors;
+        }
+    }
+
+    private void RebuildBackgroundTexture()
+    {
+        if (_bg == null)
+        {
+            return;
+        }
+
+        var rt = GetComponent<RectTransform>();
+        int texWidth = Mathf.Clamp(Mathf.RoundToInt(rt.sizeDelta.x), 64, 420);
+        int texHeight = Mathf.Clamp(Mathf.RoundToInt(rt.sizeDelta.y), 32, 160);
+
+        var old = _ownedTexture;
+        switch (buttonStyle)
+        {
+            case InkButtonStyle.BrushUnderline:
+                _ownedTexture = InkUiArtFactory.CreateBrushUnderlineTexture(
+                    texWidth, texHeight, ShuiMoPalette.InkDeep, baseOpacity: 0.85f, subtlePaperTint: true);
+                break;
+            case InkButtonStyle.BrushUnderlineSubtle:
+                _ownedTexture = InkUiArtFactory.CreateBrushUnderlineTexture(
+                    texWidth, texHeight, ShuiMoPalette.InkLight, baseOpacity: 0.72f, subtlePaperTint: false);
+                break;
+            case InkButtonStyle.VermillionAccent:
+                _ownedTexture = InkUiArtFactory.CreateAgedPaperPanelTexture(
+                    texWidth, texHeight, ShuiMoPalette.AgedPaper, ShuiMoPalette.Vermillion, borderThickness: 3.6f);
+                break;
+            default:
+                _ownedTexture = InkUiArtFactory.CreatePrimaryInkButtonTexture(texWidth, texHeight);
+                break;
+        }
+
+        _builtStyle = buttonStyle;
+        _bg.texture = _ownedTexture;
+        if (old != null)
+        {
+            Destroy(old);
         }
     }
 
@@ -84,8 +167,10 @@ public class InkButton : MonoBehaviour
         _label = labelObj.AddComponent<Text>();
         _label.text = buttonText;
         _label.fontSize = fontSize;
-        _label.alignment = TextAnchor.MiddleCenter;
+        _label.alignment = textAlignment;
         _label.color = inkColor;
+        _label.verticalOverflow = VerticalWrapMode.Overflow;
+        _label.horizontalOverflow = HorizontalWrapMode.Overflow;
         CombatUiFontProvider.Apply(_label, UiFontWeight.Bold);
         _label.raycastTarget = false;
 
@@ -94,56 +179,8 @@ public class InkButton : MonoBehaviour
             lrt = labelObj.AddComponent<RectTransform>();
         lrt.anchorMin = Vector2.zero;
         lrt.anchorMax = Vector2.one;
-        lrt.offsetMin = Vector2.zero;
-        lrt.offsetMax = Vector2.zero;
-    }
-
-    Texture2D CreateInkButtonTex(int w, int h)
-    {
-        var tex = new Texture2D(w, h);
-        var colors = new Color32[w * h];
-        var paperColor = new Color32(0xE6, 0xDD, 0xCB, 255); // 旧纸 #E6DDCB
-        var inkBorder = new Color32(0x1A, 0x19, 0x17, 230);  // 焦墨 #1A1917
-        var inkHover = new Color32(0x4A, 0x46, 0x42, 255);   // 重墨 #4A4642
-        int borderW = 4;
-
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                int idx = y * w + x;
-                int borderDist = Mathf.Min(
-                    Mathf.Min(x, w - 1 - x),
-                    Mathf.Min(y, h - 1 - y)
-                );
-
-                if (borderDist < borderW)
-                {
-                    float noise = Mathf.PerlinNoise(x * 0.3f, y * 0.3f);
-                    float t = noise > 0.35f ? 1f : 0.4f;
-                    colors[idx] = Color32.Lerp(paperColor, inkBorder, t);
-                }
-                else if (borderDist < borderW + 12)
-                {
-                    float fade = 1f - (borderDist - borderW) / 12f;
-                    colors[idx] = Color32.Lerp(paperColor, inkHover, fade);
-                }
-                else
-                {
-                    float noise = Mathf.PerlinNoise(x * 0.06f, y * 0.06f);
-                    byte grain = (byte)(noise * 15);
-                    colors[idx] = new Color32(
-                        (byte)(paperColor.r - grain),
-                        (byte)(paperColor.g - grain),
-                        (byte)(paperColor.b - grain),
-                        255);
-                }
-            }
-        }
-        tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Bilinear;
-        tex.Apply();
-        return tex;
+        lrt.offsetMin = new Vector2(12f, 2f);
+        lrt.offsetMax = new Vector2(-12f, -2f);
     }
 
     void OnDestroy()

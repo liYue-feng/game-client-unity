@@ -34,7 +34,7 @@ public class ExpBar : MonoBehaviour
 
         if (levelText != null && _stats != null)
         {
-            levelText.text = $"Lv.{_stats.level}";
+            levelText.text = $"{_stats.level}级";
         }
     }
 

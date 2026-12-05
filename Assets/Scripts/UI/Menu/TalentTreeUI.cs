@@ -1,44 +1,101 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
 
 /// <summary>
-/// 水墨风格天赋树UI：显示四分支天赋树，点击升级。
-/// 在主菜单或Lobby中打开。
+/// 水墨风格天赋树UI：四列分支排布（8px 网格、1920x1080 响应式缩放、旧纸墨边），
+/// 支持主菜单直接打开/关闭、手机触控点击研习与重置退还点数。
 /// </summary>
 public class TalentTreeUI : MonoBehaviour
 {
-    [Header("布局")]
-    public float nodeWidth = 140f;
-    public float nodeHeight = 100f;
-    public float hSpacing = 40f;
-    public float vSpacing = 30f;
-
-    /// <summary>关闭事件</summary>
-    public event System.Action OnClose;
+    public event Action OnClose;
 
     private Canvas _canvas;
     private GameObject _panel;
     private Text _pointsText;
-    private List<GameObject> _nodeObjects = new List<GameObject>();
+    private Text _spentText;
+    private Texture2D _paperTex;
+    private Texture2D _nodeNormalTex;
+    private Texture2D _nodeUnlockedTex;
+    private Texture2D _nodeMaxTex;
+    private Texture2D _nodeLockedTex;
+    private Sprite _sealSprite;
+    private readonly List<NodeView> _nodeViews = new List<NodeView>();
+    private bool _built;
+
+    private sealed class NodeView
+    {
+        public string TalentId;
+        public RawImage Background;
+        public Button Button;
+        public Text NameText;
+        public Text LevelText;
+        public Text DescText;
+        public Text StateText;
+    }
+
+    /// <summary>在主菜单打开天赋树（复用已有实例）</summary>
+    public static TalentTreeUI Show(Action onClose = null)
+    {
+        var existing = FindObjectOfType<TalentTreeUI>();
+        if (existing != null)
+        {
+            if (onClose != null)
+            {
+                existing.OnClose += onClose;
+            }
+            return existing;
+        }
+
+        var go = new GameObject("TalentTreeUI_Runtime");
+        var ui = go.AddComponent<TalentTreeUI>();
+        if (onClose != null)
+        {
+            ui.OnClose += onClose;
+        }
+        ui.EnsureBuilt();
+        return ui;
+    }
+
+    public void Close()
+    {
+        AudioManager.Instance?.PlaySFX("ui_cancel");
+        OnClose?.Invoke();
+        Destroy(gameObject);
+    }
 
     void Start()
     {
+        EnsureBuilt();
+    }
+
+    private void EnsureBuilt()
+    {
+        if (_built)
+        {
+            return;
+        }
+
+        _built = true;
         BuildUI();
     }
 
     void BuildUI()
     {
-        // Canvas
         var canvasGo = new GameObject("TalentCanvas");
         canvasGo.transform.SetParent(transform, false);
         _canvas = canvasGo.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = 100;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
         canvasGo.AddComponent<GraphicRaycaster>();
 
-        // 全屏遮罩
+        // 宣纸全屏底
         var overlay = new GameObject("Overlay");
         overlay.transform.SetParent(canvasGo.transform, false);
         var overlayRT = overlay.AddComponent<RectTransform>();
@@ -46,58 +103,75 @@ public class TalentTreeUI : MonoBehaviour
         overlayRT.anchorMax = Vector2.one;
         overlayRT.sizeDelta = Vector2.zero;
         var overlayImg = overlay.AddComponent<RawImage>();
-        overlayImg.texture = CreateBgTex(4, 4);
-        overlayImg.color = new Color(0.96f, 0.94f, 0.89f, 0.97f); // 宣纸半透明
+        _paperTex = InkUiArtFactory.CreateRicePaperTexture(256, 256);
+        overlayImg.texture = _paperTex;
+        overlayImg.uvRect = new Rect(0f, 0f, 6f, 4f);
 
-        // 标题
-        var title = CreateText(canvasGo.transform, "天赋树", 42, TextAnchor.UpperCenter,
-            ShuiMoPalette.Vermillion, FontStyle.Bold);
-        var titleRT = title.GetComponent<RectTransform>();
-        titleRT.anchorMin = new Vector2(0.5f, 1f);
-        titleRT.anchorMax = new Vector2(0.5f, 1f);
-        titleRT.anchoredPosition = new Vector2(0, -50);
-        titleRT.sizeDelta = new Vector2(300, 60);
+        // 共享节点纹理（四种水墨状态）
+        _nodeNormalTex = InkUiArtFactory.CreateAgedPaperPanelTexture(320, 136, ShuiMoPalette.AgedPaper, ShuiMoPalette.InkDeep, 3.0f);
+        _nodeUnlockedTex = InkUiArtFactory.CreateAgedPaperPanelTexture(320, 136, ShuiMoPalette.AgedPaper, ShuiMoPalette.Vermillion, 3.4f);
+        _nodeMaxTex = InkUiArtFactory.CreateAgedPaperPanelTexture(320, 136, ShuiMoPalette.AgedPaper, ShuiMoPalette.BurntSienna, 3.8f);
+        _nodeLockedTex = InkUiArtFactory.CreateAgedPaperPanelTexture(320, 136, ShuiMoPalette.RicePaper, ShuiMoPalette.InkPale, 2.4f);
 
-        // 天赋点显示
-        _pointsText = CreateText(canvasGo.transform, "", 24, TextAnchor.UpperRight,
-            ShuiMoPalette.InkBlack, FontStyle.Normal);
-        var ptRT = _pointsText.GetComponent<RectTransform>();
-        ptRT.anchorMin = new Vector2(1f, 1f);
-        ptRT.anchorMax = new Vector2(1f, 1f);
-        ptRT.anchoredPosition = new Vector2(-40, -50);
-        ptRT.sizeDelta = new Vector2(300, 40);
-
-        // 关闭按钮
-        var closeBtn = CreateButton(canvasGo.transform, "关闭", new Vector2(120, 50));
+        // 顶部返回按钮
+        var closeBtn = CreateInkActionButton(canvasGo.transform, "BtnCloseTalent", "返回", new Vector2(144f, 56f), InkButtonStyle.BrushUnderline);
         var closeRT = closeBtn.GetComponent<RectTransform>();
         closeRT.anchorMin = new Vector2(0f, 1f);
         closeRT.anchorMax = new Vector2(0f, 1f);
-        closeRT.anchoredPosition = new Vector2(60, -60);
-        closeBtn.GetComponent<Button>().onClick.AddListener(() =>
-        {
-            OnClose?.Invoke();
-            if (gameObject != null) Destroy(gameObject);
-        });
+        closeRT.pivot = new Vector2(0f, 1f);
+        closeRT.anchoredPosition = new Vector2(40f, -32f);
+        closeBtn.onClick.AddListener(Close);
 
         // 重置按钮
-        var resetBtn = CreateButton(canvasGo.transform, "重置天赋", new Vector2(140, 50));
+        var resetBtn = CreateInkActionButton(canvasGo.transform, "BtnResetTalent", "重置天赋", new Vector2(176f, 56f), InkButtonStyle.BrushUnderlineSubtle);
         var resetRT = resetBtn.GetComponent<RectTransform>();
         resetRT.anchorMin = new Vector2(0f, 1f);
         resetRT.anchorMax = new Vector2(0f, 1f);
-        resetRT.anchoredPosition = new Vector2(200, -60);
-        resetBtn.GetComponent<Button>().onClick.AddListener(() =>
+        resetRT.pivot = new Vector2(0f, 1f);
+        resetRT.anchoredPosition = new Vector2(208f, -32f);
+        resetBtn.onClick.AddListener(() =>
         {
+            AudioManager.Instance?.PlaySFX("ui_click");
             TalentManager.Instance.ResetAll();
             RefreshNodes();
         });
 
-        // 节点容器
+        // 标题 + 朱砂方印
+        var title = CreateText(canvasGo.transform, "Title", "天赋树", CombatUiFontProvider.FontSizeTitle, TextAnchor.MiddleCenter, ShuiMoPalette.InkBlack, UiFontWeight.Bold);
+        var titleRT = title.GetComponent<RectTransform>();
+        titleRT.anchorMin = new Vector2(0.5f, 1f);
+        titleRT.anchorMax = new Vector2(0.5f, 1f);
+        titleRT.pivot = new Vector2(0.5f, 1f);
+        titleRT.anchoredPosition = new Vector2(-24f, -16f);
+        titleRT.sizeDelta = new Vector2(240f, 80f);
+
+        CreateHeaderSeal(canvasGo.transform, "TalentSeal", "悟", new Vector2(104f, -32f));
+
+        // 右上角天赋点统计
+        _pointsText = CreateText(canvasGo.transform, "AvailablePoints", string.Empty, CombatUiFontProvider.FontSizeSubTitle, TextAnchor.MiddleRight, ShuiMoPalette.Vermillion, UiFontWeight.Bold);
+        var ptRT = _pointsText.GetComponent<RectTransform>();
+        ptRT.anchorMin = new Vector2(1f, 1f);
+        ptRT.anchorMax = new Vector2(1f, 1f);
+        ptRT.pivot = new Vector2(1f, 1f);
+        ptRT.anchoredPosition = new Vector2(-48f, -16f);
+        ptRT.sizeDelta = new Vector2(400f, 52f);
+
+        _spentText = CreateText(canvasGo.transform, "SpentPoints", string.Empty, CombatUiFontProvider.FontSizeCaption, TextAnchor.MiddleRight, ShuiMoPalette.InkMedium, UiFontWeight.Regular);
+        var spRT = _spentText.GetComponent<RectTransform>();
+        spRT.anchorMin = new Vector2(1f, 1f);
+        spRT.anchorMax = new Vector2(1f, 1f);
+        spRT.pivot = new Vector2(1f, 1f);
+        spRT.anchoredPosition = new Vector2(-48f, -72f);
+        spRT.sizeDelta = new Vector2(400f, 28f);
+
+        // 节点主容器（8px 网格，适配 1920x1080 与 960x540）
         _panel = new GameObject("NodeContainer");
         _panel.transform.SetParent(canvasGo.transform, false);
         var panelRT = _panel.AddComponent<RectTransform>();
         panelRT.anchorMin = new Vector2(0.5f, 0.5f);
         panelRT.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRT.sizeDelta = new Vector2(900, 600);
+        panelRT.anchoredPosition = new Vector2(0f, -40f);
+        panelRT.sizeDelta = new Vector2(1800f, 880f);
 
         BuildTalentNodes();
         RefreshNodes();
@@ -105,237 +179,303 @@ public class TalentTreeUI : MonoBehaviour
         TalentManager.Instance.OnTalentChanged += RefreshNodes;
     }
 
+    private void CreateHeaderSeal(Transform parent, string name, string glyph, Vector2 anchoredPos)
+    {
+        var sealGo = new GameObject(name);
+        sealGo.transform.SetParent(parent, false);
+        var rt = sealGo.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = anchoredPos;
+        rt.sizeDelta = new Vector2(48f, 48f);
+
+        var img = sealGo.AddComponent<Image>();
+        _sealSprite = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.Vermillion);
+        img.sprite = _sealSprite;
+
+        var txt = CreateText(sealGo.transform, "SealGlyph", glyph, CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter, ShuiMoPalette.RicePaper, UiFontWeight.Bold);
+        var trt = txt.GetComponent<RectTransform>();
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.sizeDelta = Vector2.zero;
+    }
+
     void BuildTalentNodes()
     {
-        var branches = new Dictionary<string, (string label, Vector2 pos, List<TalentNode> nodes)>
+        var branchOrder = new[]
         {
-            ["sword"] = ("剑 · 道", new Vector2(-400, 120), new List<TalentNode>()),
-            ["shield"] = ("盾 · 守", new Vector2(-400, -200), new List<TalentNode>()),
-            ["speed"] = ("风 · 行", new Vector2(200, 120), new List<TalentNode>()),
-            ["wisdom"] = ("智 · 悟", new Vector2(200, -200), new List<TalentNode>())
+            ("sword", "剑 · 攻伐", -648f, ShuiMoPalette.Vermillion),
+            ("shield", "盾 · 守御", -216f, ShuiMoPalette.FlowerBlue),
+            ("speed", "风 · 身法", 216f, ShuiMoPalette.BurntSienna),
+            ("wisdom", "智 · 悟道", 648f, ShuiMoPalette.InkBlack)
         };
 
-        // 分类天赋
-        foreach (var talent in TalentManager.Instance.AllTalents)
+        var grouped = new Dictionary<string, List<TalentNode>>();
+        foreach (var (key, _, _, _) in branchOrder)
         {
-            if (branches.ContainsKey(talent.branch))
-                branches[talent.branch].nodes.Add(talent);
+            grouped[key] = new List<TalentNode>();
         }
 
-        foreach (var kv in branches)
+        foreach (var talent in TalentManager.Instance.AllTalents)
         {
-            var branch = kv.Key;
-            var (label, startPos, nodes) = kv.Value;
+            if (grouped.TryGetValue(talent.branch, out var list))
+            {
+                list.Add(talent);
+            }
+        }
 
-            // 分支标题
-            var title = CreateText(_panel.transform, label, 28, TextAnchor.MiddleLeft,
-                GetBranchColor(branch), FontStyle.Bold);
-            var titleRT = title.GetComponent<RectTransform>();
-            titleRT.anchoredPosition = startPos + new Vector2(-50, 40);
-            titleRT.sizeDelta = new Vector2(200, 40);
+        const float headerY = 384f;
+        const float firstNodeY = 272f;
+        const float rowStep = 192f;
 
-            // 分支节点（从上往下排列）
+        foreach (var (branchKey, branchLabel, colX, branchColor) in branchOrder)
+        {
+            var header = CreateText(
+                _panel.transform,
+                $"Branch_{branchKey}",
+                branchLabel,
+                CombatUiFontProvider.FontSizeSubTitle,
+                TextAnchor.MiddleCenter,
+                branchColor,
+                UiFontWeight.Bold);
+            var hRT = header.GetComponent<RectTransform>();
+            hRT.anchoredPosition = new Vector2(colX, headerY);
+            hRT.sizeDelta = new Vector2(368f, 48f);
+
+            var nodes = grouped[branchKey];
             for (int i = 0; i < nodes.Count; i++)
             {
                 var node = nodes[i];
-                var pos = startPos + new Vector2(0, -i * (nodeHeight + vSpacing));
-
-                var nodeGo = CreateTalentNodeUI(node, pos);
-                nodeGo.name = $"TalentNode_{node.id}";
-                _nodeObjects.Add(nodeGo);
+                var pos = new Vector2(colX, firstNodeY - i * rowStep);
+                var view = CreateTalentNodeUI(node, pos);
+                _nodeViews.Add(view);
             }
         }
     }
 
-    GameObject CreateTalentNodeUI(TalentNode node, Vector2 position)
+    NodeView CreateTalentNodeUI(TalentNode node, Vector2 position)
     {
-        var go = new GameObject($"Node_{node.id}");
+        var go = new GameObject($"TalentNode_{node.id}");
         go.transform.SetParent(_panel.transform, false);
 
         var rt = go.AddComponent<RectTransform>();
         rt.anchoredPosition = position;
-        rt.sizeDelta = new Vector2(nodeWidth, nodeHeight);
+        rt.sizeDelta = new Vector2(384f, 160f);
 
-        // 背景
         var bg = go.AddComponent<RawImage>();
-        bg.texture = CreateNodeTex((int)nodeWidth, (int)nodeHeight);
-        bg.color = ShuiMoPalette.RicePaper;
+        bg.texture = _nodeNormalTex;
 
-        // 按钮
         var btn = go.AddComponent<Button>();
+        btn.targetGraphic = bg;
+        var colors = btn.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color32(0xF2, 0xEC, 0xE0, 0xFF);
+        colors.pressedColor = new Color32(0xC9, 0xC3, 0xB8, 0xFF);
+        colors.disabledColor = new Color32(0xFF, 0xFF, 0xFF, 0xE0);
+        colors.fadeDuration = 0.18f;
+        btn.colors = colors;
+
+        string talentId = node.id;
         btn.onClick.AddListener(() =>
         {
-            if (TalentManager.Instance.TryUpgradeTalent(node.id))
+            if (TalentManager.Instance.TryUpgradeTalent(talentId))
             {
-                AudioManager.Instance.PlaySFX("ui_confirm");
+                AudioManager.Instance?.PlaySFX("ui_confirm");
             }
             else
             {
-                AudioManager.Instance.PlaySFX("ui_cancel");
+                AudioManager.Instance?.PlaySFX("ui_cancel");
             }
+            RefreshNodes();
         });
 
-        // 名称
-        var nameTxt = CreateText(go.transform, node.displayName, 22, TextAnchor.UpperCenter,
-            ShuiMoPalette.InkBlack, FontStyle.Bold);
+        // 名称（左上）
+        var nameTxt = CreateText(go.transform, "Name", node.displayName, CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleLeft, ShuiMoPalette.InkBlack, UiFontWeight.Bold);
         var nameRT = nameTxt.GetComponent<RectTransform>();
-        nameRT.anchorMin = new Vector2(0.5f, 1f);
-        nameRT.anchorMax = new Vector2(0.5f, 1f);
-        nameRT.pivot = new Vector2(0.5f, 1f);
-        nameRT.anchoredPosition = new Vector2(0, -12);
-        nameRT.sizeDelta = new Vector2(nodeWidth - 10, 30);
+        nameRT.anchorMin = new Vector2(0f, 1f);
+        nameRT.anchorMax = new Vector2(0f, 1f);
+        nameRT.pivot = new Vector2(0f, 1f);
+        nameRT.anchoredPosition = new Vector2(24f, -16f);
+        nameRT.sizeDelta = new Vector2(200f, 36f);
 
-        // 描述
-        var descTxt = CreateText(go.transform, node.description, 14, TextAnchor.MiddleCenter,
-            ShuiMoPalette.InkMedium, FontStyle.Normal);
+        // 等级（右上）
+        var lvTxt = CreateText(go.transform, "Level", string.Empty, CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleRight, ShuiMoPalette.InkMedium, UiFontWeight.Bold);
+        var lvRT = lvTxt.GetComponent<RectTransform>();
+        lvRT.anchorMin = new Vector2(1f, 1f);
+        lvRT.anchorMax = new Vector2(1f, 1f);
+        lvRT.pivot = new Vector2(1f, 1f);
+        lvRT.anchoredPosition = new Vector2(-24f, -16f);
+        lvRT.sizeDelta = new Vector2(120f, 36f);
+
+        // 效果描述（中部）
+        var descTxt = CreateText(go.transform, "Desc", node.description, CombatUiFontProvider.FontSizeCaption, TextAnchor.MiddleLeft, ShuiMoPalette.InkDeep, UiFontWeight.Regular);
         var descRT = descTxt.GetComponent<RectTransform>();
-        descRT.anchorMin = new Vector2(0, 0);
-        descRT.anchorMax = new Vector2(1, 0.5f);
-        descRT.offsetMin = new Vector2(5, 5);
-        descRT.offsetMax = new Vector2(-5, 5);
+        descRT.anchorMin = new Vector2(0f, 0.5f);
+        descRT.anchorMax = new Vector2(1f, 0.5f);
+        descRT.offsetMin = new Vector2(24f, -20f);
+        descRT.offsetMax = new Vector2(-24f, 16f);
 
-        return go;
+        // 状态提示（底部）
+        var stateTxt = CreateText(go.transform, "State", string.Empty, CombatUiFontProvider.FontSizeCaption, TextAnchor.MiddleLeft, ShuiMoPalette.InkLight, UiFontWeight.Regular);
+        var stRT = stateTxt.GetComponent<RectTransform>();
+        stRT.anchorMin = new Vector2(0f, 0f);
+        stRT.anchorMax = new Vector2(1f, 0f);
+        stRT.pivot = new Vector2(0.5f, 0f);
+        stRT.offsetMin = new Vector2(24f, 16f);
+        stRT.offsetMax = new Vector2(-24f, 44f);
+
+        return new NodeView
+        {
+            TalentId = node.id,
+            Background = bg,
+            Button = btn,
+            NameText = nameTxt,
+            LevelText = lvTxt,
+            DescText = descTxt,
+            StateText = stateTxt
+        };
     }
 
     void RefreshNodes()
     {
-        _pointsText.text = $"天赋点: {TalentManager.Instance.AvailablePoints}";
-
-        foreach (var go in _nodeObjects)
+        if (this == null || _pointsText == null)
         {
-            var nodeId = go.name.Replace("TalentNode_", "");
-            var node = TalentManager.Instance.AllTalents.Find(t => t.id == nodeId);
+            return;
+        }
+
+        var mgr = TalentManager.Instance;
+        _pointsText.text = $"可用天赋点：{mgr.AvailablePoints}";
+        if (_spentText != null)
+        {
+            _spentText.text = $"已研习投入：{mgr.TotalSpentPoints} 点";
+        }
+
+        for (int i = 0; i < _nodeViews.Count; i++)
+        {
+            var view = _nodeViews[i];
+            var node = mgr.AllTalents.Find(t => t.id == view.TalentId);
             if (node == null) continue;
 
-            var bg = go.GetComponent<RawImage>();
-            var btn = go.GetComponent<Button>();
+            view.LevelText.text = $"{node.currentLevel}/{node.maxLevel}";
 
-            // 颜色状态
             if (node.IsMaxLevel)
             {
-                bg.color = ShuiMoPalette.Gamboge; // 金色=满级
-                btn.interactable = false;
+                view.Background.texture = _nodeMaxTex;
+                view.NameText.color = ShuiMoPalette.BurntSienna;
+                view.LevelText.color = ShuiMoPalette.BurntSienna;
+                view.DescText.color = ShuiMoPalette.InkDeep;
+                view.StateText.text = "已臻圆满";
+                view.StateText.color = ShuiMoPalette.BurntSienna;
+                view.Button.interactable = false;
             }
-            else if (node.IsUnlocked)
+            else if (mgr.CanUnlock(node.id))
             {
-                bg.color = node.currentLevel >= 3
-                    ? ShuiMoPalette.Vermillion
-                    : new Color(0.85f, 0.7f, 0.5f); // 暖色=已解锁
-                btn.interactable = TalentManager.Instance.AvailablePoints >= node.costPerLevel;
-            }
-            else if (TalentManager.Instance.CanUnlock(node.id))
-            {
-                bg.color = ShuiMoPalette.RicePaper;
-                btn.interactable = TalentManager.Instance.AvailablePoints >= node.costPerLevel;
+                bool enoughPoints = mgr.AvailablePoints >= node.costPerLevel;
+                view.Background.texture = node.IsUnlocked ? _nodeUnlockedTex : _nodeNormalTex;
+                view.NameText.color = node.IsUnlocked ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkBlack;
+                view.LevelText.color = node.IsUnlocked ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkDeep;
+                view.DescText.color = ShuiMoPalette.InkDeep;
+                view.StateText.text = enoughPoints ? $"点击研习（消耗 {node.costPerLevel} 点）" : "天赋点不足";
+                view.StateText.color = enoughPoints ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkLight;
+                view.Button.interactable = enoughPoints;
             }
             else
             {
-                bg.color = ShuiMoPalette.AgedPaper;
-                btn.interactable = false; // 前置未满足
+                view.Background.texture = _nodeLockedTex;
+                view.NameText.color = ShuiMoPalette.InkLight;
+                view.LevelText.color = ShuiMoPalette.InkLight;
+                view.DescText.color = ShuiMoPalette.InkLight;
+                view.StateText.text = BuildPrerequisiteHint(mgr, node);
+                view.StateText.color = ShuiMoPalette.InkLight;
+                view.Button.interactable = false;
             }
         }
     }
 
-    Color GetBranchColor(string branch)
+    private static string BuildPrerequisiteHint(TalentManager mgr, TalentNode node)
     {
-        switch (branch)
+        if (node.prerequisites == null || node.prerequisites.Count == 0)
         {
-            case "sword": return ShuiMoPalette.Vermillion;
-            case "shield": return ShuiMoPalette.Indigo;
-            case "speed": return ShuiMoPalette.Gamboge;
-            case "wisdom": return ShuiMoPalette.FlowerBlue;
-            default: return ShuiMoPalette.InkBlack;
+            return "未解锁";
         }
+
+        var missing = new List<string>();
+        for (int i = 0; i < node.prerequisites.Count; i++)
+        {
+            var pre = mgr.AllTalents.Find(t => t.id == node.prerequisites[i]);
+            if (pre != null && !pre.IsUnlocked)
+            {
+                missing.Add(pre.displayName);
+            }
+        }
+
+        return missing.Count > 0 ? $"前置：{string.Join("、", missing)}" : "未解锁";
     }
 
-    Text CreateText(Transform parent, string text, int fontSize,
-        TextAnchor align, Color color, FontStyle style)
+    private static Text CreateText(
+        Transform parent,
+        string name,
+        string content,
+        int fontSize,
+        TextAnchor align,
+        Color color,
+        UiFontWeight weight)
     {
-        var go = new GameObject("Text");
+        var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         var txt = go.AddComponent<Text>();
-        txt.text = text;
+        txt.text = content;
         txt.fontSize = fontSize;
         txt.alignment = align;
         txt.color = color;
-        CombatUiFontProvider.ApplyWithStyle(txt, style);
+        txt.verticalOverflow = VerticalWrapMode.Overflow;
+        CombatUiFontProvider.Apply(txt, weight);
         return txt;
     }
 
-    GameObject CreateButton(Transform parent, string text, Vector2 size)
+    private static Button CreateInkActionButton(
+        Transform parent,
+        string name,
+        string label,
+        Vector2 size,
+        InkButtonStyle style)
     {
-        var go = new GameObject("Btn_" + text);
+        var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
         rt.sizeDelta = size;
-
-        var bg = go.AddComponent<RawImage>();
-        bg.texture = CreateNodeTex((int)size.x, (int)size.y);
-        bg.color = ShuiMoPalette.RicePaper;
-
-        go.AddComponent<Button>();
-        var outline = go.AddComponent<Outline>();
-        outline.effectColor = ShuiMoPalette.InkBlack;
-        outline.effectDistance = new Vector2(1, -1);
-
-        var txtObj = new GameObject("Label");
-        txtObj.transform.SetParent(go.transform, false);
-        var txt = txtObj.AddComponent<Text>();
-        txt.text = text;
-        txt.fontSize = 18;
-        txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = ShuiMoPalette.InkBlack;
-        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold);
-        var txtRT = txtObj.GetComponent<RectTransform>();
-        txtRT.sizeDelta = size;
-
-        return go;
-    }
-
-    Texture2D CreateNodeTex(int w, int h)
-    {
-        var tex = new Texture2D(w, h);
-        var colors = new Color32[w * h];
-        var bg = new Color32(245, 240, 232, 255);
-        var ink = new Color32(70, 60, 50, 200);
-
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                var idx = y * w + x;
-                bool isBorder = x < 3 || x >= w - 3 || y < 3 || y >= h - 3;
-                if (isBorder)
-                {
-                    var noise = Mathf.PerlinNoise(x * 0.35f, y * 0.35f);
-                    colors[idx] = noise > 0.3f ? ink : bg;
-                }
-                else
-                {
-                    colors[idx] = bg;
-                }
-            }
-        }
-        tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Bilinear;
-        tex.Apply();
-        return tex;
-    }
-
-    Texture2D CreateBgTex(int w, int h)
-    {
-        var tex = new Texture2D(w, h);
-        var colors = new Color32[w * h];
-        for (int i = 0; i < colors.Length; i++)
-            colors[i] = new Color32(245, 240, 232, 248);
-        tex.SetPixels32(colors);
-        tex.Apply();
-        return tex;
+        var ib = go.AddComponent<InkButton>();
+        ib.ConfigureStyle(style, label, CombatUiFontProvider.FontSizeBody);
+        return go.GetComponent<Button>();
     }
 
     void OnDestroy()
     {
-        if (TalentManager.Instance != null)
-            TalentManager.Instance.OnTalentChanged -= RefreshNodes;
+        if (TalentManager.HasInstance)
+        {
+            TalentManager.CurrentInstance.OnTalentChanged -= RefreshNodes;
+        }
+
+        DestroyTexture(ref _paperTex);
+        DestroyTexture(ref _nodeNormalTex);
+        DestroyTexture(ref _nodeUnlockedTex);
+        DestroyTexture(ref _nodeMaxTex);
+        DestroyTexture(ref _nodeLockedTex);
+        if (_sealSprite != null)
+        {
+            if (_sealSprite.texture != null) Destroy(_sealSprite.texture);
+            Destroy(_sealSprite);
+            _sealSprite = null;
+        }
+    }
+
+    private static void DestroyTexture(ref Texture2D tex)
+    {
+        if (tex != null)
+        {
+            Destroy(tex);
+            tex = null;
+        }
     }
 }

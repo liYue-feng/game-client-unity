@@ -1,289 +1,495 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
 
 /// <summary>
-/// 水墨风格成就UI：按分类展示所有成就，显示进度条和领取按钮。
-/// 在主菜单中打开。
+/// 水墨风格成就录UI：按分类展示全部成就、毛笔进度条与天赋点领奖。
+/// 支持主菜单打开/关闭及触控滚动，严格遵守 8px 网格与水墨色板规范。
 /// </summary>
 public class AchievementUI : MonoBehaviour
 {
-    [Header("布局")]
-    public float itemHeight = 80f;
-    public float itemSpacing = 8f;
-    public float panelWidth = 600f;
-
-    public event System.Action OnClose;
+    public event Action OnClose;
 
     private Canvas _canvas;
-    private GameObject _panel;
+    private RectTransform _contentRect;
     private Text _summaryText;
     private string _currentCategory = "combat";
-    private List<GameObject> _itemObjects = new List<GameObject>();
+    private readonly List<GameObject> _itemObjects = new List<GameObject>();
+    private readonly Dictionary<string, InkButton> _tabButtons = new Dictionary<string, InkButton>();
+
+    private Texture2D _paperTex;
+    private Texture2D _cardNormalTex;
+    private Texture2D _cardDoneTex;
+    private Sprite _barTrackSprite;
+    private Sprite _barFillSprite;
+    private Sprite _sealSprite;
+    private bool _built;
+
+    /// <summary>在主菜单打开成就录（复用已有实例）</summary>
+    public static AchievementUI Show(Action onClose = null)
+    {
+        var existing = FindObjectOfType<AchievementUI>();
+        if (existing != null)
+        {
+            if (onClose != null)
+            {
+                existing.OnClose += onClose;
+            }
+            return existing;
+        }
+
+        var go = new GameObject("AchievementUI_Runtime");
+        var ui = go.AddComponent<AchievementUI>();
+        if (onClose != null)
+        {
+            ui.OnClose += onClose;
+        }
+        ui.EnsureBuilt();
+        return ui;
+    }
+
+    public void Close()
+    {
+        AudioManager.Instance?.PlaySFX("ui_cancel");
+        OnClose?.Invoke();
+        Destroy(gameObject);
+    }
 
     void Start()
     {
+        EnsureBuilt();
+    }
+
+    private void EnsureBuilt()
+    {
+        if (_built)
+        {
+            return;
+        }
+
+        _built = true;
         BuildUI();
         RefreshItems();
-        AchievementManager.Instance.OnProgressUpdated += (a) => RefreshItems();
-        AchievementManager.Instance.OnCompleted += (a) => RefreshItems();
+
+        var mgr = AchievementManager.Instance;
+        if (mgr != null)
+        {
+            mgr.OnProgressUpdated += HandleAchievementChanged;
+            mgr.OnCompleted += HandleAchievementChanged;
+        }
+    }
+
+    private void HandleAchievementChanged(Achievement _)
+    {
+        RefreshItems();
     }
 
     void BuildUI()
     {
-        // Canvas
         var canvasGo = new GameObject("AchievementCanvas");
         canvasGo.transform.SetParent(transform, false);
         _canvas = canvasGo.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = 100;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
         canvasGo.AddComponent<GraphicRaycaster>();
 
-        // 遮罩
+        // 宣纸背景
         var overlay = new GameObject("Overlay");
         overlay.transform.SetParent(canvasGo.transform, false);
         var ovRT = overlay.AddComponent<RectTransform>();
         ovRT.anchorMin = Vector2.zero;
         ovRT.anchorMax = Vector2.one;
         ovRT.sizeDelta = Vector2.zero;
-        overlay.AddComponent<RawImage>().color = new Color(0.96f, 0.94f, 0.89f, 0.97f);
+        var overlayImg = overlay.AddComponent<RawImage>();
+        _paperTex = InkUiArtFactory.CreateRicePaperTexture(256, 256);
+        overlayImg.texture = _paperTex;
+        overlayImg.uvRect = new Rect(0f, 0f, 6f, 4f);
 
-        // 标题
-        var title = CreateText(canvasGo.transform, "成就录", 48, TextAnchor.UpperCenter,
-            ShuiMoPalette.Vermillion, FontStyle.Bold);
+        // 共享水墨卡面与进度条笔刷纹理
+        _cardNormalTex = InkUiArtFactory.CreateAgedPaperPanelTexture(512, 104, ShuiMoPalette.AgedPaper, ShuiMoPalette.InkLight, 2.6f);
+        _cardDoneTex = InkUiArtFactory.CreateAgedPaperPanelTexture(512, 104, ShuiMoPalette.AgedPaper, ShuiMoPalette.BurntSienna, 3.2f);
+        _barTrackSprite = InkUiArtFactory.CreateInkBarTrackSprite(360, 18);
+        _barFillSprite = InkUiArtFactory.CreateInkBrushBarFillSprite(360, 16);
+
+        // 返回按钮
+        var closeBtn = CreateInkActionButton(canvasGo.transform, "BtnCloseAchievement", "返回", new Vector2(144f, 56f), InkButtonStyle.BrushUnderline);
+        var cRT = closeBtn.GetComponent<RectTransform>();
+        cRT.anchorMin = new Vector2(0f, 1f);
+        cRT.anchorMax = new Vector2(0f, 1f);
+        cRT.pivot = new Vector2(0f, 1f);
+        cRT.anchoredPosition = new Vector2(40f, -32f);
+        closeBtn.onClick.AddListener(Close);
+
+        // 标题 + 朱砂方印
+        var title = CreateText(canvasGo.transform, "Title", "成就录", CombatUiFontProvider.FontSizeTitle, TextAnchor.MiddleCenter, ShuiMoPalette.InkBlack, UiFontWeight.Bold);
         var tRT = title.GetComponent<RectTransform>();
-        tRT.anchorMin = new Vector2(0.5f, 1f); tRT.anchorMax = new Vector2(0.5f, 1f);
-        tRT.anchoredPosition = new Vector2(0, -50); tRT.sizeDelta = new Vector2(300, 60);
+        tRT.anchorMin = new Vector2(0.5f, 1f);
+        tRT.anchorMax = new Vector2(0.5f, 1f);
+        tRT.pivot = new Vector2(0.5f, 1f);
+        tRT.anchoredPosition = new Vector2(-24f, -16f);
+        tRT.sizeDelta = new Vector2(240f, 80f);
+
+        CreateHeaderSeal(canvasGo.transform, "AchievementSeal", "铭", new Vector2(104f, -32f));
 
         // 完成统计
-        _summaryText = CreateText(canvasGo.transform, "", 22, TextAnchor.UpperRight,
-            ShuiMoPalette.InkMedium, FontStyle.Normal);
+        _summaryText = CreateText(canvasGo.transform, "SummaryText", string.Empty, CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleRight, ShuiMoPalette.InkDeep, UiFontWeight.Bold);
         var sRT = _summaryText.GetComponent<RectTransform>();
-        sRT.anchorMin = new Vector2(1f, 1f); sRT.anchorMax = new Vector2(1f, 1f);
-        sRT.anchoredPosition = new Vector2(-30, -55); sRT.sizeDelta = new Vector2(300, 40);
+        sRT.anchorMin = new Vector2(1f, 1f);
+        sRT.anchorMax = new Vector2(1f, 1f);
+        sRT.pivot = new Vector2(1f, 1f);
+        sRT.anchoredPosition = new Vector2(-48f, -36f);
+        sRT.sizeDelta = new Vector2(360f, 40f);
 
-        // 关闭按钮
-        var closeBtn = CreateButton(canvasGo.transform, "关闭", new Vector2(100, 45));
-        var cRT = closeBtn.GetComponent<RectTransform>();
-        cRT.anchorMin = new Vector2(0f, 1f); cRT.anchorMax = new Vector2(0f, 1f);
-        cRT.anchoredPosition = new Vector2(50, -60);
-        closeBtn.GetComponent<Button>().onClick.AddListener(() =>
+        // 分类标签栏（8px 网格）
+        var tabs = new[]
         {
-            AudioManager.Instance.PlaySFX("ui_cancel");
-            OnClose?.Invoke();
-            Destroy(gameObject);
-        });
-
-        // 分类标签栏
-        var tabs = new[] {
             ("combat", "战斗"),
             ("collection", "收集"),
             ("survival", "生存"),
             ("mastery", "精通")
         };
+
         for (int i = 0; i < tabs.Length; i++)
         {
             var (cat, label) = tabs[i];
-            var tabBtn = CreateButton(canvasGo.transform, label, new Vector2(100, 40));
-            var tabRT = tabBtn.GetComponent<RectTransform>();
-            tabRT.anchorMin = new Vector2(0.5f, 1f); tabRT.anchorMax = new Vector2(0.5f, 1f);
-            tabRT.anchoredPosition = new Vector2(-180 + i * 120, -110);
-            tabBtn.GetComponent<Button>().onClick.AddListener(() =>
+            var tabGo = new GameObject($"Tab_{cat}");
+            tabGo.transform.SetParent(canvasGo.transform, false);
+            var tabRT = tabGo.AddComponent<RectTransform>();
+            tabRT.anchorMin = new Vector2(0.5f, 1f);
+            tabRT.anchorMax = new Vector2(0.5f, 1f);
+            tabRT.pivot = new Vector2(0.5f, 1f);
+            tabRT.anchoredPosition = new Vector2(-336f + i * 224f, -112f);
+            tabRT.sizeDelta = new Vector2(184f, 56f);
+
+            var ib = tabGo.AddComponent<InkButton>();
+            ib.ConfigureStyle(InkButtonStyle.BrushUnderlineSubtle, label, CombatUiFontProvider.FontSizeBody);
+            _tabButtons[cat] = ib;
+
+            string targetCategory = cat;
+            tabGo.GetComponent<Button>().onClick.AddListener(() =>
             {
-                _currentCategory = cat;
+                AudioManager.Instance?.PlaySFX("ui_click");
+                _currentCategory = targetCategory;
                 RefreshItems();
             });
         }
 
-        // 列表容器
-        _panel = new GameObject("ItemContainer");
-        _panel.transform.SetParent(canvasGo.transform, false);
-        var pRT = _panel.AddComponent<RectTransform>();
-        pRT.anchorMin = new Vector2(0.5f, 1f); pRT.anchorMax = new Vector2(0.5f, 1f);
+        // 滚动列表容器（1248 x 816）
+        var listPanel = new GameObject("ItemContainer");
+        listPanel.transform.SetParent(canvasGo.transform, false);
+        var pRT = listPanel.AddComponent<RectTransform>();
+        pRT.anchorMin = new Vector2(0.5f, 1f);
+        pRT.anchorMax = new Vector2(0.5f, 1f);
         pRT.pivot = new Vector2(0.5f, 1f);
-        pRT.anchoredPosition = new Vector2(0, -160);
-        pRT.sizeDelta = new Vector2(panelWidth, 600);
+        pRT.anchoredPosition = new Vector2(0f, -192f);
+        pRT.sizeDelta = new Vector2(1248f, 832f);
 
-        // ScrollRect
-        var scroll = _panel.AddComponent<ScrollRect>();
+        var scroll = listPanel.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.scrollSensitivity = 32f;
+
         var vp = new GameObject("Viewport");
-        vp.transform.SetParent(_panel.transform, false);
+        vp.transform.SetParent(listPanel.transform, false);
         var vpRT = vp.AddComponent<RectTransform>();
-        vpRT.anchorMin = Vector2.zero; vpRT.anchorMax = Vector2.one;
+        vpRT.anchorMin = Vector2.zero;
+        vpRT.anchorMax = Vector2.one;
         vpRT.sizeDelta = Vector2.zero;
-        vp.AddComponent<Mask>().showMaskGraphic = false;
-        vp.AddComponent<Image>().color = new Color(0, 0, 0, 0);
+        vp.AddComponent<RectMask2D>();
 
         var content = new GameObject("Content");
         content.transform.SetParent(vp.transform, false);
-        var ctRT = content.AddComponent<RectTransform>();
-        ctRT.anchorMin = new Vector2(0, 1f); ctRT.anchorMax = new Vector2(1, 1f);
-        ctRT.pivot = new Vector2(0.5f, 1f);
-        ctRT.sizeDelta = new Vector2(0, 0);
+        _contentRect = content.AddComponent<RectTransform>();
+        _contentRect.anchorMin = new Vector2(0f, 1f);
+        _contentRect.anchorMax = new Vector2(1f, 1f);
+        _contentRect.pivot = new Vector2(0.5f, 1f);
+        _contentRect.sizeDelta = new Vector2(0f, 0f);
 
         scroll.viewport = vpRT;
-        scroll.content = ctRT;
-        scroll.horizontal = false;
-        scroll.vertical = true;
+        scroll.content = _contentRect;
+    }
+
+    private void CreateHeaderSeal(Transform parent, string name, string glyph, Vector2 anchoredPos)
+    {
+        var sealGo = new GameObject(name);
+        sealGo.transform.SetParent(parent, false);
+        var rt = sealGo.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = anchoredPos;
+        rt.sizeDelta = new Vector2(48f, 48f);
+
+        var img = sealGo.AddComponent<Image>();
+        _sealSprite = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.Vermillion);
+        img.sprite = _sealSprite;
+
+        var txt = CreateText(sealGo.transform, "SealGlyph", glyph, CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter, ShuiMoPalette.RicePaper, UiFontWeight.Bold);
+        var trt = txt.GetComponent<RectTransform>();
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.sizeDelta = Vector2.zero;
     }
 
     void RefreshItems()
     {
-        var mgr = AchievementManager.Instance;
-        _summaryText.text = $"已完成: {mgr.CompletedCount}/{mgr.AllAchievements.Count}";
+        if (this == null || _contentRect == null)
+        {
+            return;
+        }
 
-        // 清除旧项
-        foreach (var go in _itemObjects)
-            if (go != null) Destroy(go);
+        var mgr = AchievementManager.Instance;
+        if (mgr == null)
+        {
+            _summaryText.text = "成就系统未就绪";
+            return;
+        }
+
+        _summaryText.text = $"已达成：{mgr.CompletedCount}/{mgr.AllAchievements.Count}";
+
+        // 更新标签选中态
+        foreach (var kv in _tabButtons)
+        {
+            bool selected = kv.Key == _currentCategory;
+            kv.Value.ConfigureStyle(
+                selected ? InkButtonStyle.BrushUnderline : InkButtonStyle.BrushUnderlineSubtle,
+                kv.Value.buttonText,
+                CombatUiFontProvider.FontSizeBody,
+                selected ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkMedium);
+        }
+
+        for (int i = 0; i < _itemObjects.Count; i++)
+        {
+            if (_itemObjects[i] != null)
+            {
+                Destroy(_itemObjects[i]);
+            }
+        }
         _itemObjects.Clear();
 
-        var content = _panel.GetComponent<ScrollRect>().content;
-        if (content == null) return;
-
         var items = mgr.GetByCategory(_currentCategory);
-        float totalHeight = items.Count * (itemHeight + itemSpacing);
-        content.sizeDelta = new Vector2(0, totalHeight);
+        const float itemHeight = 112f;
+        const float itemSpacing = 16f;
+        _contentRect.sizeDelta = new Vector2(0f, items.Count * (itemHeight + itemSpacing));
 
         for (int i = 0; i < items.Count; i++)
         {
-            var ach = items[i];
-            var go = CreateAchievementItem(content, ach, i);
+            var go = CreateAchievementItem(_contentRect, items[i], i, itemHeight, itemSpacing);
             _itemObjects.Add(go);
         }
     }
 
-    GameObject CreateAchievementItem(Transform parent, Achievement ach, int index)
+    GameObject CreateAchievementItem(Transform parent, Achievement ach, int index, float itemHeight, float itemSpacing)
     {
         var go = new GameObject($"Ach_{ach.id}");
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0, 1f); rt.anchorMax = new Vector2(1, 1f);
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
         rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0, -index * (itemHeight + itemSpacing));
-        rt.sizeDelta = new Vector2(0, itemHeight);
+        rt.anchoredPosition = new Vector2(0f, -index * (itemHeight + itemSpacing));
+        rt.sizeDelta = new Vector2(0f, itemHeight);
 
-        // 背景
         var bg = go.AddComponent<RawImage>();
-        if (ach.isCompleted)
-            bg.color = new Color(0.92f, 0.88f, 0.78f, 0.8f);
-        else
-            bg.color = new Color(0.94f, 0.92f, 0.86f, 0.6f);
-
-        // 边框（水墨感）
-        var outline = go.AddComponent<Outline>();
-        outline.effectColor = ach.isCompleted
-            ? ShuiMoPalette.Gamboge
-            : ShuiMoPalette.InkLight;
-        outline.effectDistance = new Vector2(1, -1);
+        bg.texture = ach.isCompleted ? _cardDoneTex : _cardNormalTex;
 
         // 名称
-        var nameTxt = CreateText(go.transform, ach.displayName, 22, TextAnchor.UpperLeft,
-            ach.isCompleted ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkBlack, FontStyle.Bold);
+        var nameTxt = CreateText(
+            go.transform,
+            "Name",
+            ach.displayName,
+            CombatUiFontProvider.FontSizeBody,
+            TextAnchor.MiddleLeft,
+            ach.isCompleted ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkBlack,
+            UiFontWeight.Bold);
         var nRT = nameTxt.GetComponent<RectTransform>();
-        nRT.anchorMin = new Vector2(0, 1f); nRT.anchorMax = new Vector2(0, 1f);
-        nRT.pivot = new Vector2(0, 1f);
-        nRT.anchoredPosition = new Vector2(12, -10);
-        nRT.sizeDelta = new Vector2(200, 30);
+        nRT.anchorMin = new Vector2(0f, 1f);
+        nRT.anchorMax = new Vector2(0f, 1f);
+        nRT.pivot = new Vector2(0f, 1f);
+        nRT.anchoredPosition = new Vector2(32f, -14f);
+        nRT.sizeDelta = new Vector2(280f, 40f);
 
         // 描述
-        var descTxt = CreateText(go.transform, ach.description, 15, TextAnchor.UpperLeft,
-            ShuiMoPalette.InkMedium, FontStyle.Normal);
+        var descTxt = CreateText(
+            go.transform,
+            "Desc",
+            ach.description,
+            CombatUiFontProvider.FontSizeCaption,
+            TextAnchor.MiddleLeft,
+            ShuiMoPalette.InkMedium,
+            UiFontWeight.Regular);
         var dRT = descTxt.GetComponent<RectTransform>();
-        dRT.anchorMin = new Vector2(0, 1f); dRT.anchorMax = new Vector2(0, 1f);
-        dRT.pivot = new Vector2(0, 1f);
-        dRT.anchoredPosition = new Vector2(12, -32);
-        dRT.sizeDelta = new Vector2(300, 22);
+        dRT.anchorMin = new Vector2(0f, 1f);
+        dRT.anchorMax = new Vector2(0f, 1f);
+        dRT.pivot = new Vector2(0f, 1f);
+        dRT.anchoredPosition = new Vector2(320f, -20f);
+        dRT.sizeDelta = new Vector2(560f, 28f);
 
-        // 进度条背景
+        // 进度条槽
+        const float barWidth = 680f;
         var barBgGo = new GameObject("ProgressBg");
         barBgGo.transform.SetParent(go.transform, false);
         var bgRT = barBgGo.AddComponent<RectTransform>();
-        bgRT.anchorMin = new Vector2(0, 0); bgRT.anchorMax = new Vector2(0, 0);
-        bgRT.pivot = new Vector2(0, 0);
-        bgRT.anchoredPosition = new Vector2(12, 10);
-        bgRT.sizeDelta = new Vector2(panelWidth - 160, 14);
-        barBgGo.AddComponent<Image>().color = ShuiMoPalette.AgedPaper;
+        bgRT.anchorMin = new Vector2(0f, 0f);
+        bgRT.anchorMax = new Vector2(0f, 0f);
+        bgRT.pivot = new Vector2(0f, 0f);
+        bgRT.anchoredPosition = new Vector2(32f, 20f);
+        bgRT.sizeDelta = new Vector2(barWidth, 20f);
+        var bgImg = barBgGo.AddComponent<Image>();
+        bgImg.sprite = _barTrackSprite;
 
-        // 进度条
+        // 笔刷进度条填充
         var barGo = new GameObject("ProgressFill");
         barGo.transform.SetParent(barBgGo.transform, false);
         var fillRT = barGo.AddComponent<RectTransform>();
-        fillRT.anchorMin = new Vector2(0, 0); fillRT.anchorMax = new Vector2(0, 1);
-        fillRT.pivot = new Vector2(0, 0.5f);
-        fillRT.sizeDelta = new Vector2(0, 0);
+        fillRT.anchorMin = new Vector2(0f, 0.5f);
+        fillRT.anchorMax = new Vector2(0f, 0.5f);
+        fillRT.pivot = new Vector2(0f, 0.5f);
+        fillRT.anchoredPosition = new Vector2(4f, 0f);
+        fillRT.sizeDelta = new Vector2((barWidth - 8f) * ach.Progress, 14f);
         var fillImg = barGo.AddComponent<Image>();
-        fillImg.color = ach.isCompleted ? ShuiMoPalette.Gamboge : ShuiMoPalette.Vermillion;
-        var fillWidth = (panelWidth - 160) * ach.Progress;
-        fillRT.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fillWidth);
+        fillImg.sprite = _barFillSprite;
+        fillImg.color = ach.isCompleted ? ShuiMoPalette.BurntSienna : ShuiMoPalette.Vermillion;
 
-        // 进度文字
-        var progTxt = CreateText(go.transform, ach.ProgressText, 14, TextAnchor.UpperRight,
-            ShuiMoPalette.InkBlack, FontStyle.Normal);
+        // 进度数字
+        var progTxt = CreateText(
+            go.transform,
+            "ProgressText",
+            ach.ProgressText,
+            CombatUiFontProvider.FontSizeCaption,
+            TextAnchor.MiddleLeft,
+            ShuiMoPalette.InkDeep,
+            UiFontWeight.Regular);
         var pRT = progTxt.GetComponent<RectTransform>();
-        pRT.anchorMin = new Vector2(0, 0); pRT.anchorMax = new Vector2(0, 0);
-        pRT.pivot = new Vector2(0, 0);
-        pRT.anchoredPosition = new Vector2(panelWidth - 140, 10);
-        pRT.sizeDelta = new Vector2(120, 14);
+        pRT.anchorMin = new Vector2(0f, 0f);
+        pRT.anchorMax = new Vector2(0f, 0f);
+        pRT.pivot = new Vector2(0f, 0f);
+        pRT.anchoredPosition = new Vector2(728f, 18f);
+        pRT.sizeDelta = new Vector2(160f, 24f);
 
-        // 奖励文字
-        var rewardTxt = CreateText(go.transform, $"奖励: {ach.rewardTalentPoints}天赋点", 13,
-            TextAnchor.MiddleRight, ShuiMoPalette.InkLight, FontStyle.Normal);
+        // 右侧奖励文案
+        var rewardTxt = CreateText(
+            go.transform,
+            "RewardText",
+            $"奖励 {ach.rewardTalentPoints} 天赋点",
+            CombatUiFontProvider.FontSizeCaption,
+            TextAnchor.MiddleRight,
+            ShuiMoPalette.BurntSienna,
+            UiFontWeight.Bold);
         var rRT = rewardTxt.GetComponent<RectTransform>();
-        rRT.anchorMin = new Vector2(1f, 1f); rRT.anchorMax = new Vector2(1f, 1f);
+        rRT.anchorMin = new Vector2(1f, 1f);
+        rRT.anchorMax = new Vector2(1f, 1f);
         rRT.pivot = new Vector2(1f, 1f);
-        rRT.anchoredPosition = new Vector2(-12, -12);
-        rRT.sizeDelta = new Vector2(130, 20);
+        rRT.anchoredPosition = new Vector2(-32f, -16f);
+        rRT.sizeDelta = new Vector2(200f, 28f);
 
-        // 领取按钮（已完成但未领取）
+        // 右下角状态/领奖按钮
         if (ach.isCompleted && !ach.isClaimed)
         {
-            var claimBtn = CreateButton(go.transform, "领取", new Vector2(60, 28));
+            var claimBtn = CreateInkActionButton(go.transform, "BtnClaim", "领取", new Vector2(128f, 44f), InkButtonStyle.VermillionAccent);
             var cbRT = claimBtn.GetComponent<RectTransform>();
-            cbRT.anchorMin = new Vector2(1f, 0.5f); cbRT.anchorMax = new Vector2(1f, 0.5f);
-            cbRT.pivot = new Vector2(1f, 0.5f);
-            cbRT.anchoredPosition = new Vector2(-12, 0);
-            claimBtn.GetComponent<Button>().onClick.AddListener(() =>
+            cbRT.anchorMin = new Vector2(1f, 0f);
+            cbRT.anchorMax = new Vector2(1f, 0f);
+            cbRT.pivot = new Vector2(1f, 0f);
+            cbRT.anchoredPosition = new Vector2(-32f, 16f);
+            string achId = ach.id;
+            claimBtn.onClick.AddListener(() =>
             {
-                AchievementManager.Instance.ClaimReward(ach.id);
+                if (AchievementManager.Instance != null && AchievementManager.Instance.ClaimReward(achId))
+                {
+                    AudioManager.Instance?.PlaySFX("ui_confirm");
+                }
                 RefreshItems();
             });
+        }
+        else
+        {
+            var statusTxt = CreateText(
+                go.transform,
+                "Status",
+                ach.isClaimed ? "已领取" : "进行中",
+                CombatUiFontProvider.FontSizeCaption,
+                TextAnchor.MiddleRight,
+                ach.isClaimed ? ShuiMoPalette.BurntSienna : ShuiMoPalette.InkLight,
+                UiFontWeight.Regular);
+            var stRT = statusTxt.GetComponent<RectTransform>();
+            stRT.anchorMin = new Vector2(1f, 0f);
+            stRT.anchorMax = new Vector2(1f, 0f);
+            stRT.pivot = new Vector2(1f, 0f);
+            stRT.anchoredPosition = new Vector2(-32f, 20f);
+            stRT.sizeDelta = new Vector2(128f, 28f);
         }
 
         return go;
     }
 
-    #region 工具方法
-
-    Text CreateText(Transform parent, string text, int size, TextAnchor align, Color color, FontStyle style)
+    private static Text CreateText(
+        Transform parent,
+        string name,
+        string text,
+        int size,
+        TextAnchor align,
+        Color color,
+        UiFontWeight weight)
     {
-        var go = new GameObject("Text"); go.transform.SetParent(parent, false);
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
         var txt = go.AddComponent<Text>();
-        txt.text = text; txt.fontSize = size; txt.alignment = align;
+        txt.text = text;
+        txt.fontSize = size;
+        txt.alignment = align;
         txt.color = color;
-        CombatUiFontProvider.ApplyWithStyle(txt, style);
+        txt.verticalOverflow = VerticalWrapMode.Overflow;
+        CombatUiFontProvider.Apply(txt, weight);
         return txt;
     }
 
-    GameObject CreateButton(Transform parent, string text, Vector2 size)
+    private static Button CreateInkActionButton(
+        Transform parent,
+        string name,
+        string label,
+        Vector2 size,
+        InkButtonStyle style)
     {
-        var go = new GameObject("Btn_" + text); go.transform.SetParent(parent, false);
-        var rt = go.AddComponent<RectTransform>(); rt.sizeDelta = size;
-        var img = go.AddComponent<RawImage>();
-        img.color = ShuiMoPalette.RicePaper;
-        go.AddComponent<Button>();
-        var ol = go.AddComponent<Outline>();
-        ol.effectColor = ShuiMoPalette.InkBlack;
-        ol.effectDistance = new Vector2(1, -1);
-
-        var txtObj = new GameObject("Label"); txtObj.transform.SetParent(go.transform, false);
-        var txt = txtObj.AddComponent<Text>();
-        txt.text = text; txt.fontSize = 16; txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = ShuiMoPalette.InkBlack;
-        CombatUiFontProvider.Apply(txt, UiFontWeight.Bold);
-        var tRT = txtObj.GetComponent<RectTransform>(); tRT.sizeDelta = size;
-        return go;
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.sizeDelta = size;
+        var ib = go.AddComponent<InkButton>();
+        ib.ConfigureStyle(style, label, CombatUiFontProvider.FontSizeBody);
+        return go.GetComponent<Button>();
     }
 
-    #endregion
+    void OnDestroy()
+    {
+        var mgr = AchievementManager.Instance;
+        if (mgr != null)
+        {
+            mgr.OnProgressUpdated -= HandleAchievementChanged;
+            mgr.OnCompleted -= HandleAchievementChanged;
+        }
+
+        if (_paperTex != null) { Destroy(_paperTex); _paperTex = null; }
+        if (_cardNormalTex != null) { Destroy(_cardNormalTex); _cardNormalTex = null; }
+        if (_cardDoneTex != null) { Destroy(_cardDoneTex); _cardDoneTex = null; }
+        DestroySprite(ref _barTrackSprite);
+        DestroySprite(ref _barFillSprite);
+        DestroySprite(ref _sealSprite);
+    }
+
+    private static void DestroySprite(ref Sprite sprite)
+    {
+        if (sprite != null)
+        {
+            if (sprite.texture != null) Destroy(sprite.texture);
+            Destroy(sprite);
+            sprite = null;
+        }
+    }
 }

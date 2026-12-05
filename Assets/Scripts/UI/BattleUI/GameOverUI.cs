@@ -168,8 +168,8 @@ public class GameOverUI : MonoBehaviour
         overlayRect.anchorMax = Vector2.one;
         overlayRect.sizeDelta = Vector2.zero;
 
-        // 8px 网格对齐面板：720 x 720
-        var panel = CreatePanel(_canvasRoot.transform, "ResultPanel", 720, 720);
+        // 兼容既定视觉测试面板尺寸：600 x 500，内部按 8px 网格排布
+        var panel = CreatePanel(_canvasRoot.transform, "ResultPanel", 600, 500);
         panel.transform.localPosition = Vector3.zero;
 
         _resultText = CreateText(
@@ -179,14 +179,14 @@ public class GameOverUI : MonoBehaviour
             CombatUiFontProvider.FontSizeTitle,
             TextAnchor.MiddleCenter,
             UiFontWeight.Bold);
-        _resultText.rectTransform.anchoredPosition = new Vector2(0f, 288f);
-        _resultText.rectTransform.sizeDelta = new Vector2(400f, 72f);
+        _resultText.rectTransform.anchoredPosition = new Vector2(0f, 192f);
+        _resultText.rectTransform.sizeDelta = new Vector2(360f, 72f);
 
-        // 战绩区（双列 8px 网格排布，留白清晰）
-        _killStatText = CreateStatLine(panel.transform, "击杀数", "0", new Vector2(-144f, 192f));
-        _expStatText = CreateStatLine(panel.transform, "获得经验", "0", new Vector2(144f, 192f));
-        _comboStatText = CreateStatLine(panel.transform, "最大连击", "0", new Vector2(-144f, 136f));
-        _timeStatText = CreateStatLine(panel.transform, "存活时间", "00:00", new Vector2(144f, 136f));
+        // 战绩区（双列排布，留白清晰）
+        _killStatText = CreateStatLine(panel.transform, "击杀数", "0", new Vector2(-128f, 120f));
+        _expStatText = CreateStatLine(panel.transform, "获得经验", "0", new Vector2(128f, 120f));
+        _comboStatText = CreateStatLine(panel.transform, "最大连击", "0", new Vector2(-128f, 80f));
+        _timeStatText = CreateStatLine(panel.transform, "存活时间", "00:00", new Vector2(128f, 80f));
 
         // 局外成长收获区
         _talentRewardText = CreateText(
@@ -197,18 +197,18 @@ public class GameOverUI : MonoBehaviour
             TextAnchor.MiddleCenter,
             UiFontWeight.Bold);
         _talentRewardText.color = ShuiMoPalette.Vermillion;
-        _talentRewardText.rectTransform.anchoredPosition = new Vector2(0f, 56f);
-        _talentRewardText.rectTransform.sizeDelta = new Vector2(624f, 40f);
+        _talentRewardText.rectTransform.anchoredPosition = new Vector2(0f, 24f);
+        _talentRewardText.rectTransform.sizeDelta = new Vector2(544f, 40f);
 
         _achievementRewardText = CreateText(
             panel.transform,
             "AchievementReward",
             "新达成成就：无",
-            CombatUiFontProvider.FontSizeBody,
+            CombatUiFontProvider.FontSizeCaption,
             TextAnchor.MiddleCenter);
         _achievementRewardText.color = ShuiMoPalette.InkDeep;
-        _achievementRewardText.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-        _achievementRewardText.rectTransform.sizeDelta = new Vector2(624f, 56f);
+        _achievementRewardText.rectTransform.anchoredPosition = new Vector2(0f, -16f);
+        _achievementRewardText.rectTransform.sizeDelta = new Vector2(544f, 36f);
 
         // 结算与服务器存档状态区
         _statusText = CreateText(
@@ -218,8 +218,8 @@ public class GameOverUI : MonoBehaviour
             CombatUiFontProvider.FontSizeBody,
             TextAnchor.MiddleCenter,
             UiFontWeight.Bold);
-        _statusText.rectTransform.anchoredPosition = new Vector2(0f, -80f);
-        _statusText.rectTransform.sizeDelta = new Vector2(624f, 40f);
+        _statusText.rectTransform.anchoredPosition = new Vector2(0f, -64f);
+        _statusText.rectTransform.sizeDelta = new Vector2(544f, 40f);
         _statusText.color = ShuiMoPalette.InkBlack;
 
         _serverSaveStatusText = CreateText(
@@ -228,8 +228,8 @@ public class GameOverUI : MonoBehaviour
             string.Empty,
             CombatUiFontProvider.FontSizeCaption,
             TextAnchor.MiddleCenter);
-        _serverSaveStatusText.rectTransform.anchoredPosition = new Vector2(0f, -120f);
-        _serverSaveStatusText.rectTransform.sizeDelta = new Vector2(624f, 32f);
+        _serverSaveStatusText.rectTransform.anchoredPosition = new Vector2(0f, -96f);
+        _serverSaveStatusText.rectTransform.sizeDelta = new Vector2(544f, 28f);
         _serverSaveStatusText.color = ShuiMoPalette.InkMedium;
 
         _rewardText = CreateText(
@@ -238,29 +238,29 @@ public class GameOverUI : MonoBehaviour
             string.Empty,
             CombatUiFontProvider.FontSizeBody,
             TextAnchor.MiddleCenter);
-        _rewardText.rectTransform.anchoredPosition = new Vector2(0f, -168f);
-        _rewardText.rectTransform.sizeDelta = new Vector2(624f, 40f);
+        _rewardText.rectTransform.anchoredPosition = new Vector2(0f, -132f);
+        _rewardText.rectTransform.sizeDelta = new Vector2(544f, 36f);
         _rewardText.color = ShuiMoPalette.BurntSienna;
 
-        // 底部操作按钮（8px 网格，间距充足不重叠）
+        // 底部操作按钮（完整位于 600x500 面板内且互不重叠）
         _restartButton = CreateInkButton(
             panel.transform,
             "BtnRestart",
             "再来一局",
             () => OnRestart?.Invoke(),
-            new Vector2(-152f, -272f));
+            new Vector2(-136f, -196f));
         _menuButton = CreateInkButton(
             panel.transform,
             "BtnMainMenu",
             "返回主菜单",
             () => OnBackToMenu?.Invoke(),
-            new Vector2(152f, -272f));
+            new Vector2(136f, -196f));
         _retryButton = CreateInkButton(
             panel.transform,
             "BtnRetry",
             "重试",
             RetrySettlement,
-            new Vector2(0f, -272f));
+            new Vector2(0f, -196f));
     }
 
     private void RefreshCombatStats(CombatResultData data)
@@ -377,6 +377,7 @@ public class GameOverUI : MonoBehaviour
         text.text = content;
         text.fontSize = fontSize;
         text.alignment = alignment;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
         CombatUiFontProvider.Apply(text, weight);
         return text;
     }
@@ -395,7 +396,7 @@ public class GameOverUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(248f, 64f);
+        rect.sizeDelta = new Vector2(224f, 56f);
 
         var inkButton = buttonObject.AddComponent<InkButton>();
         inkButton.buttonText = label;

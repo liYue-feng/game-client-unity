@@ -53,7 +53,7 @@ namespace Game.Tests.PlayMode
             yield return LoadScene("MenuScene");
             yield return null;
 
-            foreach (var commandName in new[] { "BtnStart", "BtnRank", "BtnSettings", "BtnQuit" })
+            foreach (var commandName in new[] { "BtnStart", "BtnTalent", "BtnAchievement", "BtnRank", "BtnSettings", "BtnQuit" })
             {
                 Assert.That(FindSceneObjects(commandName), Has.Count.EqualTo(1),
                     $"MenuScene must expose exactly one {commandName} command.");
@@ -73,7 +73,7 @@ namespace Game.Tests.PlayMode
                 "Repeated rank commands must reuse one scene-local panel.");
             Assert.That(FindSceneObjects("RankPanelUI_Runtime"), Has.Count.EqualTo(1));
             Assert.That(FindSceneObjects("EmptyState").Single().GetComponent<Text>().text,
-                Is.EqualTo("暂无排行数据"));
+                Is.EqualTo("需要联网"));
             Assert.That(FindComponents("RankManager"), Is.Empty,
                 "The empty rank presentation must not create RankManager.");
 
