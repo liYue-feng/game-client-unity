@@ -27,6 +27,16 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
     [Tooltip("每波速度倍率增长")]
     public float enemySpeedMultiplier = 1.05f;
 
+    [Header("关卡倍率")]
+    public float levelHpScale = 1f;
+    public float levelDamageScale = 1f;
+    public float levelSpeedScale = 1f;
+
+    /// <summary>当前战局对应的全局关卡号，也是上报服务器的 dungeon_level。</summary>
+    public int ActiveDungeonLevel { get; private set; } = 1;
+    public string ActiveLevelTitle { get; private set; } = string.Empty;
+    public string ActiveTheme { get; private set; } = string.Empty;
+
     private int _currentWave;
     private List<GameObject> _aliveEnemies = new List<GameObject>();
     private readonly HashSet<string> _registeredPoolKeys = new HashSet<string>();
@@ -81,6 +91,13 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
 
         // 动态添加组件时 Awake 早于外部配置，不能把空配置标记为已注册。
         if (types.Count == 0) return;
+
+        // 短关卡不一定包含 Boss，但对象池仍要能取出四种敌人。
+        // 测试和精英关都会直接生成 Boss。
+        types.Add("grunt");
+        types.Add("archer");
+        types.Add("elite");
+        types.Add("boss");
 
         var pool = ObjectPool.Instance;
         foreach (var type in types)
@@ -159,6 +176,56 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         _arenaConfigured = player != null && camera != null;
     }
 
+    /// <summary>用关卡表替换波次、波间延迟和成长倍率。须在 StartWaves 之前调用。</summary>
+    public void ApplyLevel(LevelData level)
+    {
+        if (level == null)
+        {
+            throw new System.ArgumentNullException(nameof(level));
+        }
+
+        ActiveDungeonLevel = level.level;
+        ActiveLevelTitle = level.title ?? string.Empty;
+        ActiveTheme = level.theme ?? string.Empty;
+        var scale = level.scale ?? new LevelScaleData();
+        levelHpScale = LevelCatalog.Positive(scale.hp);
+        levelDamageScale = LevelCatalog.Positive(scale.damage);
+        levelSpeedScale = LevelCatalog.Positive(scale.speed);
+        enemyHpMultiplier = LevelCatalog.Positive(scale.hpGrowth);
+        enemyDamageMultiplier = LevelCatalog.Positive(scale.damageGrowth);
+        enemySpeedMultiplier = LevelCatalog.Positive(scale.speedGrowth);
+        waveDelay = UnityEngine.Mathf.Max(0f, level.waveDelay);
+
+        var plan = LevelWavePlan.Compile(level);
+        var groups = new EnemySpawnGroup[plan.Length];
+        for (var w = 0; w < plan.Length; w++)
+        {
+            var source = plan[w];
+            var entries = new EnemySpawnEntry[source.spawns.Length];
+            for (var i = 0; i < source.spawns.Length; i++)
+            {
+                var spawn = source.spawns[i];
+                entries[i] = new EnemySpawnEntry
+                {
+                    enemyType = spawn.type,
+                    count = spawn.count,
+                    preferredSide = spawn.side,
+                    delayBefore = spawn.delayBefore,
+                    interval = spawn.interval,
+                    hpScale = spawn.hpScale
+                };
+            }
+
+            groups[w] = new EnemySpawnGroup
+            {
+                spawnDelay = source.spawnDelay,
+                enemies = entries
+            };
+        }
+
+        waves = groups;
+    }
+
     /// <summary>开始第一波</summary>
     public void StartWaves()
     {
@@ -186,11 +253,20 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
             foreach (var entry in wave.enemies)
             {
                 if (entry == null) continue;
+                if (entry.delayBefore > 0f)
+                {
+                    yield return new WaitForSeconds(entry.delayBefore);
+                }
+
+                var interval = entry.interval > 0f ? entry.interval : wave.spawnDelay;
                 for (int i = 0; i < entry.count; i++)
                 {
                     if (_disposed) yield break;
                     SpawnEnemy(entry);
-                    yield return new WaitForSeconds(wave.spawnDelay);
+                    if (interval > 0f)
+                    {
+                        yield return new WaitForSeconds(interval);
+                    }
                 }
             }
         }
@@ -221,8 +297,14 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         {
             UnbindDeathHandler(enemyBase);
             enemyBase.InitializeCombatBaseline();
-            var waveStats = EnemyWaveScaling.Calculate(
+            var groupHp = entry.hpScale > 0f ? entry.hpScale : 1f;
+            var scaledBaseline = EnemyLevelScaling.Scale(
                 enemyBase.Baseline,
+                levelHpScale * groupHp,
+                levelDamageScale,
+                levelSpeedScale);
+            var waveStats = EnemyWaveScaling.Calculate(
+                scaledBaseline,
                 _currentWave,
                 new EnemyWaveMultipliers(
                     enemyHpMultiplier,
@@ -440,4 +522,10 @@ public class EnemySpawnEntry
     public int count = 1;
     [Tooltip("优先生成侧别；最终世界坐标由战场规划器计算")]
     public ArenaSpawnSide preferredSide = ArenaSpawnSide.Right;
+    [Tooltip("这一组开始前的停顿（秒）")]
+    public float delayBefore;
+    [Tooltip("组内间隔，非正值沿用本波 spawnDelay")]
+    public float interval;
+    [Tooltip("这一组额外血量倍率，非正值按 1")]
+    public float hpScale;
 }

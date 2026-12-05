@@ -143,8 +143,10 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ProductionBattleConfigurationHasTenWaves181EnemiesAndFinalBossAndCompletesAccelerated()
+        public IEnumerator ProductionLevelOneHasFourWavesTwentyFiveEnemiesAndClearsAccelerated()
         {
+            LevelRunContext.ResetSelection();
+            Time.timeScale = 1f;
             yield return LoadBattleScene();
 
             var setup = FindActiveSceneComponent("BattleSceneSetup");
@@ -153,20 +155,28 @@ namespace Game.Tests.PlayMode
             var gameOver = FindActiveSceneComponent("GameOverUI");
             var productionWaves = (Array)GetFieldValue(spawner, "waves");
 
-            Assert.That(productionWaves, Has.Length.EqualTo(10));
+            Assert.That((int)GetPropertyValue(spawner, "ActiveDungeonLevel"), Is.EqualTo(1));
+            Assert.That(productionWaves, Has.Length.EqualTo(4));
             var productionWaveObjects = productionWaves.Cast<object>().ToArray();
-            Assert.That(productionWaveObjects.Sum(CountWaveEnemies), Is.EqualTo(181));
-            var finalBosses = GetWaveEntries(productionWaveObjects.Last())
-                .Where(entry => GetPublicField(entry, "enemyType").ToString() == "boss")
-                .ToArray();
-            Assert.That(finalBosses, Has.Length.EqualTo(1));
-            Assert.That((int)GetPublicField(finalBosses.Single(), "count"), Is.EqualTo(1));
+            Assert.That(productionWaveObjects.Sum(CountWaveEnemies), Is.EqualTo(25));
+            var finalEntries = GetWaveEntries(productionWaveObjects.Last());
+            Assert.That(finalEntries.Select(entry => GetPublicField(entry, "enemyType").ToString()),
+                Is.EqualTo(new[] { "elite" }));
+            Assert.That((int)GetPublicField(finalEntries.Single(), "count"), Is.EqualTo(1));
+            Assert.That(productionWaveObjects.SelectMany(GetWaveEntries)
+                    .Any(entry => GetPublicField(entry, "enemyType").ToString() == "boss"),
+                Is.False);
 
             yield return ResetRunningWavesForAcceptance(spawner, setup);
             SetFieldValue(spawner, "waveDelay", 0f);
             foreach (var wave in productionWaveObjects)
             {
                 SetPublicField(wave, "spawnDelay", 0f);
+                foreach (var entry in GetWaveEntries(wave))
+                {
+                    SetPublicField(entry, "delayBefore", 0f);
+                    SetPublicField(entry, "interval", 0f);
+                }
             }
 
             var completionCount = 0;
@@ -210,15 +220,16 @@ namespace Game.Tests.PlayMode
                     "The accelerated acceptance run must retain the production wave configuration.");
                 Assert.That(GetPropertyValue(run, "State").ToString(), Is.EqualTo("Victory"));
                 Assert.That(GetPropertyValue(run, "Outcome").ToString(), Is.EqualTo("Victory"));
-                Assert.That(waveStartCount, Is.EqualTo(10));
+                Assert.That(waveStartCount, Is.EqualTo(4));
                 Assert.That(completionCount, Is.EqualTo(1));
-                Assert.That(GetIntField(setup, "_killCount"), Is.EqualTo(181));
+                Assert.That(GetIntField(setup, "_killCount"), Is.EqualTo(25));
                 Assert.That(GetPropertyValue(gameOver, "SettlementState").ToString(), Is.EqualTo("Saved"));
             }
             finally
             {
                 Invoke(run, "Dispose");
                 Time.timeScale = 1f;
+                LevelRunContext.ResetSelection();
             }
         }
 
@@ -1685,6 +1696,8 @@ namespace Game.Tests.PlayMode
             damageTakenEvent.AddEventHandler(null, damageProbe);
             try
             {
+                // 第 1 关开场就出怪，读数前玩家可能已掉血。先补满，后面的相等才只表示弹反取消了连段。
+                SetFieldValue(stats, "currentHp", GetIntField(stats, "maxHp"));
                 var hpBeforeParry = GetIntField(stats, "currentHp");
                 Invoke(stateMachine, "RequestParry");
                 Invoke(elite, "FacePlayer");
