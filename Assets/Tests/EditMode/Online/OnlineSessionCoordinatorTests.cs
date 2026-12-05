@@ -716,6 +716,27 @@ namespace Game.Tests.EditMode.Online
             throw new InvalidOperationException($"No request found for response {responseId}.");
         }
 
+        [Test]
+        public void KickedAndDuplicateLoginErrorsMoveReadySessionToFailedUntilManualRetry()
+        {
+            CompleteInitialSession("ink-user", new PlayerArchive { SchemaVersion = 1 });
+
+            // Simulates NetworkConnectionController handling close code 4001/4002:
+            // NotifyTransportTerminated fires Disconnected followed immediately by Error(reason).
+            _connection.RaiseDisconnected();
+            _connection.RaiseError(NetworkConnectionController.KickedByGmMessage);
+
+            Assert.That(_coordinator.State, Is.EqualTo(OnlineSessionState.Failed));
+            Assert.That(_coordinator.FailureReason, Is.EqualTo(NetworkConnectionController.KickedByGmMessage));
+            Assert.That(_client.IsLoggedIn, Is.False);
+            Assert.That(_connection.ConnectCalls, Is.EqualTo(1));
+
+            // Player manually triggers Retry() -> starts a fresh connection attempt.
+            _coordinator.Retry();
+            Assert.That(_coordinator.State, Is.EqualTo(OnlineSessionState.Connecting));
+            Assert.That(_connection.ConnectCalls, Is.EqualTo(2));
+        }
+
         private static ushort LastRequestId(FakeWebSocketTransport transport)
         {
             Assert.That(transport.SentPayloads, Is.Not.Empty);

@@ -443,6 +443,96 @@ namespace Game.Tests.EditMode.Network
             }
         }
 
+        [Test]
+        public void CloseCode4001KickedByGmStopsAutoReconnectAndNotifiesPlayerMessage()
+        {
+            using (var fixture = ControllerFixture.Create(maxAttempts: 5, initialBackoff: 1f))
+            {
+                var errors = new List<string>();
+                var states = new List<NetworkConnectionState>();
+                fixture.Client.OnError += errors.Add;
+                fixture.Controller.StateChanged += states.Add;
+
+                fixture.Controller.Connect(fixture.Settings.ServerUrl);
+                var first = fixture.Factory.LastTransport;
+                first.RaiseOpened();
+                fixture.Dispatcher.PumpAll();
+
+                first.RaiseClosed(NetworkConnectionController.CloseCodeKickedByGm, "kicked by gm");
+                fixture.Dispatcher.PumpAll();
+
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Failed));
+                Assert.That(states, Has.No.Member(NetworkConnectionState.Reconnecting));
+                Assert.That(errors, Has.Count.EqualTo(1));
+                Assert.That(errors[0], Does.Contain("被踢下线"));
+
+                // Advancing time must not trigger automatic reconnection.
+                fixture.Controller.Tick(30f);
+                Assert.That(fixture.Factory.Created.Count, Is.EqualTo(1));
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Failed));
+
+                // Manual reconnect remains allowed when triggered explicitly by the player.
+                fixture.Controller.Connect(fixture.Settings.ServerUrl);
+                Assert.That(fixture.Factory.Created.Count, Is.EqualTo(2));
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Connecting));
+            }
+        }
+
+        [Test]
+        public void CloseCode4002DuplicateLoginStopsAutoReconnectAndNotifiesPlayerMessage()
+        {
+            using (var fixture = ControllerFixture.Create(maxAttempts: 5, initialBackoff: 1f))
+            {
+                var errors = new List<string>();
+                var states = new List<NetworkConnectionState>();
+                fixture.Client.OnError += errors.Add;
+                fixture.Controller.StateChanged += states.Add;
+
+                fixture.Controller.Connect(fixture.Settings.ServerUrl);
+                var first = fixture.Factory.LastTransport;
+                first.RaiseOpened();
+                fixture.Dispatcher.PumpAll();
+
+                first.RaiseClosed(NetworkConnectionController.CloseCodeDuplicateLogin, "logged in elsewhere");
+                fixture.Dispatcher.PumpAll();
+
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Failed));
+                Assert.That(states, Has.No.Member(NetworkConnectionState.Reconnecting));
+                Assert.That(errors, Has.Count.EqualTo(1));
+                Assert.That(errors[0], Does.Contain("账号在其他设备登录"));
+
+                // Advancing time must not trigger automatic reconnection.
+                fixture.Controller.Tick(30f);
+                Assert.That(fixture.Factory.Created.Count, Is.EqualTo(1));
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Failed));
+
+                // Manual reconnect remains allowed when triggered explicitly by the player.
+                fixture.Controller.Connect(fixture.Settings.ServerUrl);
+                Assert.That(fixture.Factory.Created.Count, Is.EqualTo(2));
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Connecting));
+            }
+        }
+
+        [Test]
+        public void OtherCloseCodesKeepAutomaticReconnectPolicy()
+        {
+            using (var fixture = ControllerFixture.Create(maxAttempts: 3, initialBackoff: 2f))
+            {
+                fixture.Controller.Connect(fixture.Settings.ServerUrl);
+                var first = fixture.Factory.LastTransport;
+                first.RaiseOpened();
+                fixture.Dispatcher.PumpAll();
+
+                first.RaiseClosed(1006, "abnormal closure");
+                fixture.Dispatcher.PumpAll();
+
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Reconnecting));
+                fixture.Controller.Tick(2f);
+                Assert.That(fixture.Factory.Created.Count, Is.EqualTo(2));
+                Assert.That(fixture.Controller.State, Is.EqualTo(NetworkConnectionState.Connecting));
+            }
+        }
+
         private static ushort[] DecodeIds(IEnumerable<byte[]> payloads)
         {
             return payloads.Select(payload =>

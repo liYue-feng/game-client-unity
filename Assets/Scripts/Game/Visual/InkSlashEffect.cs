@@ -21,13 +21,21 @@ public class InkSlashEffect : MonoBehaviour
     public float lineWidth = 0.08f;
 
     private LineRenderer _lineRenderer;
+    private Material _lineMaterial;
 
     private void Awake()
     {
         _lineRenderer = GetComponent<LineRenderer>();
+        var shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            _lineMaterial = new Material(shader);
+            _lineRenderer.material = _lineMaterial;
+        }
         _lineRenderer.startWidth = lineWidth;
         _lineRenderer.endWidth = lineWidth * 0.3f; // 尾部收细
         _lineRenderer.positionCount = segments + 1;
+        _lineRenderer.sortingOrder = 20;
         _lineRenderer.enabled = false;
     }
 
@@ -91,5 +99,14 @@ public class InkSlashEffect : MonoBehaviour
     private void OnDisable()
     {
         Hide();
+    }
+
+    private void OnDestroy()
+    {
+        if (_lineMaterial != null)
+        {
+            Destroy(_lineMaterial);
+            _lineMaterial = null;
+        }
     }
 }
