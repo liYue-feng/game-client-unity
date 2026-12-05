@@ -16,6 +16,9 @@ public class StyleManager : MonoBehaviour
 
     private static StyleManager _instance;
     public static StyleManager ExistingInstance => _instance;
+    public static StyleManager CurrentInstance => _instance;
+    public IReadOnlyList<int> UnlockedStyleIds => ReadLocalUnlockedStylesFromPrefs();
+    public event System.Action<IReadOnlyList<int>> OnUnlockedStylesChanged;
 
     public static StyleManager Instance
     {
@@ -94,7 +97,48 @@ public class StyleManager : MonoBehaviour
     public void PrepareForBattle()
     {
         RegisterBehaviours();
+        _nextSwitchTime = 0f;
         ApplyStyle(StyleUnlockStore.ResolveStartStyle(), false);
+    }
+
+    public void EnsureInitialized()
+    {
+        if (CurrentStyleData == null) PrepareForBattle();
+    }
+
+    public bool IsStyleUnlocked(CombatStyleID style) => StyleUnlockStore.IsUnlocked(style);
+    public bool UnlockStyle(CombatStyleID style) => !IsStyleUnlocked(style) && StyleUnlockStore.TryUnlock(style, out _);
+    internal void NotifyStyleUnlocked() => OnUnlockedStylesChanged?.Invoke(UnlockedStyleIds);
+
+    public static int[] ReadLocalUnlockedStylesFromPrefs()
+    {
+        var ids = new SortedSet<int> { (int)CombatStyleID.Blade };
+        foreach (var value in PlayerPrefs.GetString(StyleUnlockStore.UnlockedKey, "").Split(','))
+            if (int.TryParse(value, out var id) && System.Enum.IsDefined(typeof(CombatStyleID), id)) ids.Add(id);
+        var result = new int[ids.Count];
+        ids.CopyTo(result);
+        return result;
+    }
+
+    public static int ReadLocalLastStyleIdFromPrefs() => PlayerPrefs.GetInt(StyleUnlockStore.LastStyleKey, (int)CombatStyleID.Blade);
+
+    public void ResetForTests(IEnumerable<int> unlockedIds = null, CombatStyleID currentStyle = CombatStyleID.Blade)
+    {
+        ApplySyncedStyles(unlockedIds == null ? null : new List<int>(unlockedIds), (int)currentStyle);
+        _nextSwitchTime = 0f;
+    }
+
+    public void ApplySyncedStyles(IReadOnlyList<int> unlockedStyleIds, int lastStyleId)
+    {
+        var ids = new SortedSet<int> { (int)CombatStyleID.Blade };
+        if (unlockedStyleIds != null)
+            foreach (var id in unlockedStyleIds)
+                if (System.Enum.IsDefined(typeof(CombatStyleID), id)) ids.Add(id);
+        var style = ids.Contains(lastStyleId) ? (CombatStyleID)lastStyleId : CombatStyleID.Blade;
+        PlayerPrefs.SetString(StyleUnlockStore.UnlockedKey, string.Join(",", ids));
+        PlayerPrefs.SetInt(StyleUnlockStore.LastStyleKey, (int)style);
+        PlayerPrefs.Save();
+        if (CurrentStyleData == null || CurrentStyleID != style) ApplyStyle(style, false);
     }
 
     private void Update()

@@ -52,6 +52,7 @@ public static class StyleUnlockStore
     {
         PlayerPrefs.SetInt(LastStyleKey, (int)style);
         PlayerPrefs.Save();
+        if (OnlineProgressSyncBridge.Instance != null) return;
 
         var archiveManager = ArchiveManager.ExistingInstance;
         var archive = OnlineArchive();
@@ -99,12 +100,15 @@ public static class StyleUnlockStore
         raw = string.IsNullOrEmpty(raw) ? ((int)style).ToString() : raw + "," + (int)style;
         PlayerPrefs.SetString(UnlockedKey, raw);
         PlayerPrefs.Save();
+        StyleManager.ExistingInstance?.NotifyStyleUnlocked();
         reason = "已解锁";
         return true;
     }
 
     static Game.Protocol.PlayerArchive OnlineArchive()
     {
+        var session = Game.Online.OnlineSessionHost.Instance;
+        if (session?.IsOnlineReady == true) return session.Archive;
         if (!NetworkClient.Instance.IsLoggedIn)
         {
             return null;

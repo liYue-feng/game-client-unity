@@ -1,3 +1,4 @@
+using Game.Network;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,12 +9,20 @@ public class NetworkStatusUI : MonoBehaviour
 {
     private Text _statusText;
     private Font _font;
+    private Texture2D _bgTex;
     private NetworkStatus _lastStatus = NetworkStatus.Disconnected;
+    private string _customDisconnectReason;
 
     void Start()
     {
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = CombatUiFontProvider.GetRegularFont();
         BuildUI();
+
+        if (NetworkClient.Instance != null)
+        {
+            NetworkClient.Instance.OnError += OnNetworkError;
+            NetworkClient.Instance.OnConnected += OnNetworkConnected;
+        }
 
         // Transitional legacy status subscription is retained for standalone scenes.
 #pragma warning disable CS0618
@@ -32,14 +41,15 @@ public class NetworkStatusUI : MonoBehaviour
         canvasGo.transform.SetParent(transform);
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvasGo.AddComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // 背景
         var bgGo = new GameObject("StatusBG");
         bgGo.transform.SetParent(canvasGo.transform, false);
         var bg = bgGo.AddComponent<RawImage>();
-        bg.texture = MakeBgTex(200, 40);
+        _bgTex = MakeBgTex(200, 40);
+        bg.texture = _bgTex;
         var bgRect = bgGo.GetComponent<RectTransform>();
         bgRect.anchorMin = new Vector2(0, 1);
         bgRect.anchorMax = new Vector2(0, 1);
@@ -52,7 +62,7 @@ public class NetworkStatusUI : MonoBehaviour
         textGo.transform.SetParent(bgGo.transform, false);
         _statusText = textGo.AddComponent<Text>();
         _statusText.text = "...";
-        _statusText.fontSize = 22;
+        _statusText.fontSize = CombatUiFontProvider.FontSizeBody;
         _statusText.alignment = TextAnchor.MiddleCenter;
         _statusText.font = _font;
         _statusText.rectTransform.anchorMin = Vector2.zero;
@@ -71,9 +81,30 @@ public class NetworkStatusUI : MonoBehaviour
         return tex;
     }
 
+    void OnNetworkConnected()
+    {
+        _customDisconnectReason = null;
+        _lastStatus = NetworkStatus.Connected;
+        UpdateDisplay();
+    }
+
+    void OnNetworkError(string message)
+    {
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            _customDisconnectReason = message;
+            _lastStatus = NetworkStatus.Disconnected;
+            UpdateDisplay();
+        }
+    }
+
     void OnStatusChanged(NetworkStatus status)
     {
         _lastStatus = status;
+        if (status == NetworkStatus.Connected)
+        {
+            _customDisconnectReason = null;
+        }
         UpdateDisplay();
     }
 
@@ -96,7 +127,9 @@ public class NetworkStatusUI : MonoBehaviour
                 _statusText.color = new Color(0.9f, 0.6f, 0.1f);
                 break;
             case NetworkStatus.Disconnected:
-                _statusText.text = "✕ 离线";
+                _statusText.text = string.IsNullOrWhiteSpace(_customDisconnectReason)
+                    ? "✕ 离线"
+                    : $"✕ {_customDisconnectReason}";
                 _statusText.color = new Color(0.8f, 0.25f, 0.25f);
                 break;
         }
@@ -104,6 +137,18 @@ public class NetworkStatusUI : MonoBehaviour
 
     void OnDestroy()
     {
+        if (NetworkClient.Instance != null)
+        {
+            NetworkClient.Instance.OnError -= OnNetworkError;
+            NetworkClient.Instance.OnConnected -= OnNetworkConnected;
+        }
+
+        if (_bgTex != null)
+        {
+            Destroy(_bgTex);
+            _bgTex = null;
+        }
+
         // Match the standalone-scene compatibility subscription above.
 #pragma warning disable CS0618
         if (HeartbeatManager.Instance != null)

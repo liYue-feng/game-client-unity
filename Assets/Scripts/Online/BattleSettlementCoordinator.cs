@@ -13,6 +13,7 @@ namespace Game.Online
         private readonly BattleSettlementService _service;
         private readonly Action<PlayerArchive> _applyArchive;
         private readonly Func<bool> _recoverSession;
+        private Func<PlayerArchive, PlayerArchive> _prepareArchiveForSave;
         private OnlineSessionState _sessionState;
         private int _generation;
         private int _lastSentGeneration = int.MinValue;
@@ -31,7 +32,9 @@ namespace Game.Online
             NetworkClient client,
             ArchiveSessionService archiveService,
             Action<PlayerArchive> applyArchive = null,
-            Func<bool> recoverSession = null)
+            Func<bool> recoverSession = null,
+            IBattleSettlementContextProvider contextProvider = null,
+            Func<PlayerArchive, PlayerArchive> prepareArchiveForSave = null)
         {
             if (client == null)
             {
@@ -40,11 +43,22 @@ namespace Game.Online
 
             _client = client;
             _archiveService = archiveService ?? throw new ArgumentNullException(nameof(archiveService));
-            _service = new BattleSettlementService(client);
+            _service = new BattleSettlementService(client, contextProvider);
             _applyArchive = applyArchive ?? (_ => { });
             _recoverSession = recoverSession;
+            _prepareArchiveForSave = prepareArchiveForSave;
             _archiveService.Saved += HandleArchiveSaved;
             _archiveService.Failed += HandleArchiveFailed;
+        }
+
+        public void SetContextProvider(IBattleSettlementContextProvider contextProvider)
+        {
+            _service.SetContextProvider(contextProvider);
+        }
+
+        public void SetArchiveSavePreparer(Func<PlayerArchive, PlayerArchive> prepareArchiveForSave)
+        {
+            _prepareArchiveForSave = prepareArchiveForSave;
         }
 
         public BattleSettlementState State { get; private set; }
@@ -306,8 +320,26 @@ namespace Game.Online
                 return false;
             }
 
+            var archiveToSave = _response.Archive.Clone();
+            if (_prepareArchiveForSave != null)
+            {
+                try
+                {
+                    var prepared = _prepareArchiveForSave(archiveToSave);
+                    if (prepared != null)
+                    {
+                        archiveToSave = prepared;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+
+            _response.Archive = archiveToSave.Clone();
             _awaitingSave = true;
-            if (_archiveService.Save(_response.Archive))
+            if (_archiveService.Save(archiveToSave))
             {
                 return true;
             }

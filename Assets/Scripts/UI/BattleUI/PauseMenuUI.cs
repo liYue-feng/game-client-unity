@@ -1,17 +1,25 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
-using System;
 
 /// <summary>
-/// 暂停菜单：战斗中按ESC暂停，水墨风格覆层。
-/// 暂停时间由场景级 BattleTimeController 统一管理。
+/// 暂停菜单（方案乙竖挂轴装裱，960x540 参考分辨率）：
+/// - 背后采用 InkModal 暖宣半透明淡墨遮罩 + 200ms 墨晕淡入（unscaledDeltaTime 支持暂停态）；
+/// - 主体采用 ScrollPanel（scroll-v）竖挂轴，志莽行书“暂 停” + 朱砂“歇”印；
+/// - 主按钮“继续游戏”为朱砂毛笔主按钮，次按钮“设置”/“返回主菜单”为淡墨飞白次按钮。
 /// </summary>
 public class PauseMenuUI : MonoBehaviour
 {
+    public static PauseMenuUI ActiveInstance { get; private set; }
+
     private Canvas _canvas;
+    private InkModal _modal;
     private bool _isPaused;
     private BattleTimeController _battleTimeController;
     private Game.Gameplay.TimeScaleRequestToken _pauseToken;
+    private Texture2D _dividerTex;
+
+    public bool IsPaused => _isPaused;
 
     public event Action OnResume;
     public event Action OnBackToMenu;
@@ -19,6 +27,7 @@ public class PauseMenuUI : MonoBehaviour
 
     private void Awake()
     {
+        ActiveInstance = this;
         BuildCanvas();
         BuildPanel();
     }
@@ -28,64 +37,68 @@ public class PauseMenuUI : MonoBehaviour
         _canvas = gameObject.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = 100;
-        gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-
-        // 阻止点击穿透
-        var scaler = gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        gameObject.AddComponent<GraphicRaycaster>();
+        InkUiLayout.EnsureCanvasScaler(gameObject);
     }
 
     private void BuildPanel()
     {
-        // 半透明遮罩（墨色）
-        var overlay = new GameObject("Overlay");
-        overlay.transform.SetParent(transform, false);
-        var overlayImg = overlay.AddComponent<Image>();
-        overlayImg.color = new Color(0.05f, 0.05f, 0.05f, 0.7f);
-        var overlayRect = overlayImg.rectTransform;
-        overlayRect.anchorMin = Vector2.zero;
-        overlayRect.anchorMax = Vector2.one;
-        overlayRect.sizeDelta = Vector2.zero;
+        _dividerTex = InkUiArtFactory.CreateInkDividerTexture(260, 8, ShuiMoPalette.InkLight, opacity: 0.7f);
 
-        // 中间面板（宣纸色）
-        var panel = new GameObject("Panel");
-        panel.transform.SetParent(transform, false);
-        var panelImg = panel.AddComponent<Image>();
-        panelImg.color = new Color(0.96f, 0.94f, 0.89f, 0.95f); // 宣纸白
-        var panelRect = panelImg.rectTransform;
-        panelRect.anchorMin = new Vector2(0.2f, 0.3f);
-        panelRect.anchorMax = new Vector2(0.8f, 0.7f);
-        panelRect.sizeDelta = Vector2.zero;
+        var scrollPanel = ScrollPanel.Create(transform, "Panel", ScrollPanelStyle.VerticalScroll, new Vector2(344f, 392f));
+        var panelRect = scrollPanel.GetComponent<RectTransform>();
+        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.anchoredPosition = Vector2.zero;
 
-        // 标题"暂停"
-        var title = CreateText("title", "— 暂 停 —", 48, panel.transform);
+        Transform inner = scrollPanel.ContentRoot;
+
+        // 统一暖宣淡墨遮罩 + 200ms 墨晕淡入
+        _modal = InkModal.Attach(transform, scrollPanel.gameObject, InkModal.DefaultFadeDuration, false, null, "Overlay");
+
+        var title = CreateText("title", "暂 停", 36, inner, UiFontRole.HeroTitle);
         var titleRect = title.rectTransform;
-        titleRect.anchorMin = new Vector2(0.5f, 0.8f);
-        titleRect.anchorMax = new Vector2(0.5f, 0.8f);
-        titleRect.sizeDelta = new Vector2(300, 60);
-        titleRect.anchoredPosition = Vector2.zero;
+        titleRect.anchorMin = new Vector2(0.5f, 0.5f);
+        titleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        titleRect.sizeDelta = new Vector2(180f, 44f);
+        titleRect.anchoredPosition = new Vector2(-14f, 108f);
 
-        // 继续按钮
-        CreateButton("btn_resume", "继续游戏", new Vector2(0, 60), panel.transform, () =>
+        var seal = SealBadge.Create(
+            inner,
+            "PauseSeal",
+            "歇",
+            SealShape.Square,
+            new Vector2(32f, 32f),
+            CombatUiFontProvider.FontSizeBody,
+            solidFill: true,
+            sealColor: ShuiMoPalette.Vermillion,
+            fontRole: UiFontRole.Calligraphy);
+        seal.GetComponent<RectTransform>().anchoredPosition = new Vector2(64f, 108f);
+
+        var divGo = new GameObject("TitleDivider");
+        divGo.transform.SetParent(inner, false);
+        var divRt = divGo.AddComponent<RectTransform>();
+        divRt.anchoredPosition = new Vector2(0f, 74f);
+        divRt.sizeDelta = new Vector2(220f, 8f);
+        var divImg = divGo.AddComponent<RawImage>();
+        divImg.texture = _dividerTex;
+        divImg.raycastTarget = false;
+
+        CreateButton("btn_resume", "继续游戏", new Vector2(0f, 20f), new Vector2(216f, 48f), inner, InkButtonStyle.PrimaryVermilion, () =>
         {
-            AudioManager.Instance.PlaySFX("ui_click");
+            AudioManager.Instance?.PlaySFX("ui_click");
             Resume();
         });
 
-        // 设置按钮
-        CreateButton("btn_settings", "设  置", new Vector2(0, -20), panel.transform, () =>
+        CreateButton("btn_settings", "设  置", new Vector2(0f, -44f), new Vector2(196f, 40f), inner, InkButtonStyle.Secondary, () =>
         {
-            AudioManager.Instance.PlaySFX("ui_click");
+            AudioManager.Instance?.PlaySFX("ui_click");
             OnSettings?.Invoke();
         });
 
-        // 返回主菜单按钮
-        CreateButton("btn_quit", "返回主菜单", new Vector2(0, -100), panel.transform, () =>
+        CreateButton("btn_quit", "返回主菜单", new Vector2(0f, -100f), new Vector2(196f, 40f), inner, InkButtonStyle.Secondary, () =>
         {
-            AudioManager.Instance.PlaySFX("ui_click");
+            AudioManager.Instance?.PlaySFX("ui_click");
             Close(false);
             OnBackToMenu?.Invoke();
         });
@@ -93,41 +106,33 @@ public class PauseMenuUI : MonoBehaviour
         _canvas.enabled = false;
     }
 
-    private void CreateButton(string name, string label, Vector2 pos, Transform parent, Action onClick)
+    private static void CreateButton(
+        string name,
+        string label,
+        Vector2 pos,
+        Vector2 size,
+        Transform parent,
+        InkButtonStyle style,
+        Action onClick)
     {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-
-        var img = go.AddComponent<Image>();
-        img.color = new Color(0.85f, 0.82f, 0.75f);
-        var rect = img.rectTransform;
+        var button = InkButton.Create(parent, name, label, style, size, onClick, CombatUiFontProvider.FontSizeLabel);
+        var rect = button.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(220, 50);
         rect.anchoredPosition = pos;
-
-        var btn = go.AddComponent<Button>();
-        btn.onClick.AddListener(() => onClick());
-
-        var txt = CreateText("label", label, 28, go.transform);
-        txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = new Color(0.1f, 0.1f, 0.1f);
-        var txtRect = txt.rectTransform;
-        txtRect.anchorMin = Vector2.zero;
-        txtRect.anchorMax = Vector2.one;
-        txtRect.sizeDelta = Vector2.zero;
     }
 
-    private Text CreateText(string name, string label, int fontSize, Transform parent)
+    private static Text CreateText(string name, string label, int fontSize, Transform parent, UiFontRole role = UiFontRole.Body)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         var txt = go.AddComponent<Text>();
         txt.text = label;
-        txt.fontSize = fontSize;
+        txt.fontSize = Mathf.Max(CombatUiFontProvider.MinReadableFontSize, fontSize);
         txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = new Color(0.15f, 0.15f, 0.15f);
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        txt.color = ShuiMoPalette.InkBlack;
+        txt.verticalOverflow = VerticalWrapMode.Overflow;
+        CombatUiFontProvider.ApplyRole(txt, role);
         return txt;
     }
 
@@ -135,12 +140,28 @@ public class PauseMenuUI : MonoBehaviour
     {
         _isPaused = true;
         RequestPause();
-        _canvas.enabled = true;
+        if (_canvas != null)
+        {
+            _canvas.enabled = true;
+        }
+        _modal?.PlayFadeIn();
     }
 
     public void Resume()
     {
         Close(true);
+    }
+
+    public void TogglePause()
+    {
+        if (_isPaused)
+        {
+            Resume();
+        }
+        else
+        {
+            Pause();
+        }
     }
 
     public void ConfigureBattleTimeController(BattleTimeController controller)
@@ -186,6 +207,11 @@ public class PauseMenuUI : MonoBehaviour
     private void OnDestroy()
     {
         Close(false);
+        if (_dividerTex != null) { Destroy(_dividerTex); _dividerTex = null; }
+        if (ReferenceEquals(ActiveInstance, this))
+        {
+            ActiveInstance = null;
+        }
     }
 
     private void Close(bool notifyResume)

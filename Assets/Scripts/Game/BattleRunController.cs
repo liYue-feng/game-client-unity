@@ -1,11 +1,58 @@
 using System;
+using System.Collections.Generic;
 using Game.Gameplay;
 using Game.Online;
 using UnityEngine;
 
+/// <summary>
+/// 战斗连击纯逻辑追踪器：与 ComboCounter 保持一致的 3 秒超时规则，用于可靠统计单局最大连击。
+/// </summary>
+public sealed class BattleComboTracker
+{
+    public const float DefaultTimeoutSeconds = 3f;
+
+    private readonly float _timeoutSeconds;
+    private float _lastHitTime = float.NegativeInfinity;
+
+    public BattleComboTracker(float timeoutSeconds = DefaultTimeoutSeconds)
+    {
+        _timeoutSeconds = timeoutSeconds > 0f ? timeoutSeconds : DefaultTimeoutSeconds;
+    }
+
+    public int CurrentCombo { get; private set; }
+    public int MaxCombo { get; private set; }
+
+    public void RecordHit(float currentTime)
+    {
+        if (CurrentCombo <= 0 || currentTime - _lastHitTime > _timeoutSeconds)
+        {
+            CurrentCombo = 1;
+        }
+        else
+        {
+            CurrentCombo++;
+        }
+
+        _lastHitTime = currentTime;
+        if (CurrentCombo > MaxCombo)
+        {
+            MaxCombo = CurrentCombo;
+        }
+    }
+
+    public void Reset()
+    {
+        CurrentCombo = 0;
+        MaxCombo = 0;
+        _lastHitTime = float.NegativeInfinity;
+    }
+}
+
 public sealed class BattleRunController : MonoBehaviour, IDisposable
 {
     private readonly BattleRunStateMachine _runState = new BattleRunStateMachine();
+    private readonly BattleComboTracker _comboTracker = new BattleComboTracker();
+    private readonly HashSet<CombatStyleID> _usedStyles = new HashSet<CombatStyleID>();
 
     private GameObject _player;
     private CharacterStats _playerStats;
@@ -23,6 +70,8 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
     private bool _cameraRigConfigured;
     private bool _combatFeedbackConfigured;
     private bool _disposed;
+    private bool _hitEventSubscribed;
+    private StyleManager _subscribedStyleManager;
     private BattleCameraRig _cameraRig;
     private CombatFeedbackController _combatFeedback;
     private IBattleSettlementGateway _settlementGateway;
@@ -31,6 +80,8 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
     public BattleRunState State => _runState.State;
     public BattleRunOutcome Outcome => _runState.Outcome;
     public bool IsDisposed => _disposed;
+    public int TrackedMaxCombo => _comboTracker.MaxCombo;
+    public int TrackedStyleCount => _usedStyles.Count;
 
     public void Configure(
         GameObject player,
@@ -75,14 +126,28 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
         _resultDataProvider = resultDataProvider ?? throw new ArgumentNullException(nameof(resultDataProvider));
         _settlementGateway = OnlineSessionHost.Instance?.BattleSettlement ?? new OfflineBattleSettlementGateway();
 
+        _comboTracker.Reset();
+        _usedStyles.Clear();
+        CombatEvents.OnHitLanded += HandleHitLanded;
+        _hitEventSubscribed = true;
+        TryBindStyleManager();
+
         _playerStats.OnDeath += HandlePlayerDeath;
         _waveSpawner.OnAllWavesComplete += HandleAllWavesComplete;
         _dungeonLevel = _waveSpawner.ActiveDungeonLevel;
         _gameOverUI.OnRestart += Restart;
-        _gameOverUI.OnNextLevel += ContinueToNextLevel;
+        _gameOverUI.OnNextStage += ContinueToNextLevel;
         _gameOverUI.OnBackToMenu += ReturnToMainMenu;
         _gameOverUI.OnRetry += RetrySettlement;
         _configured = true;
+    }
+
+    private void Update()
+    {
+        if (_configured && !_disposed && _subscribedStyleManager == null)
+        {
+            TryBindStyleManager();
+        }
     }
 
     /// <summary>
@@ -125,6 +190,39 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
         _combatFeedbackConfigured = true;
     }
 
+    private void HandleHitLanded(Vector3 _, int __)
+    {
+        if (_disposed || _runState.State != BattleRunState.Running)
+        {
+            return;
+        }
+
+        _comboTracker.RecordHit(Time.time);
+    }
+
+    private void HandleStyleChanged(CombatStyleID styleId)
+    {
+        if (_disposed || _runState.State != BattleRunState.Running)
+        {
+            return;
+        }
+
+        _usedStyles.Add(styleId);
+    }
+
+    private void TryBindStyleManager()
+    {
+        var manager = StyleManager.CurrentInstance;
+        if (manager == null || _subscribedStyleManager == manager)
+        {
+            return;
+        }
+
+        _subscribedStyleManager = manager;
+        _usedStyles.Add(manager.CurrentStyleID);
+        _subscribedStyleManager.OnStyleChanged += HandleStyleChanged;
+    }
+
     private void HandlePlayerDeath()
     {
         Complete(BattleRunOutcome.Defeat);
@@ -159,15 +257,27 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             BattleTimeController.BattleResultReason,
             0f);
 
-        var resultData = _resultDataProvider();
-        TalentManager.Instance.AddTalentPoints(resultData.playerLevel);
-        AchievementManager.Instance.ReportBattleResult(resultData);
+        var resultData = _resultDataProvider() ?? new CombatResultData();
+        resultData.maxCombo = Mathf.Max(resultData.maxCombo, _comboTracker.MaxCombo);
+        if (_usedStyles.Count > 0)
+        {
+            resultData.styleSwitchCount = Mathf.Max(resultData.styleSwitchCount, _usedStyles.Count);
+        }
+
+        var onlineSession = OnlineSessionHost.Instance;
+        bool isOnlineSession = onlineSession != null && onlineSession.IsOnlineReady;
+        int earnedTalentPoints = TalentManager.Instance.AddBattleTalentPoints(
+            resultData.playerLevel,
+            deferOnlineSave: isOnlineSession);
+        var newlyCompletedAchievements = AchievementManager.Instance.ReportBattleResult(resultData);
+
         if (outcome == BattleRunOutcome.Defeat)
         {
             _playerStateMachine.ForceDie();
             CombatEvents.InvokePlayerDeath();
         }
 
+        _gameOverUI.SetRunRewards(earnedTalentPoints, newlyCompletedAchievements, isOnlineSession);
         _gameOverUI.DisplayGameOver(
             outcome == BattleRunOutcome.Victory,
             resultData);
@@ -233,6 +343,18 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
         }
 
         _disposed = true;
+        if (_hitEventSubscribed)
+        {
+            CombatEvents.OnHitLanded -= HandleHitLanded;
+            _hitEventSubscribed = false;
+        }
+
+        if (_subscribedStyleManager != null)
+        {
+            _subscribedStyleManager.OnStyleChanged -= HandleStyleChanged;
+            _subscribedStyleManager = null;
+        }
+
         if (_combatFeedback != null)
         {
             _combatFeedback.Dispose();
@@ -247,7 +369,7 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             _playerStats.OnDeath -= HandlePlayerDeath;
             _waveSpawner.OnAllWavesComplete -= HandleAllWavesComplete;
             _gameOverUI.OnRestart -= Restart;
-            _gameOverUI.OnNextLevel -= ContinueToNextLevel;
+            _gameOverUI.OnNextStage -= ContinueToNextLevel;
             _gameOverUI.OnBackToMenu -= ReturnToMainMenu;
             _gameOverUI.OnRetry -= RetrySettlement;
         }

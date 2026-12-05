@@ -103,7 +103,7 @@ namespace Game.Tests.PlayMode
                 });
                 MarkSaved(gameOver, 8, 12);
                 yield return null;
-                var next = GameObject.Find("BtnNextLevel");
+                var next = GameObject.Find("BtnNextStage");
                 Assert.That(next, Is.Not.Null);
                 Assert.That(next.activeInHierarchy, Is.True);
                 Assert.That(next.GetComponentInChildren<Text>().text, Is.EqualTo("下一关"));

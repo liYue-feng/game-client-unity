@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 耐力条：水墨风格，花青色，低耐力闪烁。
+/// 气/耐力条：水墨风格，浓墨笔刷（低气量闪烁提示）。
 /// 订阅 CharacterStats.OnStaminaChanged 事件更新显示。
 /// </summary>
 public class StaminaBar : MonoBehaviour
@@ -13,6 +13,8 @@ public class StaminaBar : MonoBehaviour
     public Image fillImage;
     [Tooltip("警告闪烁速度")]
     public float flashSpeed = 3f;
+    [Tooltip("当使用已带浓墨笔刷着色的 UIKit bar-qi 精灵时设为 true，避免二次乘色发黑")]
+    public bool usePrecoloredSprite;
 
     private CharacterStats _stats;
     private bool _isWarning;
@@ -31,20 +33,28 @@ public class StaminaBar : MonoBehaviour
         staminaSlider.maxValue = max;
         staminaSlider.value = current;
 
-        float percent = (float)current / max;
+        float percent = max > 0 ? (float)current / max : 0f;
         _isWarning = percent < 0.25f;
 
         if (fillImage != null)
         {
-            fillImage.color = _isWarning
-                ? ShuiMoPalette.CinnabarRed  // 警告时用朱砂红
-                : ShuiMoPalette.FlowerBlue;  // 正常花青色
+            if (usePrecoloredSprite)
+            {
+                fillImage.color = _isWarning
+                    ? new Color(0.95f, 0.45f, 0.40f, 1f)
+                    : Color.white;
+            }
+            else
+            {
+                fillImage.color = _isWarning
+                    ? ShuiMoPalette.CinnabarRed
+                    : ShuiMoPalette.InkDeep;
+            }
         }
     }
 
     private void Update()
     {
-        // 低耐力闪烁
         if (_isWarning && fillImage != null)
         {
             float alpha = Mathf.PingPong(Time.time * flashSpeed, 1f);

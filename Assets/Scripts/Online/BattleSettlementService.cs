@@ -8,23 +8,43 @@ namespace Game.Online
     public sealed class BattleSettlementService
     {
         private readonly NetworkClient _client;
+        private IBattleSettlementContextProvider _contextProvider;
 
-        public BattleSettlementService(NetworkClient client)
+        public BattleSettlementService(
+            NetworkClient client,
+            IBattleSettlementContextProvider contextProvider = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
+            _contextProvider = contextProvider ?? DefaultBattleSettlementContextProvider.Instance;
+        }
+
+        public void SetContextProvider(IBattleSettlementContextProvider contextProvider)
+        {
+            _contextProvider = contextProvider ?? DefaultBattleSettlementContextProvider.Instance;
         }
 
         public CombatResultReq CreateRequest(BattleRunOutcome outcome, CombatResultData data)
+        {
+            var context = _contextProvider != null
+                ? _contextProvider.GetCurrentContext()
+                : BattleSettlementContext.Default;
+            return CreateRequest(outcome, data, context);
+        }
+
+        public CombatResultReq CreateRequest(
+            BattleRunOutcome outcome,
+            CombatResultData data,
+            BattleSettlementContext context)
         {
             data = data ?? new CombatResultData();
             return new CombatResultReq
             {
                 RunId = Guid.NewGuid().ToString("N"),
-                DungeonLevel = LevelProgressRules.ReportedDungeonLevel(data.dungeonLevel),
+                DungeonLevel = LevelProgressRules.ReportedDungeonLevel(data.dungeonLevel > 0 ? data.dungeonLevel : context.DungeonLevel),
                 Score = Math.Max(0, data.killCount) * 100L,
                 Kills = Math.Max(0, data.killCount),
                 SurvivalTime = Math.Max(0, data.survivalTime),
-                StyleId = data.styleId > 0 ? data.styleId : 1,
+                StyleId = data.styleId > 0 ? data.styleId : Math.Max(1, context.StyleId),
                 Outcome = outcome == BattleRunOutcome.Victory
                     ? BattleOutcome.Victory
                     : BattleOutcome.Defeat,

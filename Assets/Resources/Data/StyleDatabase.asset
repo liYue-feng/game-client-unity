@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4908de0797319be428ae76a3c031adc6, type: 3}
+  m_Name: StyleDatabase
+  m_EditorClassIdentifier: 
+  styles:
+  - styleId: 1
+    styleName: "\u5203"
+    damageMultiplier: 1
+    speedMultiplier: 1.2
+    parryMultiplier: 1
+    dashSpeedMultiplier: 1
+    dashCostMultiplier: 1
+    specialResourceMax: 100
+    specialResourceName: "\u6012\u6C14"
+    description: "\u9AD8\u901F\u8FDE\u51FB\u6D41\u6D3E\uFF0C\u5203\u98CE\u66B4\u6D88\u8017\u6012\u6C14"
+    icon: {fileID: 21300000, guid: 9d983daa1f5d79541989befa49fc9e79, type: 3}
+  - styleId: 2
+    styleName: "\u5370"
+    damageMultiplier: 0.8
+    speedMultiplier: 1
+    parryMultiplier: 1.5
+    dashSpeedMultiplier: 1
+    dashCostMultiplier: 1
+    specialResourceMax: 5
+    specialResourceName: "\u5370\u8BB0"
+    description: "\u5F39\u53CD\u5F3A\u5316\u6D41\u6D3E\uFF0C\u5F39\u53CD\u653E\u7F6E\u5370\u8BB0\u53EF\u5F15\u7206"
+    icon: {fileID: 21300000, guid: 0af0b5f5e314d634897811f776f4c57d, type: 3}
+  - styleId: 3
+    styleName: "\u6BD2"
+    damageMultiplier: 0.6
+    speedMultiplier: 1
+    parryMultiplier: 0.8
+    dashSpeedMultiplier: 1
+    dashCostMultiplier: 1
+    specialResourceMax: 100
+    specialResourceName: "\u6BD2\u6DB2"
+    description: "\u6301\u7EED\u4F24\u5BB3\u6D41\u6D3E\uFF0C\u653B\u51FB\u53E0\u6BD2\uFF0C\u6BD2\u96FE\u8303\u56F4DoT"
+    icon: {fileID: 21300000, guid: 2220adfdb13d5774c88c67e64d2d9c29, type: 3}
+  - styleId: 4
+    styleName: "\u8840"
+    damageMultiplier: 1.5
+    speedMultiplier: 0.8
+    parryMultiplier: 0.6
+    dashSpeedMultiplier: 1
+    dashCostMultiplier: 1
+    specialResourceMax: 100
+    specialResourceName: "\u9C9C\u8840"
+    description: "\u9AD8\u98CE\u9669\u9AD8\u56DE\u62A5\u6D41\u6D3E\uFF0C\u8840\u796D\u6263HP\u6362\u7206\u53D1\u4F24\u5BB3"
+    icon: {fileID: 21300000, guid: 7ee323518836de94fbe6a14bf61e156d, type: 3}
+  - styleId: 5
+    styleName: "\u5251"
+    damageMultiplier: 1.2
+    speedMultiplier: 1
+    parryMultiplier: 1.3
+    dashSpeedMultiplier: 1
+    dashCostMultiplier: 1
+    specialResourceMax: 100
+    specialResourceName: "\u4E13\u6CE8"
+    description: "\u5747\u8861\u53CD\u51FB\u6D41\u6D3E\uFF0C\u5B8C\u7F8E\u5F39\u53CD\u589E\u76CA\uFF0C\u5251\u6C14\u8FDC\u7A0B\u65A9\u51FB"
+    icon: {fileID: 21300000, guid: 45b214b3570471f4ab7ca1328371fe75, type: 3}

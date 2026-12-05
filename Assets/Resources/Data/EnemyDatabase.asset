@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06340b03cc8c7324f87514b8ad5d40e3, type: 3}
+  m_Name: EnemyDatabase
+  m_EditorClassIdentifier: 
+  enemies:
+  - enemyId: grunt
+    displayName: "\u6C34\u58A8\u5C0F\u5996"
+    maxHp: 30
+    damage: 10
+    moveSpeed: 2
+    attackRange: 1.2
+    chaseRange: 8
+    telegraphDuration: 0.5
+    attackDuration: 0.25
+    expValue: 1
+    isBoss: 0
+    portrait: {fileID: 21300000, guid: abcdef1234567890abcdef1234567890, type: 3}
+  - enemyId: archer
+    displayName: "\u7AF9\u6797\u5F13\u624B"
+    maxHp: 20
+    damage: 8
+    moveSpeed: 1.5
+    attackRange: 6
+    chaseRange: 10
+    telegraphDuration: 0.6
+    attackDuration: 0.2
+    expValue: 2
+    isBoss: 0
+    portrait: {fileID: 21300000, guid: 993eba105e0039a4eb5060b4442f00f9, type: 3}
+  - enemyId: elite
+    displayName: "\u7384\u7532\u5200\u5BA2"
+    maxHp: 80
+    damage: 18
+    moveSpeed: 2.2
+    attackRange: 1.5
+    chaseRange: 9
+    telegraphDuration: 0.5
+    attackDuration: 0.35
+    expValue: 5
+    isBoss: 0
+    portrait: {fileID: 21300000, guid: b3046ed2191bf8748a32cb02a9b3677a, type: 3}
+  - enemyId: boss
+    displayName: "\u58A8\u7075\u5DE8\u5996"
+    maxHp: 300
+    damage: 25
+    moveSpeed: 2.5
+    attackRange: 2
+    chaseRange: 12
+    telegraphDuration: 0.8
+    attackDuration: 0.5
+    expValue: 20
+    isBoss: 1
+    portrait: {fileID: 21300000, guid: fedcba0987654321fedcba0987654321, type: 3}

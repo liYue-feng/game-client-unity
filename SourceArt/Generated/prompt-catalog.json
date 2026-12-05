@@ -4,13 +4,521 @@
       "asset_id": "player-idle",
       "role": "Player",
       "action": "Idle",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Idle.png",
+      "action_description": "subtle breathing cycle, robe hem and sword hand shift gently, seamless loop"
+    },
+    {
+      "asset_id": "player-run",
+      "role": "Player",
+      "action": "Run",
       "frame_count": 6,
       "rows": 2,
       "columns": 3,
       "source_size": "1536x1024",
-      "cell_size": 256,
-      "target": "Assets/Resources/CombatArt/Player/Idle.png",
-      "action_description": "subtle breathing cycle, weight shifts through hips and knees, sword hand and robe hem move independently, seamless loop"
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Run.png",
+      "action_description": "agile forward sprint leaning right, ink trail at boots, seamless loop"
+    },
+    {
+      "asset_id": "player-attack",
+      "role": "Player",
+      "action": "Attack",
+      "frame_count": 6,
+      "rows": 2,
+      "columns": 3,
+      "source_size": "1536x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Attack.png",
+      "action_description": "sword windup, swift forward slash with calligraphic ink arc, clean recovery"
+    },
+    {
+      "asset_id": "player-heavy-attack",
+      "role": "Player",
+      "action": "HeavyAttack",
+      "frame_count": 6,
+      "rows": 2,
+      "columns": 3,
+      "source_size": "1536x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/HeavyAttack.png",
+      "action_description": "charged overhead windup, heavy downward cleave with cinnabar ink burst"
+    },
+    {
+      "asset_id": "player-dash",
+      "role": "Player",
+      "action": "Dash",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Dash.png",
+      "action_description": "transforming into forward ink-shadow dash with twin ghost afterimages"
+    },
+    {
+      "asset_id": "player-hurt",
+      "role": "Player",
+      "action": "Hurt",
+      "frame_count": 2,
+      "rows": 1,
+      "columns": 2,
+      "source_size": "1024x512",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Hurt.png",
+      "action_description": "recoil backward impact with cinnabar and ink splatter"
+    },
+    {
+      "asset_id": "player-die",
+      "role": "Player",
+      "action": "Die",
+      "frame_count": 6,
+      "rows": 2,
+      "columns": 3,
+      "source_size": "1536x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Die.png",
+      "action_description": "collapse and dissolve into rising ink mist"
+    },
+    {
+      "asset_id": "player-parry",
+      "role": "Player",
+      "action": "Parry",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/Parry.png",
+      "action_description": "defensive guard stance deploying curved ink-wash shield arc"
+    },
+    {
+      "asset_id": "player-parry-success",
+      "role": "Player",
+      "action": "ParrySuccess",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Player/ParrySuccess.png",
+      "action_description": "counter shockwave with golden-cinnabar ink blossom burst"
+    },
+    {
+      "asset_id": "grunt-idle",
+      "role": "Grunt",
+      "action": "Idle",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Grunt/Idle.png",
+      "action_description": "cute hopping jiangshi subtle idle bob"
+    },
+    {
+      "asset_id": "grunt-walk",
+      "role": "Grunt",
+      "action": "Walk",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Grunt/Walk.png",
+      "action_description": "hopping forward pursuit with stiff arms and bouncing talisman"
+    },
+    {
+      "asset_id": "grunt-attack",
+      "role": "Grunt",
+      "action": "Attack",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Grunt/Attack.png",
+      "action_description": "lunging claw swipe with ink scratch arc"
+    },
+    {
+      "asset_id": "grunt-hurt",
+      "role": "Grunt",
+      "action": "Hurt",
+      "frame_count": 2,
+      "rows": 1,
+      "columns": 2,
+      "source_size": "1024x512",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Grunt/Hurt.png",
+      "action_description": "knockback stagger with ink splash"
+    },
+    {
+      "asset_id": "grunt-die",
+      "role": "Grunt",
+      "action": "Die",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Grunt/Die.png",
+      "action_description": "tumble and dissolve into dark ink mist"
+    },
+    {
+      "asset_id": "archer-idle",
+      "role": "Archer",
+      "action": "Idle",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Archer/Idle.png",
+      "action_description": "alert bamboo-forest archer breathing stance holding bow"
+    },
+    {
+      "asset_id": "archer-attack",
+      "role": "Archer",
+      "action": "Attack",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Archer/Attack.png",
+      "action_description": "draw bowstring, release ink arrow with recoil"
+    },
+    {
+      "asset_id": "archer-hurt",
+      "role": "Archer",
+      "action": "Hurt",
+      "frame_count": 2,
+      "rows": 1,
+      "columns": 2,
+      "source_size": "1024x512",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Archer/Hurt.png",
+      "action_description": "stagger backward with ink splatter"
+    },
+    {
+      "asset_id": "archer-die",
+      "role": "Archer",
+      "action": "Die",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 64,
+      "target": "Assets/Resources/CombatArt/Enemies/Archer/Die.png",
+      "action_description": "collapse and disperse into ink mist"
+    },
+    {
+      "asset_id": "elite-idle",
+      "role": "Elite",
+      "action": "Idle",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Elite/Idle.png",
+      "action_description": "heavy armored enforcer grounded breathing stance"
+    },
+    {
+      "asset_id": "elite-attack",
+      "role": "Elite",
+      "action": "Attack",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Elite/Attack.png",
+      "action_description": "heavy broadsword windup and sweeping cinnabar cleave"
+    },
+    {
+      "asset_id": "elite-hurt",
+      "role": "Elite",
+      "action": "Hurt",
+      "frame_count": 2,
+      "rows": 1,
+      "columns": 2,
+      "source_size": "1024x512",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Elite/Hurt.png",
+      "action_description": "armored recoil stagger with sparks and ink splash"
+    },
+    {
+      "asset_id": "elite-die",
+      "role": "Elite",
+      "action": "Die",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Elite/Die.png",
+      "action_description": "heavy collapse and ink explosion dissolution"
+    },
+    {
+      "asset_id": "boss-idle",
+      "role": "Boss",
+      "action": "Idle",
+      "frame_count": 4,
+      "rows": 2,
+      "columns": 2,
+      "source_size": "1024x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Boss/Idle.png",
+      "action_description": "giant ink-spirit hovering and pulsing with dark ink wisps"
+    },
+    {
+      "asset_id": "boss-attack",
+      "role": "Boss",
+      "action": "Attack",
+      "frame_count": 6,
+      "rows": 2,
+      "columns": 3,
+      "source_size": "1536x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Boss/Attack.png",
+      "action_description": "menacing windup and sweeping dark-cinnabar AoE slash"
+    },
+    {
+      "asset_id": "boss-hurt",
+      "role": "Boss",
+      "action": "Hurt",
+      "frame_count": 2,
+      "rows": 1,
+      "columns": 2,
+      "source_size": "1024x512",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Boss/Hurt.png",
+      "action_description": "heavy recoil with ink and vermillion splatter"
+    },
+    {
+      "asset_id": "boss-die",
+      "role": "Boss",
+      "action": "Die",
+      "frame_count": 6,
+      "rows": 2,
+      "columns": 3,
+      "source_size": "1536x1024",
+      "cell_size": 96,
+      "target": "Assets/Resources/CombatArt/Enemies/Boss/Die.png",
+      "action_description": "dramatic collapse and dispersal into ink sea mist"
+    }
+  ],
+  "anchors": [
+    {
+      "role": "Player",
+      "prompt": "Original Q-version (1:2.3 chibi) Chinese ink-wash young black-robed swordsman holding silver jian, facing right 3/4 view, flat #ff00ff chroma-key background, no text/watermark/shadow.",
+      "input_references": [
+        "AiRes/Q版水墨黑衣小剑客.png",
+        "AiRes/Q版水墨武者对决.png"
+      ],
+      "cell_size": 64
+    },
+    {
+      "role": "Grunt",
+      "prompt": "Original Q-version Chinese ink-wash hopping jiangshi enemy in dark-cyan tattered robe with blank yellow talisman, facing right 3/4 view, flat #ff00ff chroma-key background, no text/watermark.",
+      "input_references": [
+        "AiRes/Q版水墨武者对决.png"
+      ],
+      "cell_size": 64
+    },
+    {
+      "role": "Archer",
+      "prompt": "Original Q-version Chinese ink-wash bamboo-forest archer with tilted straw hat, layered black and bamboo-green cloak, recurve bow and quiver, facing right 3/4 view, flat #ff00ff chroma-key background.",
+      "input_references": [
+        "AiRes/Q版水墨武者对决.png"
+      ],
+      "cell_size": 64
+    },
+    {
+      "role": "Elite",
+      "prompt": "Original Q-version Chinese ink-wash heavy armored elite enforcer with dark iron lamellar armor, cinnabar cape, aged-gold crest, heavy dadao broadsword, facing right 3/4 view, flat #ff00ff background.",
+      "input_references": [
+        "AiRes/Q版水墨武者对决.png"
+      ],
+      "cell_size": 96
+    },
+    {
+      "role": "Boss",
+      "prompt": "Original Q-version giant living Chinese ink-spirit Boss with swirling ink wisps, clawed arms, glowing eyes and vermillion corruption marks, facing right 3/4 view, flat #ff00ff background.",
+      "input_references": [
+        "AiRes/Q版水墨墨色幽灵.png",
+        "AiRes/Q版水墨武者对决.png"
+      ],
+      "cell_size": 96
+    }
+  ],
+  "supplementary_assets": [
+    {
+      "asset_id": "item-exp-crystal",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/ExpCrystal.png",
+      "description": "gamboge ink-wash experience crystal"
+    },
+    {
+      "asset_id": "weapon-ink-bolt",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/InkBolt.png",
+      "description": "ink bolt weapon projectile"
+    },
+    {
+      "asset_id": "weapon-ink-swirl",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/InkSwirl.png",
+      "description": "orbiting ink swirl projectile"
+    },
+    {
+      "asset_id": "weapon-ink-strike",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/InkStrike.png",
+      "description": "vertical ink strike pillar"
+    },
+    {
+      "asset_id": "weapon-ink-slash",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/InkSlash.png",
+      "description": "sweeping ink slash blade wave"
+    },
+    {
+      "asset_id": "item-arrow",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/Arrow.png",
+      "description": "bamboo iron enemy arrow"
+    },
+    {
+      "asset_id": "item-arrow-deflected",
+      "category": "item-weapon",
+      "target": "Assets/Resources/Sprites/Items/ArrowDeflected.png",
+      "description": "cyan-glow parried deflected arrow"
+    },
+    {
+      "asset_id": "ui-button-normal",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Button_Normal.png",
+      "description": "ink-wash UI button normal state"
+    },
+    {
+      "asset_id": "ui-button-hover",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Button_Hover.png",
+      "description": "ink-wash UI button hover/cinnabar accent state"
+    },
+    {
+      "asset_id": "ui-panel-scroll",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Panel_Scroll.png",
+      "description": "rice paper scroll UI panel 9-slice"
+    },
+    {
+      "asset_id": "ui-bar-frame",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Bar_Frame.png",
+      "description": "ink HUD bar frame"
+    },
+    {
+      "asset_id": "ui-bar-hp",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Bar_HPFill.png",
+      "description": "cinnabar red HP bar fill"
+    },
+    {
+      "asset_id": "ui-bar-stamina",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Bar_StaminaFill.png",
+      "description": "flower-blue stamina bar fill"
+    },
+    {
+      "asset_id": "ui-bar-exp",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/UI_Bar_ExpFill.png",
+      "description": "gamboge gold EXP bar fill"
+    },
+    {
+      "asset_id": "ui-icon-sword",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Icon_Style_Sword.png",
+      "description": "Sword combat style emblem icon"
+    },
+    {
+      "asset_id": "ui-icon-blade",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Icon_Style_Blade.png",
+      "description": "Blade combat style emblem icon"
+    },
+    {
+      "asset_id": "ui-icon-seal",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Icon_Style_Seal.png",
+      "description": "Seal combat style emblem icon"
+    },
+    {
+      "asset_id": "ui-icon-poison",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Icon_Style_Poison.png",
+      "description": "Poison combat style emblem icon"
+    },
+    {
+      "asset_id": "ui-icon-blood",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Icon_Style_Blood.png",
+      "description": "Blood combat style emblem icon"
+    },
+    {
+      "asset_id": "ui-mainmenu-bg",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/MainMenu_BG.png",
+      "description": "rice paper ink-wash main menu backdrop"
+    },
+    {
+      "asset_id": "ui-lobby-bg",
+      "category": "ui",
+      "target": "Assets/Resources/Sprites/UI/Lobby_BG.png",
+      "description": "rice paper ink-wash lobby backdrop"
+    },
+    {
+      "asset_id": "env-bg-sky",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/BG_SkyGradient.png",
+      "description": "rice paper sky gradient backdrop"
+    },
+    {
+      "asset_id": "env-bg-mountains",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/BG_FarMountains.png",
+      "description": "parallax far ink mountains layer"
+    },
+    {
+      "asset_id": "env-bg-forest",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/BG_MidForest.png",
+      "description": "parallax mid bamboo forest silhouette layer"
+    },
+    {
+      "asset_id": "env-bg-ground",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/BG_NearGround.png",
+      "description": "near textured ink ground strip"
+    },
+    {
+      "asset_id": "env-ground-tiles",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/GroundTiles.png",
+      "description": "4-tile ink stone ground tilemap sheet"
+    },
+    {
+      "asset_id": "env-wall-tiles",
+      "category": "environment",
+      "target": "Assets/Resources/Sprites/Environment/WallTiles.png",
+      "description": "4-tile ink bamboo cave wall tilemap sheet"
     }
   ]
 }

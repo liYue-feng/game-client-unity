@@ -56,8 +56,8 @@ public class ComboCounter : MonoBehaviour
 
         comboText.text = $"{_comboCount} 连";
 
-        // 连击数越大字体越大（基础28 + 连击*2，上限64）
-        comboText.fontSize = Mathf.Min(64, 28 + _comboCount * 2);
+        // 连击数越大字体越大（基础24 + 连击*1，上限40，适配 960x540 参考分辨率）
+        comboText.fontSize = Mathf.Min(40, CombatUiFontProvider.FontSizeSubTitle + _comboCount);
 
         // 颜色：低连击墨黑，高连击朱砂红
         float t = Mathf.Clamp01((float)_comboCount / 20f);

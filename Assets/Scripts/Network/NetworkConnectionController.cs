@@ -7,6 +7,11 @@ namespace Game.Network
 {
     public sealed class NetworkConnectionController : INetworkConnectionGateway, IDisposable
     {
+        public const ushort CloseCodeKickedByGm = 4001;
+        public const ushort CloseCodeDuplicateLogin = 4002;
+        public const string KickedByGmMessage = "被踢下线：已被管理员踢下线，请手动重新登录。";
+        public const string DuplicateLoginMessage = "账号在其他设备登录，当前连接已断开，请手动重新登录。";
+
         private readonly NetworkClient _client;
         private readonly IWebSocketTransportFactory _factory;
         private readonly INetworkDispatcher _dispatcher;
@@ -233,8 +238,30 @@ namespace Game.Network
                 return;
             }
 
+            if (TryGetNonReconnectableCloseMessage(closeInfo.Code, out var nonReconnectMessage))
+            {
+                HandleNonReconnectableTerminal(callbackGeneration, nonReconnectMessage);
+                return;
+            }
+
             HandleTerminal(callbackGeneration,
                 $"WebSocket closed with code {closeInfo.Code}: {closeInfo.Reason}");
+        }
+
+        private static bool TryGetNonReconnectableCloseMessage(ushort code, out string message)
+        {
+            switch (code)
+            {
+                case CloseCodeKickedByGm:
+                    message = KickedByGmMessage;
+                    return true;
+                case CloseCodeDuplicateLogin:
+                    message = DuplicateLoginMessage;
+                    return true;
+                default:
+                    message = null;
+                    return false;
+            }
         }
 
         private void HandleError(int callbackGeneration, string message)
@@ -280,6 +307,28 @@ namespace Game.Network
             _client.NotifyTransportTerminated(transport, wasConnected);
 
             ScheduleReconnectOrFail(errorMessage);
+        }
+
+        private void HandleNonReconnectableTerminal(int callbackGeneration, string reasonMessage)
+        {
+            if (callbackGeneration != _generation || _disposed ||
+                _intentionalClose || _terminalHandledForGeneration)
+            {
+                return;
+            }
+
+            var wasConnected = IsConnected;
+            _terminalHandledForGeneration = true;
+            _generation++;
+            CancelHeartbeatRequest();
+            var transport = DisposeTransport();
+            _timeoutRemaining = 0f;
+            _reconnectDelayRemaining = 0f;
+            _heartbeatRemaining = 0f;
+            _client.NotifyTransportTerminated(transport, wasConnected);
+
+            SetState(NetworkConnectionState.Failed);
+            _client.NotifyError(reasonMessage);
         }
 
         private void ScheduleReconnectOrFail(string errorMessage)

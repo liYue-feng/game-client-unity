@@ -28,7 +28,7 @@ public class DamageNumber : MonoBehaviour
             _textMesh.fontSize = 36;
             _textMesh.alignment = TextAlignment.Center;
             _textMesh.anchor = TextAnchor.MiddleCenter;
-            _textMesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(_textMesh, UiFontWeight.Bold);
             _textMesh.characterSize = 0.1f;
         }
 

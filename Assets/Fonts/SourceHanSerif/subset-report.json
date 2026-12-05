@@ -1,0 +1,87 @@
+{
+  "upstream": {
+    "repository": "https://github.com/adobe-fonts/source-han-serif",
+    "version": "2.003R",
+    "release_url": "https://github.com/adobe-fonts/source-han-serif/releases/tag/2.003R",
+    "download_url": "https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/14_SourceHanSerifCN.zip",
+    "zip_name": "14_SourceHanSerifCN.zip",
+    "zip_sha256": "aa3f9134809de83bb2add0bd965e61421772ce2fd8628fe98516b77c93e1d819",
+    "license": "SIL Open Font License 1.1",
+    "license_sha256": "9ff5bb567e1b92c801fc1069e5fbf992ff8efccacb9db94e5959a5b3ba9bb903"
+  },
+  "charset_stats": {
+    "gb2312_level1_count": 3755,
+    "ascii_count": 95,
+    "punctuation_and_symbols_count": 87,
+    "wuxia_domain_extra_count": 28,
+    "scanned_csharp_chars": 864,
+    "scanned_prefab_non_ascii": 0,
+    "scanned_asset_non_ascii": 243,
+    "scanned_unity_non_ascii": 2,
+    "scanned_project_non_ascii_total": 774,
+    "scanned_project_extra_beyond_base": 9,
+    "merged_total_chars": 3972
+  },
+  "fonts": [
+    {
+      "source_file": "SourceHanSerifCN-Regular.otf",
+      "source_bytes": 11626108,
+      "source_sha256": "3754ea669c530e2473354f8f6d9f79680a44d7e26ec7d00eeabee4a7e0753c5d",
+      "source_glyph_count": 31058,
+      "output_file": "SourceHanSerifCN-Regular.otf",
+      "output_bytes": 1377908,
+      "output_sha256": "72f7c123558ecf8de9ef0f39992f1768fce29869483b90335e1bbcc35d678cac",
+      "output_glyph_count": 4024,
+      "size_reduction_percent": 88.15,
+      "covered_charset_count": 3965,
+      "missing_from_source_font": [
+        "U+21BB (↻)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2715 (✕)",
+        "U+2717 (✗)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ],
+      "missing_project_chars_from_source_font": [
+        "U+21BB (↻)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2715 (✕)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ],
+      "weight": "Regular"
+    },
+    {
+      "source_file": "SourceHanSerifCN-Bold.otf",
+      "source_bytes": 12094680,
+      "source_sha256": "4ee555ae58b3d22f6a95c2c494f2c36b7cccfc1d2224635f6461a03756f0e3c1",
+      "source_glyph_count": 31058,
+      "output_file": "SourceHanSerifCN-Bold.otf",
+      "output_bytes": 1419060,
+      "output_sha256": "395be858633844348705ca5018c761d7ef300379f90200e190a7f012dab82671",
+      "output_glyph_count": 4024,
+      "size_reduction_percent": 88.27,
+      "covered_charset_count": 3965,
+      "missing_from_source_font": [
+        "U+21BB (↻)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2715 (✕)",
+        "U+2717 (✗)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ],
+      "missing_project_chars_from_source_font": [
+        "U+21BB (↻)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2715 (✕)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ],
+      "weight": "Bold"
+    }
+  ]
+}

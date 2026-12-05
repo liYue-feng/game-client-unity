@@ -3,6 +3,151 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
+/// 天赋修正属性类型（供 CharacterStats / 战斗系统按属性查询加法和乘法修正）。
+/// </summary>
+public enum TalentStatType
+{
+    Attack = 0,
+    MaxHp = 1,
+    MoveSpeed = 2,
+    ExpGain = 3,
+    CritChance = 4,
+    Lifesteal = 5,
+    CooldownReduction = 6,
+    StartingLevel = 7
+}
+
+/// <summary>
+/// 单项属性的只读修正值（加法 + 乘法）。
+/// 推荐公式：(baseValue + Flat) * (1f + Multiplier)
+/// </summary>
+public readonly struct StatModifierValue
+{
+    public static readonly StatModifierValue Zero = new StatModifierValue(0f, 0f);
+
+    /// <summary>固定加法修正值</summary>
+    public float Flat { get; }
+
+    /// <summary>乘法比例修正值（例如 0.25 表示 +25%）</summary>
+    public float Multiplier { get; }
+
+    public StatModifierValue(float flat, float multiplier = 0f)
+    {
+        Flat = flat;
+        Multiplier = multiplier;
+    }
+
+    public float Apply(float baseValue)
+    {
+        return (baseValue + Flat) * (1f + Multiplier);
+    }
+
+    public int ApplyToInt(int baseValue)
+    {
+        return Mathf.RoundToInt(Apply(baseValue));
+    }
+}
+
+/// <summary>
+/// 天赋系统产出的全量只读战斗修正器快照。
+/// 供 CharacterStats.RecalculateSecondaryStats / UpdateMoveSpeed / AddExp 及战斗结算统一读取，
+/// 确保升级重算属性时天赋加成不会被覆盖。
+/// </summary>
+public readonly struct TalentStatModifiers
+{
+    public const float MaxCooldownReduction = 0.5f;
+    public static readonly TalentStatModifiers Zero = new TalentStatModifiers(
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        StatModifierValue.Zero,
+        0);
+
+    public StatModifierValue Attack { get; }
+    public StatModifierValue MaxHp { get; }
+    public StatModifierValue MoveSpeed { get; }
+    public StatModifierValue ExpGain { get; }
+    public StatModifierValue CritChance { get; }
+    public StatModifierValue Lifesteal { get; }
+    public StatModifierValue CooldownReduction { get; }
+    public int StartingLevelBonus { get; }
+
+    public TalentStatModifiers(
+        StatModifierValue attack,
+        StatModifierValue maxHp,
+        StatModifierValue moveSpeed,
+        StatModifierValue expGain,
+        StatModifierValue critChance,
+        StatModifierValue lifesteal,
+        StatModifierValue cooldownReduction,
+        int startingLevelBonus)
+    {
+        Attack = attack;
+        MaxHp = maxHp;
+        MoveSpeed = moveSpeed;
+        ExpGain = expGain;
+        CritChance = critChance;
+        Lifesteal = lifesteal;
+        CooldownReduction = new StatModifierValue(
+            Mathf.Clamp(cooldownReduction.Flat, 0f, MaxCooldownReduction),
+            cooldownReduction.Multiplier);
+        StartingLevelBonus = Mathf.Max(0, startingLevelBonus);
+    }
+
+    /// <summary>攻击力固定加成</summary>
+    public int AttackBonus => Mathf.RoundToInt(Attack.Flat);
+
+    /// <summary>最大生命固定加成</summary>
+    public int MaxHpBonus => Mathf.RoundToInt(MaxHp.Flat);
+
+    /// <summary>移动速度固定加成</summary>
+    public float MoveSpeedBonus => MoveSpeed.Flat;
+
+    /// <summary>经验获取总倍率（例如 1.25f 表示 +25%）</summary>
+    public float ExpGainMultiplier => 1f + ExpGain.Multiplier;
+
+    /// <summary>暴击率比例加成（例如 0.05f 表示 +5%）</summary>
+    public float CritChanceBonus => CritChance.Flat;
+
+    /// <summary>吸血比例（例如 0.04f 表示 4% 吸血）</summary>
+    public float LifestealRate => Lifesteal.Flat;
+
+    /// <summary>冷却缩减比例（0~0.5，例如 0.15f 表示冷却缩减 15%）</summary>
+    public float CooldownReductionRate => CooldownReduction.Flat;
+
+    /// <summary>冷却时间倍率（0.5~1.0，例如 0.85f 表示技能冷却为原来的 85%）</summary>
+    public float CooldownMultiplier => Mathf.Clamp(1f - CooldownReduction.Flat, 1f - MaxCooldownReduction, 1f);
+
+    public StatModifierValue Get(TalentStatType statType)
+    {
+        switch (statType)
+        {
+            case TalentStatType.Attack:
+                return Attack;
+            case TalentStatType.MaxHp:
+                return MaxHp;
+            case TalentStatType.MoveSpeed:
+                return MoveSpeed;
+            case TalentStatType.ExpGain:
+                return ExpGain;
+            case TalentStatType.CritChance:
+                return CritChance;
+            case TalentStatType.Lifesteal:
+                return Lifesteal;
+            case TalentStatType.CooldownReduction:
+                return CooldownReduction;
+            case TalentStatType.StartingLevel:
+                return new StatModifierValue(StartingLevelBonus, 0f);
+            default:
+                return StatModifierValue.Zero;
+        }
+    }
+}
+
+/// <summary>
 /// 天赋节点定义
 /// </summary>
 [Serializable]
@@ -42,9 +187,9 @@ public class TalentNode
 
 /// <summary>
 /// 天赋管理器：局外长线成长系统。
-/// 天赋点通过游戏结算获取（等级越高得越多）。
-/// 天赋加成在进入战斗时应用到 CharacterStats。
-/// 数据持久化到 PlayerPrefs（后续可迁移到存档系统）。
+/// - 离线模式持久化到 PlayerPrefs；
+/// - 在线模式与服务器 PlayerArchive.talent_points 统一同步；
+/// - 通过只读 TalentStatModifiers 接口向战斗属性系统提供修正值，避免被 RecalculateSecondaryStats 覆盖。
 ///
 /// 四个分支:
 ///   sword(剑) — 攻击/暴击
@@ -54,23 +199,116 @@ public class TalentNode
 /// </summary>
 public class TalentManager : MonoBehaviour
 {
+    public const int DefaultInitialPoints = 5;
+    private const string PointsPrefKey = "talent_points";
+    private const string SpentPrefKey = "talent_spent";
+
     private static TalentManager _instance;
 
+    /// <summary>是否存在已创建的实例（不会触发隐式实例化）</summary>
+    public static bool HasInstance => _instance != null;
+
+    /// <summary>当前已存在的实例（不触发隐式创建）</summary>
+    public static TalentManager CurrentInstance => _instance;
     public static TalentManager ExistingInstance => _instance;
 
+    public void ReloadSavedTalents()
+    {
+        EnsureInitialized();
+        LoadFromPrefs();
+    }
+
+    public static TalentManager Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                var go = new GameObject("[TalentManager]");
+                if (Application.isPlaying) DontDestroyOnLoad(go);
+                _instance = go.AddComponent<TalentManager>();
+            }
+            _instance.EnsureInitialized();
+            return _instance;
+        }
+    }
+
+    public List<TalentNode> AllTalents = new List<TalentNode>();
+
+    /// <summary>可用天赋点</summary>
+    public int AvailablePoints { get; private set; }
+
+    /// <summary>已花费天赋点总数</summary>
+    public int TotalSpentPoints { get; private set; }
+
+    /// <summary>当前是否处于在线权威模式（以服务器存档为权威）</summary>
+    public bool IsOnlineAuthoritative { get; private set; }
+
+    public event Action OnTalentChanged;
+
+    /// <summary>当天赋点发生变化且需要回写在线存档时触发（参数：最新可用天赋点）</summary>
+    public event Action<int> OnOnlineSaveRequested;
+
+    private bool _talentsInitialized;
+
+    void Awake()
+    {
+        if (_instance != null && _instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        _instance = this;
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
+
+        EnsureInitialized();
+    }
+
+    public void EnsureInitialized()
+    {
+        if (_instance == null)
+        {
+            _instance = this;
+        }
+
+        if (_talentsInitialized)
+        {
+            return;
+        }
+
+        _talentsInitialized = true;
+        InitializeTalents();
+        LoadFromPrefs();
+    }
+
+    void OnDestroy()
+    {
+        if (ReferenceEquals(_instance, this))
+        {
+            _instance = null;
+        }
+    }
+
     /// <summary>
-    /// 没有实例时返回零修正，不创建对象。签名与 agy 分支一致。
+    /// 静态安全查询当前全量天赋修正器（若 TalentManager 尚未创建则返回零修正，不隐式建对象）。
+    /// 推荐供 CharacterStats.RecalculateSecondaryStats / UpdateMoveSpeed / AddExp 调用。
     /// </summary>
     public static TalentStatModifiers GetActiveModifiers()
     {
         return _instance != null ? _instance.GetModifiers() : TalentStatModifiers.Zero;
     }
 
+    /// <summary>
+    /// 静态安全按属性查询单个天赋修正值（加法 + 乘法）。
+    /// </summary>
     public static StatModifierValue GetActiveModifier(TalentStatType statType)
     {
         return _instance != null ? _instance.GetModifier(statType) : StatModifierValue.Zero;
     }
 
+    /// <summary>
+    /// 汇总当前所有已解锁天赋的只读修正器快照。
+    /// </summary>
     public TalentStatModifiers GetModifiers()
     {
         float attackFlat = 0f;
@@ -111,78 +349,24 @@ public class TalentManager : MonoBehaviour
             startingLevelBonus: startingLevelBonus);
     }
 
+    /// <summary>
+    /// 按属性返回对应的加法和乘法修正值。
+    /// </summary>
     public StatModifierValue GetModifier(TalentStatType statType)
     {
         return GetModifiers().Get(statType);
     }
 
-    public static TalentManager Instance
+    /// <summary>按玩家本局等级计算应获得的战斗结算天赋点</summary>
+    public static int CalculateBattleTalentPoints(int playerLevel)
     {
-        get
-        {
-            if (_instance == null)
-            {
-                var go = new GameObject("[TalentManager]");
-                if (Application.isPlaying) DontDestroyOnLoad(go);
-                _instance = go.AddComponent<TalentManager>();
-            }
-            return _instance;
-        }
-    }
-
-    public List<TalentNode> AllTalents = new List<TalentNode>();
-
-    /// <summary>可用天赋点</summary>
-    public int AvailablePoints { get; private set; }
-
-    /// <summary>已花费天赋点总数</summary>
-    public int TotalSpentPoints { get; private set; }
-
-    public void ReloadSavedTalents()
-    {
-        if (AllTalents.Count == 0)
-        {
-            InitializeTalents();
-        }
-
-        LoadFromPrefs();
-    }
-
-    public float TotalLifestealPercent
-    {
-        get
-        {
-            float sum = 0f;
-            foreach (var node in AllTalents)
-            {
-                if (node != null && node.IsUnlocked)
-                {
-                    sum += node.TotalLifesteal;
-                }
-            }
-
-            return sum;
-        }
-    }
-
-    public event Action OnTalentChanged;
-
-    void Awake()
-    {
-        if (_instance != null && _instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        _instance = this;
-        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
-
-        InitializeTalents();
-        LoadFromPrefs();
+        return Mathf.Max(1, playerLevel / 5);
     }
 
     void InitializeTalents()
     {
+        AllTalents.Clear();
+
         // === 剑分支 (攻击) ===
         AllTalents.Add(new TalentNode
         {
@@ -228,7 +412,7 @@ public class TalentManager : MonoBehaviour
         });
         AllTalents.Add(new TalentNode
         {
-            id = "shield_regen", displayName = "回生", description = "生命 +10，每级额外 +0.5% 吸血",
+            id = "shield_regen", displayName = "回生", description = "生命 +10，吸血 +0.5%",
             branch = "shield", maxLevel = 5, maxHpPerLevel = 10, lifestealPerLevel = 0.5f,
             prerequisites = new List<string> { "shield_body" }
         });
@@ -272,7 +456,7 @@ public class TalentManager : MonoBehaviour
         });
         AllTalents.Add(new TalentNode
         {
-            id = "wisdom_master", displayName = "宗师", description = "全属性 +5%",
+            id = "wisdom_master", displayName = "宗师", description = "全属性强化",
             branch = "wisdom", maxLevel = 1,
             attackPerLevel = 3, maxHpPerLevel = 10, moveSpeedPerLevel = 0.2f,
             expGainPerLevel = 5, critChancePerLevel = 2,
@@ -301,7 +485,7 @@ public class TalentManager : MonoBehaviour
         TotalSpentPoints += node.costPerLevel;
         node.currentLevel++;
 
-        SaveToPrefs();
+        PersistAfterMutation(deferOnlineSave: false);
         OnTalentChanged?.Invoke();
         Debug.Log($"[TalentManager] 天赋升级: {node.displayName} Lv.{node.currentLevel}");
         return true;
@@ -315,22 +499,64 @@ public class TalentManager : MonoBehaviour
 
         AvailablePoints += TotalSpentPoints;
         TotalSpentPoints = 0;
+        PersistAfterMutation(deferOnlineSave: false);
+        OnTalentChanged?.Invoke();
+    }
+
+    /// <summary>游戏结算时按玩家等级发放天赋点，返回实际获得的点数</summary>
+    public int AddBattleTalentPoints(int playerLevel, bool deferOnlineSave = false)
+    {
+        int points = CalculateBattleTalentPoints(playerLevel);
+        AvailablePoints += points;
+        Debug.Log($"[TalentManager] 获得 {points} 天赋点 (等级{playerLevel})");
+        PersistAfterMutation(deferOnlineSave);
+        OnTalentChanged?.Invoke();
+        return points;
+    }
+
+    /// <summary>游戏结算时添加天赋点（保留原有签名以向后兼容）</summary>
+    public void AddTalentPoints(int playerLevel)
+    {
+        AddBattleTalentPoints(playerLevel, deferOnlineSave: false);
+    }
+
+    /// <summary>
+    /// 直接发放精确数量的天赋点（用于成就领奖等固定点数奖励，不按等级折算）。
+    /// 返回实际发放点数。
+    /// </summary>
+    public int GrantTalentPoints(int points, bool deferOnlineSave = false)
+    {
+        if (points <= 0)
+        {
+            return 0;
+        }
+
+        AvailablePoints += points;
+        Debug.Log($"[TalentManager] 直接获得 {points} 天赋点");
+        PersistAfterMutation(deferOnlineSave);
+        OnTalentChanged?.Invoke();
+        return points;
+    }
+
+    /// <summary>
+    /// 由在线存档同步桥接器调用：将服务器存档中的可用天赋点应用到本地运行态。
+    /// </summary>
+    public void ApplySyncedAvailablePoints(int syncedPoints, bool onlineAuthoritative)
+    {
+        IsOnlineAuthoritative = onlineAuthoritative;
+        AvailablePoints = Mathf.Max(0, syncedPoints);
         SaveToPrefs();
         OnTalentChanged?.Invoke();
     }
 
-    /// <summary>游戏结算时添加天赋点（等级越高越多）</summary>
-    public void AddTalentPoints(int playerLevel)
+    /// <summary>退出在线模式时切回离线存储模式</summary>
+    public void SetOfflineMode()
     {
-        int points = Mathf.Max(1, playerLevel / 5); // 每5级1点
-        AvailablePoints += points;
-        Debug.Log($"[TalentManager] 获得 {points} 天赋点 (等级{playerLevel})");
-        SaveToPrefs();
+        IsOnlineAuthoritative = false;
     }
 
     /// <summary>
-    /// 开局只抬起始等级。攻击、生命、暴击、吸血、冷却、经验和移速由
-    /// CharacterStats.RecalculateSecondaryStats 读取 GetModifiers，避免再加一次。
+    /// 开局只抬起始等级，其余修正在 CharacterStats 重算时统一生效。
     /// </summary>
     public void ApplyToPlayer(CharacterStats stats)
     {
@@ -346,7 +572,6 @@ public class TalentManager : MonoBehaviour
         }
 
         stats.ApplyInventoryBonuses();
-        Debug.Log("[TalentManager] 天赋加成已应用");
     }
 
     /// <summary>检查某天赋的前置是否满足</summary>
@@ -362,12 +587,37 @@ public class TalentManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>测试辅助：重置内存与 PlayerPrefs 状态</summary>
+    public void ResetForTests(int initialPoints = DefaultInitialPoints)
+    {
+        EnsureInitialized();
+        IsOnlineAuthoritative = false;
+        AvailablePoints = Mathf.Max(0, initialPoints);
+        TotalSpentPoints = 0;
+        for (int i = 0; i < AllTalents.Count; i++)
+        {
+            AllTalents[i].currentLevel = 0;
+        }
+
+        SaveToPrefs();
+        OnTalentChanged?.Invoke();
+    }
+
+    private void PersistAfterMutation(bool deferOnlineSave)
+    {
+        SaveToPrefs();
+        if (IsOnlineAuthoritative && !deferOnlineSave)
+        {
+            OnOnlineSaveRequested?.Invoke(AvailablePoints);
+        }
+    }
+
     // ===== 持久化 =====
 
     void SaveToPrefs()
     {
-        PlayerPrefs.SetInt("talent_points", AvailablePoints);
-        PlayerPrefs.SetInt("talent_spent", TotalSpentPoints);
+        PlayerPrefs.SetInt(PointsPrefKey, AvailablePoints);
+        PlayerPrefs.SetInt(SpentPrefKey, TotalSpentPoints);
         foreach (var node in AllTalents)
         {
             PlayerPrefs.SetInt($"talent_{node.id}", node.currentLevel);
@@ -377,8 +627,8 @@ public class TalentManager : MonoBehaviour
 
     void LoadFromPrefs()
     {
-        AvailablePoints = PlayerPrefs.GetInt("talent_points", 5); // 初始送5点
-        TotalSpentPoints = PlayerPrefs.GetInt("talent_spent", 0);
+        AvailablePoints = PlayerPrefs.GetInt(PointsPrefKey, DefaultInitialPoints); // 初始送5点
+        TotalSpentPoints = PlayerPrefs.GetInt(SpentPrefKey, 0);
         foreach (var node in AllTalents)
         {
             node.currentLevel = PlayerPrefs.GetInt($"talent_{node.id}", 0);

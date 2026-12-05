@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -23,6 +25,7 @@ public static class AiSpriteLoader
     private static Sprite _eliteSprite;
     private static Sprite _bossSprite;
     private static Sprite _titleCharacterSprite;
+    private static readonly Dictionary<string, Sprite[]> _animationFramesCache = new Dictionary<string, Sprite[]>();
 
     /// <summary>
     /// 预加载所有AI生成的Sprite（建议在游戏启动时调用）。
@@ -38,6 +41,7 @@ public static class AiSpriteLoader
         _eliteSprite = TryLoadSprite("Sprites/Enemies/Elite");
         _bossSprite = TryLoadSprite("Sprites/Enemies/Boss");
         _titleCharacterSprite = TryLoadSprite("Sprites/Characters/TitleCharacter");
+        _animationFramesCache.Clear();
 
         _resourcesLoaded = true;
         Debug.Log("[AiSpriteLoader] AI水墨资源加载完成");
@@ -104,6 +108,40 @@ public static class AiSpriteLoader
     {
         if (!_resourcesLoaded) PreloadAllSprites();
         return _gruntSprite != null ? _gruntSprite : PlaceholderSpriteFactory.EnemySprite();
+    }
+
+    /// <summary>
+    /// 按资源路径加载多帧精灵图集（Resources/CombatArt/...），结果按切片名称稳定排序并缓存。
+    /// </summary>
+    public static Sprite[] LoadAnimationFrames(string resourcePath)
+    {
+        if (string.IsNullOrEmpty(resourcePath))
+        {
+            return null;
+        }
+
+        if (_animationFramesCache.TryGetValue(resourcePath, out var cached))
+        {
+            return cached;
+        }
+
+        var loaded = Resources.LoadAll<Sprite>(resourcePath);
+        if (loaded == null || loaded.Length == 0)
+        {
+            return null;
+        }
+
+        Array.Sort(loaded, (a, b) => string.CompareOrdinal(a.name, b.name));
+        _animationFramesCache[resourcePath] = loaded;
+        return loaded;
+    }
+
+    /// <summary>
+    /// 加载任意单个已导入 Sprite 资源，找不到时返回 null 以便调用方回退到 PlaceholderSpriteFactory。
+    /// </summary>
+    public static Sprite TryLoadCustomSprite(string resourcePath)
+    {
+        return string.IsNullOrEmpty(resourcePath) ? null : TryLoadSprite(resourcePath);
     }
 
     // ====== 继续提供占位符的便捷方法 ======

@@ -1,0 +1,495 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae37139afb0a1074293cb774f9ebcf72, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: 
+  items:
+  - itemId: wpn_ink_bolt
+    itemName: "\u58A8\u5F39"
+    type: 0
+    rarity: 0
+    description: "\u5411\u524D\u65B9\u6247\u5F62\u53D1\u5C04\u58A8\u6EF4\u98DE\u5F39"
+    maxLevel: 5
+    attackBonus: 6
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 1
+    weaponBehaviourId: ink_bolt
+    specialEffect: 
+  - itemId: wpn_ink_swirl
+    itemName: "\u58A8\u65CB"
+    type: 0
+    rarity: 0
+    description: "\u73AF\u7ED5\u5468\u8EAB\u65CB\u8F6C\u7684\u62A4\u4F53\u58A8\u6EF4"
+    maxLevel: 5
+    attackBonus: 5
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 1
+    weaponBehaviourId: ink_swirl
+    specialEffect: 
+  - itemId: wpn_ink_strike
+    itemName: "\u58A8\u67F1"
+    type: 0
+    rarity: 1
+    description: "\u53EC\u5524\u58A8\u67F1\u4ECE\u5929\u800C\u964D\u9707\u51FB\u654C\u4EBA"
+    maxLevel: 5
+    attackBonus: 12
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 1
+    weaponBehaviourId: ink_strike
+    specialEffect: 
+  - itemId: wpn_ink_slash
+    itemName: "\u58A8\u65A9"
+    type: 0
+    rarity: 1
+    description: "\u6CBF\u671D\u5411\u6325\u51FA\u63A8\u8FDB\u7684\u5BBD\u9614\u58A8\u5203"
+    maxLevel: 5
+    attackBonus: 9
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 1
+    weaponBehaviourId: ink_slash
+    specialEffect: 
+  - itemId: atk_sharp_blade
+    itemName: "\u9752\u950B\u78E8\u77F3"
+    type: 0
+    rarity: 0
+    description: "\u653B\u51FB\u529B +4"
+    maxLevel: 5
+    attackBonus: 4
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: atk_crit_eye
+    itemName: "\u7834\u7EFD\u6D1E\u5BDF"
+    type: 0
+    rarity: 1
+    description: "\u66B4\u51FB\u7387 +5%"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0.05
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: atk_heavy_ink
+    itemName: "\u6D53\u58A8\u91CD\u5F69"
+    type: 0
+    rarity: 1
+    description: "\u653B\u51FB\u529B +7"
+    maxLevel: 5
+    attackBonus: 7
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: atk_sword_intent
+    itemName: "\u5251\u610F\u901A\u7384"
+    type: 0
+    rarity: 2
+    description: "\u653B\u51FB\u529B +10\uFF0C\u66B4\u51FB +4%"
+    maxLevel: 5
+    attackBonus: 10
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0.04
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: atk_blood_edge
+    itemName: "\u6731\u7802\u8840\u5203"
+    type: 0
+    rarity: 1
+    description: "\u653B\u51FB\u529B +6\uFF0C\u547D\u4E2D\u56DE\u8840"
+    maxLevel: 5
+    attackBonus: 6
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: lifesteal
+  - itemId: atk_armor_break
+    itemName: "\u788E\u7532\u91CD\u7B14"
+    type: 0
+    rarity: 0
+    description: "\u653B\u51FB\u529B +5\uFF0C\u7834\u9632\u5F3A\u5316"
+    maxLevel: 5
+    attackBonus: 5
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: armor_pierce
+  - itemId: def_jade_body
+    itemName: "\u7384\u7389\u62A4\u8EAB"
+    type: 1
+    rarity: 0
+    description: "\u6700\u5927\u751F\u547D +25"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 25
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: def_iron_cloth
+    itemName: "\u91D1\u949F\u94C1\u5E03"
+    type: 1
+    rarity: 1
+    description: "\u6700\u5927\u751F\u547D +40"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 40
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: def_parry_seal
+    itemName: "\u4E0D\u52A8\u660E\u5370"
+    type: 1
+    rarity: 1
+    description: "\u5F39\u53CD\u6536\u76CA\u5F3A\u5316\uFF0C\u751F\u547D +20"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 20
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: parry_guard
+  - itemId: def_vital_tea
+    itemName: "\u6E05\u8317\u56DE\u6625"
+    type: 1
+    rarity: 0
+    description: "\u6700\u5927\u751F\u547D +20\uFF0C\u7F13\u6162\u56DE\u590D"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 20
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: hp_regen
+  - itemId: def_ink_barrier
+    itemName: "\u58A8\u969C\u62A4\u76FE"
+    type: 1
+    rarity: 2
+    description: "\u6700\u5927\u751F\u547D +50\uFF0C\u53D7\u51FB\u53CD\u4F24"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 50
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: thorns
+  - itemId: def_steady_stance
+    itemName: "\u5343\u65A4\u5760\u6B65"
+    type: 1
+    rarity: 0
+    description: "\u6700\u5927\u751F\u547D +30\uFF0C\u6297\u51FB\u9000"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 30
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: spd_light_step
+    itemName: "\u8E0F\u96EA\u65E0\u75D5"
+    type: 2
+    rarity: 0
+    description: "\u79FB\u52A8\u901F\u5EA6 +0.5"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0.5
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: spd_wind_cloak
+    itemName: "\u5FA1\u98CE\u62AB\u98CE"
+    type: 2
+    rarity: 1
+    description: "\u79FB\u901F +0.6\uFF0C\u51B7\u5374\u7F29\u51CF +5%"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0.6
+    critChanceBonus: 0
+    cooldownReduction: 0.05
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: spd_quick_draw
+    itemName: "\u62D4\u5251\u5982\u96F7"
+    type: 2
+    rarity: 0
+    description: "\u6280\u80FD\u51B7\u5374\u7F29\u51CF +8%"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0.08
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: spd_shadow_dash
+    itemName: "\u58A8\u5F71\u75BE\u884C"
+    type: 2
+    rarity: 1
+    description: "\u51B2\u523A\u901F\u5EA6\u63D0\u5347\uFF0C\u79FB\u901F +0.4"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0.4
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: dash_boost
+  - itemId: spd_flow_rhythm
+    itemName: "\u884C\u4E91\u6D41\u6C34"
+    type: 2
+    rarity: 2
+    description: "\u51B7\u5374\u7F29\u51CF +12%\uFF0C\u79FB\u901F +0.5"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0.5
+    critChanceBonus: 0
+    cooldownReduction: 0.12
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: util_wisdom_scroll
+    itemName: "\u609F\u9053\u6B8B\u5377"
+    type: 3
+    rarity: 0
+    description: "\u7ECF\u9A8C\u83B7\u53D6 +15%"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 15
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: util_magnet_jade
+    itemName: "\u805A\u7075\u7389\u4F69"
+    type: 3
+    rarity: 0
+    description: "\u7ECF\u9A8C\u5438\u53D6\u8303\u56F4\u5927\u5E45\u589E\u52A0"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: pickup_range
+  - itemId: util_lucky_coin
+    itemName: "\u62DB\u8D22\u94DC\u94B1"
+    type: 3
+    rarity: 1
+    description: "\u8FD0\u6C14\u63D0\u5347\uFF0C\u7ECF\u9A8C +10%"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 10
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: luck
+  - itemId: util_master_brush
+    itemName: "\u6587\u623F\u56DB\u5B9D"
+    type: 3
+    rarity: 2
+    description: "\u5168\u9879\u8F7B\u5FAE\u5F3A\u5316\uFF0C\u7ECF\u9A8C +20%"
+    maxLevel: 5
+    attackBonus: 3
+    maxHpBonus: 15
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 20
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: 
+  - itemId: elem_burn
+    itemName: "\u8D64\u7130\u711A\u58A8"
+    type: 4
+    rarity: 1
+    description: "\u653B\u51FB\u9644\u5E26\u707C\u70E7\u6301\u7EED\u4F24\u5BB3"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: elem_burn
+  - itemId: elem_frost
+    itemName: "\u5BD2\u971C\u51DD\u58A8"
+    type: 4
+    rarity: 1
+    description: "\u653B\u51FB\u9644\u5E26\u51CF\u901F\u51B0\u971C\u6548\u679C"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: elem_frost
+  - itemId: elem_thunder
+    itemName: "\u60CA\u96F7\u843D\u58A8"
+    type: 4
+    rarity: 2
+    description: "\u653B\u51FB\u89E6\u53D1\u8FDE\u9501\u96F7\u7535\u6253\u51FB"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: elem_thunder
+  - itemId: elem_poison
+    itemName: "\u5E7D\u6BD2\u8680\u9AA8"
+    type: 4
+    rarity: 0
+    description: "\u653B\u51FB\u53E0\u52A0\u5267\u6BD2\u6301\u7EED\u6263\u8840"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: elem_poison
+  - itemId: elem_ink_flame
+    itemName: "\u7384\u706B\u58A8\u83B2"
+    type: 4
+    rarity: 2
+    description: "\u58A8\u7130\u7206\u53D1\u9020\u6210\u8303\u56F4\u5143\u7D20\u4F24"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: elem_ink_flame
+  - itemId: summon_ink_spirit
+    itemName: "\u58A8\u7075\u4F8D\u4ECE"
+    type: 5
+    rarity: 1
+    description: "\u53EC\u5524\u58A8\u7075\u81EA\u52A8\u8FFD\u51FB\u654C\u4EBA"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: summon_spirit
+  - itemId: summon_sword_shadow
+    itemName: "\u5251\u5F71\u5206\u8EAB"
+    type: 5
+    rarity: 2
+    description: "\u53EC\u5524\u60AC\u7A7A\u6C34\u58A8\u98DE\u5251\u52A9\u6218"
+    maxLevel: 5
+    attackBonus: 0
+    maxHpBonus: 0
+    moveSpeedBonus: 0
+    critChanceBonus: 0
+    cooldownReduction: 0
+    expGainBonus: 0
+    isWeapon: 0
+    weaponBehaviourId: 
+    specialEffect: summon_sword

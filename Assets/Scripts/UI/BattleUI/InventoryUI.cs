@@ -42,7 +42,7 @@ public class InventoryUI : MonoBehaviour
         _canvas = canvasGo.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = 50;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // Panel
@@ -73,10 +73,10 @@ public class InventoryUI : MonoBehaviour
         titleRT.sizeDelta = new Vector2(0, 28);
         var titleText = titleGo.AddComponent<Text>();
         titleText.text = "—— 行 囊 ——";
-        titleText.fontSize = 18;
+        titleText.fontSize = CombatUiFontProvider.FontSizeLabel;
         titleText.alignment = TextAnchor.MiddleCenter;
         titleText.color = inkText;
-        titleText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold);
 
         // 槽位
         int rows = Mathf.CeilToInt(Inventory.MaxSlots / (float)itemsPerRow);
@@ -107,10 +107,10 @@ public class InventoryUI : MonoBehaviour
             textRT.anchoredPosition = Vector2.zero;
             textRT.sizeDelta = new Vector2(slotSize - 8, slotSize - 8);
             var txt = textGo.AddComponent<Text>();
-            txt.fontSize = 11;
+            txt.fontSize = CombatUiFontProvider.FontSizeBody;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = inkText;
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            CombatUiFontProvider.Apply(txt, UiFontWeight.Regular);
             txt.text = "";
 
             _slotGOs[i] = slotGo;
@@ -192,7 +192,7 @@ public class InventoryUI : MonoBehaviour
         for (int i = 0; i < colors.Length; i++)
             colors[i] = new Color32(245, 240, 232, 235);
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }
@@ -222,7 +222,7 @@ public class InventoryUI : MonoBehaviour
             }
         }
         tex.SetPixels32(colors);
-        tex.filterMode = FilterMode.Point;
+        tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;
     }
