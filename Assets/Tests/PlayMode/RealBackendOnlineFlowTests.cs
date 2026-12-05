@@ -106,7 +106,13 @@ namespace Game.Tests.PlayMode
                 expectedArchive.BestScore = 0;
                 expectedArchive.TotalKills = expectedArchive.TotalGames = 0;
                 expectedArchive.HighestClearedDungeon = 0;
-                Assert.That(ArchiveMatches(reloadedArchive, expectedArchive), Is.True);
+                // 天赋点与流派解锁也归服务端：新账号存档抬不高天赋点，只保留默认流派，
+                // 未解锁的 LastStyleId 被丢弃，保留登录同步时记下的默认流派 1。
+                expectedArchive.TalentPoints = 0;
+                expectedArchive.LastStyleId = 1;
+                ResetUnlockedStyles(expectedArchive, 1);
+                Assert.That(ArchiveMatches(reloadedArchive, expectedArchive), Is.True,
+                    $"reloaded archive: {reloadedArchive}");
                 frameTracker.AssertContract("archive");
                 Debug.Log("[REAL_BACKEND] ARCHIVE_ROUND_TRIP_OK");
             }
@@ -546,6 +552,14 @@ namespace Game.Tests.PlayMode
             {
                 values.Add(style);
             }
+        }
+
+        private static void ResetUnlockedStyles(PlayerArchive archive, params int[] styles)
+        {
+            var values = archive.GetType().GetProperty("UnlockedStyles")?.GetValue(archive) as IList;
+            Assert.That(values, Is.Not.Null, "PlayerArchive.UnlockedStyles must remain a generated repeated field.");
+            values.Clear();
+            AddUnlockedStyles(archive, styles);
         }
 
         private static bool ArchiveUnlockedStylesMatch(PlayerArchive actual, PlayerArchive expected)
