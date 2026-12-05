@@ -141,11 +141,369 @@ public static class InkUiArtFactory
     }
 
     /// <summary>
-    /// 主按钮毛笔框纹理（不规则手绘墨框 + 旧纸微暖底，主操作醒目突出）。
+    /// 主按钮浓墨笔刷底纹理（起笔顿按、中段饱满浓墨、边缘手工飞白毛糙，配宣纸字 #F2ECE0 极具辨识度）。
     /// </summary>
     public static Texture2D CreatePrimaryInkButtonTexture(int width, int height)
     {
-        return CreateAgedPaperPanelTexture(width, height, AgedPaper32, InkBlack32, borderThickness: 4.2f);
+        return CreatePrimaryBrushButtonTexture(width, height, InkDeep32);
+    }
+
+    /// <summary>
+    /// 可自定义主色的浓墨毛笔笔刷底纹理（非呆板矩形框，适合主按钮与强调按钮）。
+    /// </summary>
+    public static Texture2D CreatePrimaryBrushButtonTexture(int width, int height, Color? baseColorOverride = null)
+    {
+        width = Mathf.Clamp(width, 64, 512);
+        height = Mathf.Clamp(height, 28, 160);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+        Color coreColor = baseColorOverride ?? (Color)InkDeep32;
+        Color deepEdge = Color.Lerp(coreColor, InkBlack32, 0.45f);
+
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+
+                // 上下缘自然毛笔起伏与轻微收锋
+                float topEdge = 0.89f - Mathf.Pow(Mathf.Max(0f, nx - 0.78f) / 0.22f, 1.8f) * 0.14f
+                    + (Mathf.PerlinNoise(nx * 9.2f + 1.4f, 2.1f) - 0.5f) * 0.11f;
+                float botEdge = 0.11f + Mathf.Pow(Mathf.Max(0f, 0.14f - nx) / 0.14f, 1.5f) * 0.08f
+                    + Mathf.Pow(Mathf.Max(0f, nx - 0.84f) / 0.16f, 1.6f) * 0.12f
+                    + (Mathf.PerlinNoise(nx * 8.6f + 6.3f, 7.7f) - 0.5f) * 0.11f;
+                float leftEdge = 0.03f + (Mathf.PerlinNoise(1.7f, ny * 11f) - 0.5f) * 0.045f;
+                float rightEdge = 0.96f + (Mathf.PerlinNoise(8.3f, ny * 13f) - 0.5f) * 0.055f;
+
+                float dL = (nx - leftEdge) / 0.035f;
+                float dR = (rightEdge - nx) / 0.055f;
+                float dT = (topEdge - ny) / 0.09f;
+                float dB = (ny - botEdge) / 0.09f;
+                float dMin = Mathf.Min(Mathf.Min(dL, dR), Mathf.Min(dT, dB));
+
+                if (dMin <= 0f)
+                {
+                    pixels[y * width + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                float shapeAlpha = Mathf.Clamp01(dMin);
+                // 横向笔毫纤维与飞白：文字阅读核心区保持饱满浓墨，枯笔飞白集中在左右笔锋与笔缘
+                float bristle = Mathf.PerlinNoise(nx * 7.5f + 2.1f, ny * 34f + 5.2f);
+                bool inTextCore = nx > 0.16f && nx < 0.84f && ny > 0.24f && ny < 0.76f;
+                float rightDry = nx > 0.80f ? Mathf.Lerp(0.14f, 0.56f, (nx - 0.80f) / 0.20f) : 0.04f;
+                float leftDry = nx < 0.14f ? Mathf.Lerp(0.32f, 0.08f, nx / 0.14f) : 0.04f;
+                float edgeDry = dMin < 1.15f ? 0.28f : Mathf.Max(rightDry, leftDry);
+                float dryMask = inTextCore
+                    ? 1f
+                    : (bristle > edgeDry ? 1f : Mathf.Clamp01(bristle / Mathf.Max(0.01f, edgeDry) * 0.45f));
+
+                // 墨色浓淡微层次（中部沉厚、边缘微见焦墨）
+                float inkWash = Mathf.PerlinNoise(nx * 4.5f + 3.7f, ny * 5.5f + 1.2f);
+                Color col = Color.Lerp(coreColor, deepEdge, (1f - inkWash) * 0.55f);
+                col.a = Mathf.Clamp01(shapeAlpha * dryMask * 0.96f);
+                pixels[y * width + x] = col;
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    /// <summary>
+    /// 弹窗背后半透明淡墨晕染遮罩（四周深墨、中间通透淡墨，叠加细腻纸纹与水墨云气，取代平涂深灰）。
+    /// </summary>
+    public static Texture2D CreateInkWashBackdropTexture(int width = 256, int height = 144)
+    {
+        width = Mathf.Max(64, width);
+        height = Mathf.Max(36, height);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            float cy = (ny - 0.5f) * 2f;
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                float cx = (nx - 0.5f) * 2f;
+
+                // 径向晕染距离（四周深、中间浅）
+                float radial = Mathf.Sqrt(cx * cx * 0.88f + cy * cy * 1.08f);
+                float cloud = Mathf.PerlinNoise(nx * 3.6f + 1.7f, ny * 3.6f + 4.3f);
+                float grain = Mathf.PerlinNoise(nx * 18f + 7.2f, ny * 18f + 2.9f);
+
+                float edgeFactor = Mathf.SmoothStep(0.18f, 1.28f, radial + (cloud - 0.5f) * 0.28f);
+                // 中心淡墨通透(alpha ~ 0.36)，四周浓墨沉稳(alpha ~ 0.86)
+                float alpha = Mathf.Lerp(0.36f, 0.86f, edgeFactor);
+                alpha = Mathf.Clamp01(alpha + (grain - 0.5f) * 0.04f);
+
+                // 中心偏重墨暖灰，四周沉入焦墨
+                Color inkTint = Color.Lerp(InkMedium32, InkBlack32, Mathf.Clamp01(edgeFactor * 1.15f));
+                float paperShift = (grain - 0.5f) * 0.03f;
+                pixels[y * width + x] = new Color(
+                    Mathf.Clamp01(inkTint.r + paperShift),
+                    Mathf.Clamp01(inkTint.g + paperShift * 0.95f),
+                    Mathf.Clamp01(inkTint.b + paperShift * 0.88f),
+                    alpha);
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    /// <summary>
+    /// 一笔横扫墨迹分隔线纹理（用于成就录行分隔、排行榜分隔与卷轴内部分隔，取代方框边框）。
+    /// </summary>
+    public static Texture2D CreateInkDividerTexture(int width = 256, int height = 12, Color? colorOverride = null, float opacity = 0.72f)
+    {
+        width = Mathf.Max(32, width);
+        height = Mathf.Max(6, height);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+        Color stroke = colorOverride ?? (Color)InkLight32;
+
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                float center = 0.5f + Mathf.Sin(nx * Mathf.PI * 1.2f) * 0.06f
+                    + (Mathf.PerlinNoise(nx * 6.5f, 3.1f) - 0.5f) * 0.08f;
+
+                float halfW;
+                if (nx < 0.04f)
+                    halfW = Mathf.Lerp(0.05f, 0.28f, nx / 0.04f);
+                else if (nx < 0.78f)
+                    halfW = Mathf.Lerp(0.28f, 0.16f, (nx - 0.04f) / 0.74f);
+                else
+                    halfW = Mathf.Lerp(0.16f, 0.02f, (nx - 0.78f) / 0.22f);
+
+                float dist = Mathf.Abs(ny - center);
+                float alpha = 0f;
+                if (nx > 0.005f && nx < 0.995f && dist < halfW * 1.4f)
+                {
+                    float core = Mathf.Clamp01(1f - dist / Mathf.Max(0.02f, halfW));
+                    float fiber = Mathf.PerlinNoise(nx * 10f + 1.2f, ny * 26f + 6.4f);
+                    float dryThresh = Mathf.Lerp(0.15f, 0.58f, Mathf.Clamp01((nx - 0.65f) / 0.35f));
+                    float dryMask = fiber > dryThresh ? 1f : 0.35f;
+                    alpha = Mathf.Pow(core, 0.75f) * dryMask * opacity;
+                }
+
+                pixels[y * width + x] = new Color(stroke.r, stroke.g, stroke.b, Mathf.Clamp01(alpha));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    /// <summary>
+    /// 天赋树水墨圆章/墨圈精灵：
+    /// - 已研习/满级：浓墨实心墨印；
+    /// - 可研习：旧纸内底 + 浓墨手绘圈 + 朱砂提示点睛；
+    /// - 未解锁：淡墨细圈；
+    /// - 选中态：外侧加一圈朱砂毛笔选框环。
+    /// </summary>
+    public static Sprite CreateTalentNodeCircleSprite(
+        int size,
+        Color fillColor,
+        Color ringColor,
+        bool filled,
+        bool vermillionCue,
+        bool selectedRing,
+        Color? accentColor = null)
+    {
+        size = Mathf.Max(48, size);
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+        Color cueCol = accentColor ?? (Color)Vermillion32;
+
+        for (int y = 0; y < size; y++)
+        {
+            float cy = ((float)y / (size - 1) - 0.5f) * 2f;
+            for (int x = 0; x < size; x++)
+            {
+                float cx = ((float)x / (size - 1) - 0.5f) * 2f;
+                float r = Mathf.Sqrt(cx * cx + cy * cy);
+                float angle = Mathf.Atan2(cy, cx); // -PI..PI
+
+                // 手绘毛笔圆弧的轻微粗细提按与有机抖动
+                float wobble = (Mathf.PerlinNoise(Mathf.Cos(angle) * 2.1f + 3.4f, Mathf.Sin(angle) * 2.1f + 5.7f) - 0.5f) * 0.08f;
+                float strokeVar = 0.075f + Mathf.PerlinNoise(Mathf.Cos(angle) * 3.5f + 1.1f, Mathf.Sin(angle) * 3.5f + 8.2f) * 0.055f;
+                float mainRadius = 0.72f + wobble;
+
+                Color outCol = new Color(0f, 0f, 0f, 0f);
+
+                // 1. 内部底色（实心浓墨或淡宣纸底）
+                if (r < mainRadius)
+                {
+                    float innerSoft = Mathf.Clamp01((mainRadius - r) / 0.06f);
+                    float grain = (Mathf.PerlinNoise(cx * 5f + 4.1f, cy * 5f + 2.3f) - 0.5f) * 0.05f;
+                    float fillAlpha = filled ? 0.95f : fillColor.a;
+                    outCol = new Color(
+                        Mathf.Clamp01(fillColor.r + grain),
+                        Mathf.Clamp01(fillColor.g + grain * 0.9f),
+                        Mathf.Clamp01(fillColor.b + grain * 0.85f),
+                        fillAlpha * innerSoft);
+                }
+
+                // 2. 主毛笔圆环
+                float ringDist = Mathf.Abs(r - mainRadius);
+                if (ringDist < strokeVar)
+                {
+                    float ringCore = Mathf.Clamp01(1f - ringDist / strokeVar);
+                    float dry = Mathf.PerlinNoise(Mathf.Cos(angle) * 6f + 2.2f, Mathf.Sin(angle) * 6f + 7.4f);
+                    float dryMask = dry > 0.16f ? 1f : 0.48f;
+                    float rA = Mathf.Pow(ringCore, 0.65f) * dryMask * ringColor.a;
+                    outCol = AlphaBlend(outCol, new Color(ringColor.r, ringColor.g, ringColor.b, rA));
+                }
+
+                // 3. 可研习态的朱砂点睛（右上角一枚朱砂小墨点）
+                if (vermillionCue)
+                {
+                    float dx = cx - 0.56f;
+                    float dy = cy - 0.56f;
+                    float dotR = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (dotR < 0.18f)
+                    {
+                        float dotA = Mathf.Clamp01((0.18f - dotR) / 0.05f) * 0.96f;
+                        outCol = AlphaBlend(outCol, new Color(cueCol.r, cueCol.g, cueCol.b, dotA));
+                    }
+                }
+
+                // 4. 选中态外围朱砂毛笔选框环
+                if (selectedRing)
+                {
+                    float selRadius = 0.90f + wobble * 0.6f;
+                    float selDist = Mathf.Abs(r - selRadius);
+                    if (selDist < 0.055f)
+                    {
+                        float selA = Mathf.Clamp01(1f - selDist / 0.055f) * 0.92f;
+                        outCol = AlphaBlend(outCol, new Color(Vermillion32.r / 255f, Vermillion32.g / 255f, Vermillion32.b / 255f, selA));
+                    }
+                }
+
+                pixels[y * size + x] = outCol;
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>
+    /// 毛笔前置连线精灵（白色通道乘以 Image.color，两端略收锋、中段提按起伏）。
+    /// </summary>
+    public static Sprite CreateInkBrushLineSprite(int length = 128, int thickness = 14)
+    {
+        length = Mathf.Max(32, length);
+        thickness = Mathf.Max(6, thickness);
+        var tex = new Texture2D(length, thickness, TextureFormat.RGBA32, false);
+        var pixels = new Color32[length * thickness];
+
+        for (int y = 0; y < thickness; y++)
+        {
+            float ny = (float)y / (thickness - 1);
+            for (int x = 0; x < length; x++)
+            {
+                float nx = (float)x / (length - 1);
+                float center = 0.5f + (Mathf.PerlinNoise(nx * 5f + 1.3f, 2.7f) - 0.5f) * 0.14f;
+                float halfW = 0.24f + Mathf.Sin(nx * Mathf.PI) * 0.14f
+                    + (Mathf.PerlinNoise(nx * 9f + 4.1f, 6.2f) - 0.5f) * 0.08f;
+                float dist = Mathf.Abs(ny - center);
+                float alpha = 0f;
+                if (dist < halfW)
+                {
+                    float core = Mathf.Clamp01(1f - dist / Mathf.Max(0.02f, halfW));
+                    float fiber = Mathf.PerlinNoise(nx * 8f + 3.2f, ny * 22f + 1.9f);
+                    alpha = Mathf.Pow(core, 0.65f) * (fiber > 0.18f ? 1f : 0.52f);
+                }
+                pixels[y * length + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, length, thickness), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>
+    /// 旧纸卷轴上下轴杆精灵（焦墨木轴 + 两端微赭石轴头）。
+    /// </summary>
+    public static Sprite CreateScrollRodSprite(int width = 256, int height = 14)
+    {
+        width = Mathf.Max(48, width);
+        height = Mathf.Max(8, height);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+        Color capColor = new Color32(0x9C, 0x6B, 0x3C, 0xFF); // 赭石轴头
+
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            float dy = Mathf.Abs(ny - 0.5f) * 2f;
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                bool isCap = nx < 0.06f || nx > 0.94f;
+                float maxHalf = isCap ? 0.92f : 0.68f;
+                float wobble = (Mathf.PerlinNoise(nx * 14f, ny * 8f) - 0.5f) * 0.08f;
+                if (dy > maxHalf + wobble)
+                {
+                    pixels[y * width + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                float soft = Mathf.Clamp01((maxHalf + wobble - dy) / 0.18f);
+                Color baseCol = isCap ? capColor : (Color)InkDeep32;
+                float shade = 0.85f + (1f - dy) * 0.15f;
+                pixels[y * width + x] = new Color(
+                    Mathf.Clamp01(baseCol.r * shade),
+                    Mathf.Clamp01(baseCol.g * shade),
+                    Mathf.Clamp01(baseCol.b * shade),
+                    soft * 0.96f);
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    private static Color AlphaBlend(Color dst, Color src)
+    {
+        float outA = src.a + dst.a * (1f - src.a);
+        if (outA <= 0.0001f)
+        {
+            return new Color(0f, 0f, 0f, 0f);
+        }
+
+        return new Color(
+            (src.r * src.a + dst.r * dst.a * (1f - src.a)) / outA,
+            (src.g * src.a + dst.g * dst.a * (1f - src.a)) / outA,
+            (src.b * src.a + dst.b * dst.a * (1f - src.a)) / outA,
+            outA);
     }
 
     /// <summary>

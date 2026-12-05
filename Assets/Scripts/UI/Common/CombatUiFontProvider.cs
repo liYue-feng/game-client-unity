@@ -22,12 +22,14 @@ public static class CombatUiFontProvider
     public const string BoldResourcePath = "Fonts/SourceHanSerif/SourceHanSerifCN-Bold";
     public const string LegacyFallbackResourcePath = "LegacyRuntime.ttf";
 
-    // UI 5 档固定字号（全部为 8px 网格倍数，见 docs/art-direction.md 第 6 节）
-    public const int FontSizeCaption = 16;
-    public const int FontSizeBody = 24;
-    public const int FontSizeSubTitle = 32;
-    public const int FontSizeTitle = 48;
-    public const int FontSizeHero = 80;
+    // UI 5 档固定字号（以 960x540 为参考分辨率，任何文字不得小于 16px，见 docs/art-direction.md 第 6 节）
+    public const int MinReadableFontSize = 16;
+    public const int FontSizeBody = 16;      // 正文说明、辅助信息、进度数字
+    public const int FontSizeCaption = 16;   // 兼容别名（不小于 16px）
+    public const int FontSizeLabel = 20;     // 条目标题、按钮文字、分类页签
+    public const int FontSizeSubTitle = 24;  // 分支标题、主按钮大字、子标题
+    public const int FontSizeTitle = 32;     // 页面/弹窗主标题
+    public const int FontSizeHero = 64;      // 主菜单大题字“剑”
 
     private static bool _regularAttempted;
     private static bool _boldAttempted;

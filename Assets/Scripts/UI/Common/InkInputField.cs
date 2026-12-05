@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class InkInputField : MonoBehaviour
 {
     public string placeholderText = "";
-    public int fontSize = 28;
+    public int fontSize = CombatUiFontProvider.FontSizeLabel;
 
     private InputField _inputField;
     private RawImage _bg;

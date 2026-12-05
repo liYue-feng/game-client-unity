@@ -116,9 +116,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
         _canvas.sortingOrder = 200;
         gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
 
-        var scaler = gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920);
+        InkUiLayout.EnsureCanvasScaler(gameObject);
 
         // 全屏遮罩（宣纸色）
         var bgGo = new GameObject("Overlay");
@@ -134,7 +132,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
         titleGo.transform.SetParent(transform, false);
         _titleText = titleGo.AddComponent<Text>();
         _titleText.text = "剑";
-        _titleText.fontSize = 80;
+        _titleText.fontSize = CombatUiFontProvider.FontSizeHero;
         _titleText.alignment = TextAnchor.MiddleCenter;
         _titleText.color = new Color(0.1f, 0.1f, 0.1f);
         CombatUiFontProvider.Apply(_titleText, UiFontWeight.Bold);
@@ -147,7 +145,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
         var hintGo = new GameObject("Hint");
         hintGo.transform.SetParent(transform, false);
         _hintText = hintGo.AddComponent<Text>();
-        _hintText.fontSize = 24;
+        _hintText.fontSize = CombatUiFontProvider.FontSizeLabel;
         _hintText.alignment = TextAnchor.MiddleCenter;
         _hintText.color = new Color(0.3f, 0.3f, 0.3f);
         CombatUiFontProvider.Apply(_hintText, UiFontWeight.Regular);

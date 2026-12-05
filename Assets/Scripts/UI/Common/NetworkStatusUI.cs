@@ -41,7 +41,7 @@ public class NetworkStatusUI : MonoBehaviour
         canvasGo.transform.SetParent(transform);
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvasGo.AddComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // 背景
@@ -62,7 +62,7 @@ public class NetworkStatusUI : MonoBehaviour
         textGo.transform.SetParent(bgGo.transform, false);
         _statusText = textGo.AddComponent<Text>();
         _statusText.text = "...";
-        _statusText.fontSize = 22;
+        _statusText.fontSize = CombatUiFontProvider.FontSizeBody;
         _statusText.alignment = TextAnchor.MiddleCenter;
         _statusText.font = _font;
         _statusText.rectTransform.anchorMin = Vector2.zero;
