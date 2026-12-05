@@ -12,6 +12,18 @@ using UnityEngine;
 public class InputMediator : MonoBehaviour
 {
     private InputHandler _inputHandler;
+    private bool _hudAttack, _hudDash, _hudSpecial;
+    private int _hudStyle;
+    public InkVirtualJoystick HudJoystick { get; set; }
+
+    public void QueueHudAction(int index)
+    {
+        if (index == 0) _hudAttack = true;
+        if (index == 1) _hudSpecial = true;
+        if (index == 2) _hudDash = true;
+    }
+
+    public void QueueStyleSwitch(int digit) => _hudStyle = digit;
 
     /// <summary>水平移动输入 -1~1</summary>
     public float MoveInput { get; private set; }
@@ -55,6 +67,13 @@ public class InputMediator : MonoBehaviour
         StyleSpecialPressed = false;
         StyleSwitchDigit = 0;
 
+        var hudAttack = _hudAttack;
+        var hudDash = _hudDash;
+        var hudSpecial = _hudSpecial;
+        var hudStyle = _hudStyle;
+        _hudAttack = _hudDash = _hudSpecial = false;
+        _hudStyle = 0;
+
         if (ScriptedInputSupplier != null)
         {
             var scripted = ScriptedInputSupplier();
@@ -94,6 +113,11 @@ public class InputMediator : MonoBehaviour
         }
 
         // GestureInput 的旧语义（滑动冲刺、长按重击）不接入。触摸走 InkTouchControls。
+        AttackPressed |= hudAttack;
+        DashPressed |= hudDash;
+        StyleSpecialPressed |= hudSpecial;
+        if (StyleSwitchDigit == 0) StyleSwitchDigit = hudStyle;
+        if (Mathf.Abs(MoveInput) < 0.01f && HudJoystick != null) MoveInput = HudJoystick.Direction.x;
         var touch = InkTouchControls.Instance;
         if (touch != null && touch.HasSample)
         {

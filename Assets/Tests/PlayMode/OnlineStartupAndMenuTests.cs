@@ -15,8 +15,6 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator MenuScene_ProvidesOnlyLocalPresentationAndNavigatesBetweenMenuAndBattle()
         {
-            yield return WaitForScene("BattleScene");
-            yield return null;
             yield return LoadScene("MenuScene");
             yield return null;
 
@@ -31,7 +29,8 @@ namespace Game.Tests.PlayMode
             }
 
             FindSceneObjects("BtnStart").Single().GetComponent<Button>().onClick.Invoke();
-            FindSceneObjects("LevelButton_1").Single().GetComponent<Button>().onClick.Invoke();
+            FindSceneObjects("StageNode_1").Single().GetComponent<Button>().onClick.Invoke();
+            FindSceneObjects("BtnEnterStage").Single().GetComponent<Button>().onClick.Invoke();
             yield return WaitForScene("BattleScene");
 
             var transition = GameObject.Find("[SceneTransitionManager]")?.GetComponent("SceneTransitionManager");
@@ -49,8 +48,6 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator MenuCommands_OpenOneSceneLocalEmptyRankPanelAndRemainEditorSafe()
         {
-            yield return WaitForScene("BattleScene");
-            yield return null;
             yield return LoadScene("MenuScene");
             yield return null;
 
@@ -97,7 +94,6 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator FailedOnlineStartupBeforeHostInstallation_KeepsBattleStartDisabled()
         {
-            yield return WaitForScene("BattleScene");
             yield return WaitForApplicationState("Ready");
 
             var settings = Resources.Load("GameRuntimeSettings");

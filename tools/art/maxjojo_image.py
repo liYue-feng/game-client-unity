@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import uuid
 from pathlib import Path
 
 from tools.art.imagegen_budget import reserve_redraw
@@ -28,7 +29,7 @@ def unique_operation_id(logical: str) -> str:
         raise ValueError("operation_id is required")
     stamp = time.strftime("%Y%m%d%H%M%S")
     fraction = time.time_ns() % 1_000_000_000
-    return f"{logical}-{stamp}-{fraction:09d}"
+    return f"{logical}-{stamp}-{fraction:09d}-{uuid.uuid4().hex}"
 
 
 def load_credentials() -> tuple[str, str]:

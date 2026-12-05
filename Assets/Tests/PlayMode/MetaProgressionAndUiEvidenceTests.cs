@@ -380,6 +380,29 @@ namespace Game.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator ChapterTwoBattle_UsesProductionWavesBackdropAndHud()
+        {
+            LevelRunContext.Select(6);
+            try
+            {
+                yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                yield return null;
+                var spawner = FindComponent("WaveSpawner");
+                Assert.That(GetProperty(spawner, "ActiveDungeonLevel"), Is.EqualTo(6));
+                Assert.That(GameObject.Find("InkBackdrop_far").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("bg2-far"));
+                yield return new WaitForSeconds(0.5f);
+                Assert.That(FindComponent("PaperDoll"), Is.Not.Null);
+                var hud = FindComponent("BattleHUD");
+                yield return CaptureCanvas(hud.GetComponent<Canvas>(), Camera.main, "integration-battle-ch2-960x540.png", 960, 540,
+                    () => Invoke(hud, "RefreshLayoutNow"));
+            }
+            finally
+            {
+                LevelRunContext.ResetSelection();
+            }
+        }
+
         private static IEnumerator CaptureCanvas(
             Canvas canvas,
             Camera camera,

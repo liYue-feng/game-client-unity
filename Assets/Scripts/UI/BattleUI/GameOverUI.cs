@@ -42,6 +42,7 @@ public class GameOverUI : MonoBehaviour
     private Button _restartButton;
     private Button _menuButton;
     private Button _retryButton;
+    private StyleUnlockBoard _styleUnlocks;
     private InkButton _restartInkButton;
 
     private int _earnedTalentPoints;
@@ -576,6 +577,15 @@ public class GameOverUI : MonoBehaviour
         var failed = state == BattleSettlementState.Failed;
 
         LayoutBottomButtons(failed);
+        if (saved && !_isOnlineSession && StyleUnlockStore.OfflineGold >= StyleUnlockStore.UnlockGoldCost && _styleUnlocks == null)
+        {
+            _styleUnlocks = StyleUnlockBoard.Open(_canvasRoot.transform);
+            var rect = _styleUnlocks.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-8f, -8f);
+            rect.localScale = Vector3.one * 0.54f;
+        }
         _nextStageButton.interactable = saved;
         _restartButton.interactable = saved;
         _menuButton.interactable = saved;

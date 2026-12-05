@@ -13,6 +13,14 @@ public sealed class VfxLibrary : MonoBehaviour
 
     public static VfxLibrary Instance => _instance;
 
+    public static bool PlayIfReady(string id, Vector3 position, float lifetime = 0.5f, int facing = 1)
+        => _instance != null && _instance.Play(id, position, lifetime, facing);
+
+    private void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
+
     private void Awake()
     {
         if (_instance != null && _instance != this)
@@ -27,7 +35,7 @@ public sealed class VfxLibrary : MonoBehaviour
     /// <summary>
     /// 播放指定 ID 的特效，资源缺失时返回 false。
     /// </summary>
-    public bool Play(string effectId, Vector3 position, float lifetime = 0.5f)
+    public bool Play(string effectId, Vector3 position, float lifetime = 0.5f, int facing = 1)
     {
         if (string.IsNullOrWhiteSpace(effectId))
         {
@@ -50,6 +58,7 @@ public sealed class VfxLibrary : MonoBehaviour
         var instance = available.Count > 0 ? available.Dequeue() : Instantiate(prefab, transform);
         _identifiers[instance] = effectId;
         instance.transform.position = position;
+        instance.transform.localScale = new Vector3(facing < 0 ? -1f : 1f, 1f, 1f);
         instance.SetActive(true);
         foreach (var particles in instance.GetComponentsInChildren<ParticleSystem>(true))
         {
@@ -68,6 +77,8 @@ public sealed class VfxLibrary : MonoBehaviour
             yield break;
         }
 
+        foreach (var particles in instance.GetComponentsInChildren<ParticleSystem>(true))
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         instance.SetActive(false);
         if (_pool.TryGetValue(effectId, out var available))
         {

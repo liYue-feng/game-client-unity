@@ -101,6 +101,11 @@ namespace Game.Tests.PlayMode
                 Assert.That(host.ReloadArchive(), Is.True);
                 yield return WaitUntilRealtime(() => archiveReloaded, "ArchiveReloaded response event");
 
+                // SaveArchive accepts client-owned fields but must not mint server-owned rewards.
+                expectedArchive.Gold = expectedArchive.Exp = 0;
+                expectedArchive.BestScore = 0;
+                expectedArchive.TotalKills = expectedArchive.TotalGames = 0;
+                expectedArchive.HighestClearedDungeon = 0;
                 Assert.That(ArchiveMatches(reloadedArchive, expectedArchive), Is.True);
                 frameTracker.AssertContract("archive");
                 Debug.Log("[REAL_BACKEND] ARCHIVE_ROUND_TRIP_OK");
@@ -152,7 +157,8 @@ namespace Game.Tests.PlayMode
                 var startButton = FindActiveSceneButton("BtnStart");
                 Assert.That(startButton.interactable, Is.True);
                 startButton.onClick.Invoke();
-                var levelButton = FindActiveSceneButton("LevelButton_1");
+                FindActiveSceneButton("StageNode_1").onClick.Invoke();
+                var levelButton = FindActiveSceneButton("BtnEnterStage");
                 Assert.That(levelButton.interactable, Is.True);
                 levelButton.onClick.Invoke();
                 yield return WaitForScene("BattleScene");
@@ -202,7 +208,10 @@ namespace Game.Tests.PlayMode
                 yield return WaitUntilRealtime(() => archiveReloaded, "victory archive reload event");
 
                 AssertProgress(host.Progress, 10, 20, 200, 2, 1, 1);
-                AssertSettlementMetadata(host.Progress);
+                Assert.That(host.Progress.SchemaVersion, Is.EqualTo(1));
+                Assert.That(host.Progress.TalentPoints, Is.Positive, "胜利后局外天赋点也必须持久化。");
+                Assert.That(host.Progress.UnlockedStyles, Does.Contain(1));
+                Assert.That(host.Progress.LastStyleId, Is.EqualTo(1));
                 Assert.That(NetworkClient.Instance.UID, Is.EqualTo(uid));
                 Assert.That(NetworkClient.Instance.Token, Is.EqualTo(token));
                 frameTracker.AssertContract("victory");
@@ -248,7 +257,8 @@ namespace Game.Tests.PlayMode
                 host.ArchiveSaved += archiveSavedHandler;
 
                 FindActiveSceneButton("BtnStart").onClick.Invoke();
-                FindActiveSceneButton("LevelButton_1").onClick.Invoke();
+                FindActiveSceneButton("StageNode_1").onClick.Invoke();
+                FindActiveSceneButton("BtnEnterStage").onClick.Invoke();
                 yield return WaitForScene("BattleScene");
                 yield return WaitForBattleRuntime();
 
@@ -437,13 +447,7 @@ namespace Game.Tests.PlayMode
             Assert.That(progress.HighestClearedDungeon, Is.EqualTo(highestClearedDungeon));
         }
 
-        private static void AssertSettlementMetadata(PlayerProgressState progress)
-        {
-            Assert.That(progress.SchemaVersion, Is.EqualTo(1));
-            Assert.That(progress.TalentPoints, Is.Zero);
-            Assert.That(progress.UnlockedStyles, Is.Empty);
-            Assert.That(progress.LastStyleId, Is.EqualTo(1));
-        }
+
 
         private static void AssertSavedRewardUi(Component gameOver, int gold, int experience)
         {

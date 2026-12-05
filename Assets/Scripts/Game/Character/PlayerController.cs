@@ -68,6 +68,8 @@ public class PlayerController : MonoBehaviour
             Flip();
     }
 
+    private float _nextFootstep;
+
     private void FixedUpdate()
     {
         // 根据当前状态决定移动行为
@@ -84,7 +86,14 @@ public class PlayerController : MonoBehaviour
 
                 // 根据移动输入更新状态
                 if (Mathf.Abs(moveInput) > 0.1f)
+                {
                     _stateMachine.RequestMove();
+                    if (_stateMachine.CurrentState == PlayerState.Run && IsGrounded && Time.time >= _nextFootstep)
+                    {
+                        AudioManager.PlaySfxIfReady("footstep");
+                        _nextFootstep = Time.time + 0.34f;
+                    }
+                }
                 else
                     _stateMachine.RequestStop();
                 break;

@@ -1,4 +1,4 @@
-$script:WebGLRiskRules = @(
+﻿$script:WebGLRiskRules = @(
     @{ Kind = 'Thread.Sleep'; Severity = 'Blocker'; Pattern = 'Thread\.Sleep\s*\('; Alternative = 'WebGL 只有主线程。把等待改成协程、计时器或现有的帧调度，不要阻塞。' },
     @{ Kind = 'Thread'; Severity = 'Blocker'; Pattern = 'new\s+Thread\b'; Alternative = '不要创建线程。跨回调回到主线程时继续用 MainThreadDispatcher。' },
     @{ Kind = 'ThreadPool'; Severity = 'Blocker'; Pattern = 'ThreadPool\.|Task\.Run\s*\('; Alternative = 'WebGL 没有可用的线程池。把工作留在主线程，并按帧拆开。' },

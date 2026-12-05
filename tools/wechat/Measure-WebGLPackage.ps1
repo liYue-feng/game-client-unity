@@ -1,4 +1,4 @@
-$script:TextureExtensions = @('.png', '.jpg', '.jpeg', '.tga', '.psd', '.tif', '.tiff', '.exr', '.bmp', '.gif', '.webp')
+﻿$script:TextureExtensions = @('.png', '.jpg', '.jpeg', '.tga', '.psd', '.tif', '.tiff', '.exr', '.bmp', '.gif', '.webp')
 $script:AudioExtensions = @('.wav', '.mp3', '.ogg', '.aiff', '.aif', '.aac')
 $script:FontExtensions = @('.ttf', '.otf', '.ttc', '.fon', '.fnt')
 $script:TextExtensions = @(

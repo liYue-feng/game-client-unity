@@ -22,11 +22,6 @@ public class StyleUnlockBoard : MonoBehaviour
 
     void Build()
     {
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (font == null)
-        {
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
 
         var rect = gameObject.AddComponent<RectTransform>();
         rect.sizeDelta = new Vector2(280f, 220f);
@@ -71,13 +66,13 @@ public class StyleUnlockBoard : MonoBehaviour
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
             var label = labelObject.AddComponent<Text>();
-            label.font = font;
-            label.fontSize = 18;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = ShuiMoPalette.InkBlack;
             label.text = StyleUnlockStore.IsUnlocked(style)
                 ? data.styleName + " 已解锁"
                 : data.styleName + "  " + StyleUnlockStore.UnlockGoldCost + "金";
+            CombatUiFontProvider.ApplyRole(label, UiFontRole.Body);
+            label.fontSize = 18;
         }
     }
 }

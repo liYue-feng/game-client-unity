@@ -42,6 +42,7 @@ function Test-ContainsStaleTransportDescription([string]$Content) {
 $repoParent = Split-Path $repoRoot -Parent
 $isWorktree = (Split-Path $repoParent -Leaf) -eq '.worktrees'
 $explicitBackendRoot = if ($isWorktree) { $null } else { Join-Path $repoParent 'game-server-go' }
+if ($env:GAME_BACKEND_ROOT) { $explicitBackendRoot = $env:GAME_BACKEND_ROOT }
 $backendRoot = Resolve-PeerRepositoryRoot -CurrentRoot $repoRoot -ExplicitPeerRoot $explicitBackendRoot `
     -PeerRepositoryName 'game-server-go' -PeerDescription 'server'
 

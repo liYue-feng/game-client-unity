@@ -97,6 +97,7 @@ public class InkSwirlSpawner : AutoWeaponSpawner
         }
 
         obj.transform.position = transform.position + offset;
+        VfxLibrary.PlayIfReady("ink-swirl", obj.transform.position);
         obj.transform.localScale = Vector3.one * baseScale * additionalScale;
 
         var weapon = obj.GetComponent<AutoWeapon>();

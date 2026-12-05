@@ -344,7 +344,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
             return;
         }
 
-        if (!StyleRoundSucceeded && StyleRoundNote == "未执行")
+        // 普通玩家校准不能由测试探针免费解锁流派、充满资源或改变构筑。
+        if (style == BattleAutoPlayStyle.Perfect && !StyleRoundSucceeded && StyleRoundNote == "未执行")
         {
             RunStyleRound();
         }

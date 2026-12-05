@@ -201,6 +201,7 @@ public class Boss : EnemyBase
                     new Vector2(0f, 10f),
                     Mathf.Min(0.3f, plan.CommitDuration));
                 _rb.velocity = Vector2.zero;
+                VfxLibrary.PlayIfReady("boss-ground-ink-wave", new Vector3(transform.position.x, 0f, 0f));
                 ResolvePlanHit(plan, CombatFeedbackStrength.Heavy);
                 break;
             case "boss_aoe":

@@ -13,21 +13,11 @@ public static class InkUiFont
 
     public static Font BodyFont()
     {
-        return Load("Fonts/SourceHanSerif/SourceHanSerifCN-Regular") ?? Builtin();
+        return CombatUiFontProvider.GetRegularFont();
     }
 
     public static Font TitleFont()
     {
-        return Load("Fonts/SourceHanSerif/SourceHanSerifCN-Bold") ?? BodyFont();
-    }
-
-    private static Font Load(string path)
-    {
-        return Resources.Load<Font>(path);
-    }
-
-    private static Font Builtin()
-    {
-        return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return CombatUiFontProvider.GetTitleFont();
     }
 }

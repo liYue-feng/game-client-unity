@@ -156,6 +156,8 @@ namespace Game.Online
             var updated = serverBaseArchive != null
                 ? serverBaseArchive.Clone()
                 : new PlayerArchive();
+            // 首次同步也必须生成可识别的存档，不要把空快照的版本 0 写回服务器。
+            if (updated.SchemaVersion == 0) updated.SchemaVersion = 1;
 
             var normalizedStyles = LocalProgressSnapshot.NormalizeStyles(unlockedStyles);
             if (normalizedStyles.Length == 0)

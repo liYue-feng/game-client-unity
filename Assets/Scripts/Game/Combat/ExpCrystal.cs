@@ -139,6 +139,7 @@ public class ExpCrystal : MonoBehaviour
             _playerStats.AddExp(exp);
         }
         AudioManager.Instance?.PlaySFX("exp_pickup");
+        VfxLibrary.PlayIfReady("xp-pickup-spark", transform.position);
         Destroy(gameObject);
     }
 

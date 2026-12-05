@@ -435,6 +435,8 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         CurrentAttackPhase = EnemyAttackPhase.Telegraph;
         ChangeState(EnemyState.Telegraph);
         _telegraphView.Show(plan);
+        if (this is Boss || this is BellSoul)
+            VfxLibrary.PlayIfReady("boss-telegraph-ring", transform.position);
         var elapsed = 0f;
         while (elapsed < plan.TelegraphDuration)
         {

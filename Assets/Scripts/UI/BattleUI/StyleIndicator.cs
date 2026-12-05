@@ -18,6 +18,7 @@ public class StyleIndicator : MonoBehaviour
 
     Text _caption;
     Image[] _seals;
+    public event System.Action<int> OnStyleRequested;
 
     /// <summary>在战斗 HUD 上生成水墨印章条。手机切换按钮不在这里。</summary>
     public static StyleIndicator CreateSealBar(Transform parent)
@@ -28,8 +29,8 @@ public class StyleIndicator : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(0f, 1f);
         rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(24f, -24f);
-        rect.sizeDelta = new Vector2(360f, 72f);
+        rect.anchoredPosition = new Vector2(16f, -104f);
+        rect.sizeDelta = new Vector2(232f, 64f);
 
         var back = host.AddComponent<Image>();
         back.sprite = PlaceholderSpriteFactory.CreateInkPanelSprite(360, 72);
@@ -78,6 +79,7 @@ public class StyleIndicator : MonoBehaviour
 
     private void OnResourceChanged(int current, int max)
     {
+        UpdateDisplay(StyleManager.ExistingInstance?.CurrentStyleID ?? CombatStyleID.Blade);
         if (resourceSlider != null)
         {
             resourceSlider.maxValue = max;
@@ -90,11 +92,6 @@ public class StyleIndicator : MonoBehaviour
         _seals = new Image[5];
         styleIcons = _seals;
         string[] names = { "刃", "印", "毒", "血", "剑" };
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (font == null)
-        {
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        }
 
         for (int i = 0; i < names.Length; i++)
         {
@@ -104,11 +101,16 @@ public class StyleIndicator : MonoBehaviour
             sealRect.anchorMin = new Vector2(0f, 0.5f);
             sealRect.anchorMax = new Vector2(0f, 0.5f);
             sealRect.pivot = new Vector2(0f, 0.5f);
-            sealRect.anchoredPosition = new Vector2(16f + i * 56f, 8f);
-            sealRect.sizeDelta = new Vector2(48f, 48f);
+            sealRect.anchoredPosition = new Vector2(8f + i * 44f, 8f);
+            sealRect.sizeDelta = new Vector2(40f, 36f);
             var image = seal.AddComponent<Image>();
             image.sprite = PlaceholderSpriteFactory.CreateRect(48, 48, ShuiMoPalette.RicePaper);
-            image.raycastTarget = false;
+            image.raycastTarget = true;
+            int digit = i + 1;
+            var button = seal.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => OnStyleRequested?.Invoke(digit));
             _seals[i] = image;
 
             var labelObject = new GameObject("Label");
@@ -119,7 +121,7 @@ public class StyleIndicator : MonoBehaviour
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
             var label = labelObject.AddComponent<Text>();
-            label.font = font;
+            CombatUiFontProvider.ApplyRole(label, UiFontRole.Calligraphy);
             label.fontSize = 22;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = ShuiMoPalette.InkBlack;
@@ -136,8 +138,8 @@ public class StyleIndicator : MonoBehaviour
         captionRect.anchoredPosition = new Vector2(16f, 4f);
         captionRect.sizeDelta = new Vector2(320f, 20f);
         _caption = captionObject.AddComponent<Text>();
-        _caption.font = font;
-        _caption.fontSize = 14;
+        CombatUiFontProvider.ApplyRole(_caption, UiFontRole.Body);
+        _caption.fontSize = 16;
         _caption.alignment = TextAnchor.MiddleLeft;
         _caption.color = ShuiMoPalette.InkDeep;
         _caption.raycastTarget = false;

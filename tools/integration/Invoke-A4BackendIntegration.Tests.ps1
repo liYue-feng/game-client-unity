@@ -10,6 +10,7 @@ $serverRoot = if ($isWorktree) {
 else {
     Join-Path $clientParent 'game-server-go'
 }
+if ($env:GAME_BACKEND_ROOT) { $serverRoot = $env:GAME_BACKEND_ROOT }
 $serverVerifierPath = Join-Path $serverRoot 'tools\protobuf\Verify-Protocol.ps1'
 
 Describe 'Invoke-A4BackendIntegration runner ownership' {

@@ -35,7 +35,7 @@ public class SwordStyle : IStyleBehaviour
         slash.transform.position = player.transform.position + new Vector3(facingDir * 0.5f, 0.3f, 0f);
 
         var sr = slash.AddComponent<SpriteRenderer>();
-        sr.sprite = PlaceholderSpriteFactory.CreateRect(20, 8, new Color(0.2f, 0.3f, 0.55f, 0.7f));
+        sr.sprite = PlaceholderSpriteFactory.CreateRect(20, 8, ShuiMoPalette.FlowerBlue);
         sr.sortingOrder = 5;
 
         var col = slash.AddComponent<BoxCollider2D>();

@@ -63,6 +63,7 @@ public sealed class CombatFeedbackController : MonoBehaviour, IDisposable
 
         if (context.Result == CombatHitResult.Parried)
         {
+            VfxLibrary.PlayIfReady("ink-parry-bloom", context.Position);
             DamageNumberPool.SpawnText("\u5f39\u53cd", context.Position, DamageType.Parry);
             _hitStop.DoHitStop(_hitStop.parryHitStopDuration);
             _cameraShaker.CustomShake(
@@ -89,6 +90,8 @@ public sealed class CombatFeedbackController : MonoBehaviour, IDisposable
         DamageNumberPool.Spawn(context.AppliedDamage, context.Position, DamageType.Normal);
         if (context.TargetKind == CombatFeedbackTargetKind.Enemy)
         {
+            VfxLibrary.PlayIfReady(context.Strength == CombatFeedbackStrength.Heavy ? "ink-splash-b" : "ink-splash-a", context.Position);
+            VfxLibrary.PlayIfReady("ink-drops", context.Position);
             _inkHitEffect.PlayAt(context.Position, _inkParticlePool);
         }
 

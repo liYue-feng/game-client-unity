@@ -60,6 +60,19 @@ public class AudioManager : MonoBehaviour, IGameService
 
     // 音频缓存: clipName → AudioClip
     private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+    private AudioSource _ambient;
+
+    public void PlayBattleAmbience(string key)
+    {
+        if (!_initialized || !_clips.TryGetValue(key, out var clip) || clip == null) return;
+        if (_ambient == null) _ambient = gameObject.AddComponent<AudioSource>();
+        _ambient.playOnAwake = false;
+        _ambient.loop = true;
+        _ambient.spatialBlend = 0f;
+        _ambient.volume = masterVolume * sfxVolume * 0.3f;
+        _ambient.clip = clip;
+        _ambient.Play();
+    }
     // 记录哪些音效已从Resources加载成功
     private readonly HashSet<string> _loadedFromResources = new HashSet<string>();
     private readonly HashSet<AudioClip> _generatedRuntimeClips = new HashSet<AudioClip>();
@@ -223,6 +236,7 @@ public class AudioManager : MonoBehaviour, IGameService
 
     private void CleanupRuntimeState()
     {
+        DestroyBgmSource(ref _ambient);
         _fading = false;
         _bgmIncoming = null;
         _bgmActive = null;
@@ -600,6 +614,11 @@ public class AudioManager : MonoBehaviour, IGameService
     {
         if (scene.name == "BattleScene")
         {
+            if (_ambient != null)
+            {
+                _ambient.Stop();
+                _ambient.clip = null;
+            }
             DetachBattleSpawner();
             _watchBattleSpawner = false;
         }
@@ -688,6 +707,7 @@ public class AudioManager : MonoBehaviour, IGameService
     {
         masterVolume = Mathf.Clamp01(v);
         ApplyIdleBgmGain();
+        if (_ambient != null) _ambient.volume = masterVolume * sfxVolume * 0.3f;
     }
 
     public void SetBgmVolume(float v)
@@ -699,6 +719,7 @@ public class AudioManager : MonoBehaviour, IGameService
     public void SetSfxVolume(float v)
     {
         sfxVolume = Mathf.Clamp01(v);
+        if (_ambient != null) _ambient.volume = masterVolume * sfxVolume * 0.3f;
     }
 
     /// <summary>手动加载外部音频文件</summary>

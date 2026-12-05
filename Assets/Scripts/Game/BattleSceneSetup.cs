@@ -79,6 +79,7 @@ public class BattleSceneSetup : MonoBehaviour
         CreateBattleTimeController();
         CreateCamera();
         CreateInkParticlePool();
+        new GameObject("[VfxLibrary]").AddComponent<VfxLibrary>();
         CreateGround();
         CreateUpgradeManager();  // 先创建UpgradeManager，WeaponSystem可以找到它
         CreatePlayer();
@@ -88,6 +89,8 @@ public class BattleSceneSetup : MonoBehaviour
         BindBattleStyle();
         SummonManager.Instance.InitializeForBattle(_player);
         CreateWaveSpawner();
+        CreateChapterBackdrop(Camera.main, _waveSpawner.ActiveTheme == "rain_temple" ? 2 : 1);
+        AudioManager.Instance?.PlayBattleAmbience(_waveSpawner.ActiveTheme == "rain_temple" ? "ambient_rain" : "ambient_wind");
         CreateGameOverUI();
         CreateBattleRunController();
         CreateHUD();
@@ -199,6 +202,27 @@ public class BattleSceneSetup : MonoBehaviour
         if (hitStopController == null)
             hitStopController = camObj.AddComponent<HitStopController>();
         hitStopController.ConfigureBattleTimeController(_battleTimeController);
+    }
+
+    private static void CreateChapterBackdrop(Camera camera, int chapter)
+    {
+        if (camera == null) return;
+        var layers = new[] { "far", "mid", "near" };
+        float height = camera.orthographicSize * 2f;
+        float width = height * camera.aspect;
+        for (int i = 0; i < layers.Length; i++)
+        {
+            var sprite = InkUiKitAssets.GetBackgroundLayer(chapter, layers[i]);
+            if (sprite == null) continue;
+            var layer = new GameObject("InkBackdrop_" + layers[i]);
+            layer.transform.SetParent(camera.transform, false);
+            layer.transform.localPosition = new Vector3(0f, 0f, 18f + i);
+            layer.transform.localScale = new Vector3(width / sprite.bounds.size.x, height / sprite.bounds.size.y, 1f);
+            var view = layer.AddComponent<SpriteRenderer>();
+            view.sprite = sprite;
+            view.sortingOrder = -30 + i;
+            view.color = new Color(1f, 1f, 1f, i == 0 ? 0.6f : 0.35f);
+        }
     }
 
     /// <summary>创建地面平台</summary>
@@ -317,7 +341,10 @@ public class BattleSceneSetup : MonoBehaviour
         // 创建HUD对象
         var hudObj = new GameObject("[BattleHUD]");
         var hud = hudObj.AddComponent<BattleHUD>();
-        StyleIndicator.CreateSealBar(hud.transform);
+        var styles = StyleIndicator.CreateSealBar(hud.transform);
+        styles.OnStyleRequested += _inputMediator.QueueStyleSwitch;
+        hud.OnSkillButtonClicked += _inputMediator.QueueHudAction;
+        _inputMediator.HudJoystick = hud.VirtualJoystick;
 
         // 等待一帧后初始化（确保玩家组件都已就绪）
         StartCoroutine(InitializeHUDCoroutine(hud));
@@ -448,6 +475,8 @@ public class BattleSceneSetup : MonoBehaviour
         }
 
         stats.Heal(BattleArenaSafety.WaveHealAmount(stats.maxHp));
+        if (waveIndex < _waveSpawner.TotalWaves - 1 && !LevelAccess.UsesOnlineRecord)
+            GoldBagPickup.Spawn(_player.transform.position, 10 + _waveSpawner.ActiveDungeonLevel * 2);
     }
 
     /// <summary>设置全局特效监听</summary>
@@ -492,7 +521,8 @@ public class BattleSceneSetup : MonoBehaviour
     private void HandleEnemyDeath(GameObject enemy)
     {
         if (enemy == null) return;
-        bool isBoss = enemy.GetComponent<Boss>() != null || enemy.name.ToLower().Contains("boss");
+        bool isBoss = enemy.GetComponent<Boss>() != null || enemy.GetComponent<BellSoul>() != null;
+        VfxLibrary.PlayIfReady("enemy-death-dissolve", enemy.transform.position);
         AudioManager.Instance?.PlaySFX(isBoss ? "boss_death" : "death");
         DamageNumberPool.SpawnText("破", enemy.transform.position, DamageType.Crit);
         _killCount++;

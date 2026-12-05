@@ -149,5 +149,14 @@ namespace Game.Tests.EditMode.Online
             Assert.That(updated.UnlockedStyles, Is.EqualTo(new[] { 1, 3 }));
             Assert.That(updated.LastStyleId, Is.EqualTo(3));
         }
+
+        [Test]
+        public void BuildClientArchiveUpdate_FirstSaveUsesSchemaVersionOne()
+        {
+            var updated = OnlineProgressMerger.BuildClientArchiveUpdate(new PlayerArchive(), 5, new[] { 1 }, 1);
+            Assert.That(updated.SchemaVersion, Is.EqualTo(1));
+            Assert.That(updated.TalentPoints, Is.EqualTo(5));
+            Assert.That(updated.UnlockedStyles, Is.EqualTo(new[] { 1 }));
+        }
     }
 }

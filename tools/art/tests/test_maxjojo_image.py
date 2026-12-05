@@ -28,7 +28,7 @@ class MaxJojoImageTests(unittest.TestCase):
         first = unique_operation_id("player-idle")
         second = unique_operation_id("player-idle")
         self.assertNotEqual(first, second)
-        self.assertRegex(first, r"^player-idle-\d{14}-\d{9}$")
+        self.assertRegex(first, r"^player-idle-\d{14}-\d{9}-[a-f0-9]{32}$")
 
     def test_generate_retries_tls_once_and_reserves_one_low_call(self):
         encoded = base64.b64encode(b"png-bytes").decode("ascii")

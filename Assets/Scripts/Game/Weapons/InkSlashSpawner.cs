@@ -56,6 +56,7 @@ public class InkSlashSpawner : AutoWeaponSpawner
             if (obj == null) { yield return new WaitForSeconds(finalAttackSpeed); continue; }
 
             obj.transform.position = transform.position + Vector3.right * facingSign * 1f;
+            VfxLibrary.PlayIfReady("ink-slash-light", obj.transform.position, facing: (int)facingSign);
             obj.transform.localScale = new Vector3(
                 baseScale * additionalScale * slashWidth * 0.2f,
                 baseScale * additionalScale * 0.5f,

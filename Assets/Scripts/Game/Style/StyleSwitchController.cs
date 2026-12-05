@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 流派切换与特殊技能。键盘 1 到 5 和 U 由 InputMediator 读入，这里只消费结果。
-/// 手机按钮尚未接入。
+/// HUD 与键盘均通过同一个输入中介器进入状态检查。
 /// </summary>
 public class StyleSwitchController : MonoBehaviour
 {
@@ -22,7 +22,7 @@ public class StyleSwitchController : MonoBehaviour
             _input = GetComponent<InputMediator>();
         }
 
-        if (_input == null || _stateMachine == null)
+        if (_input == null || _stateMachine == null || Time.timeScale <= 0f || GetComponent<PlayerInputBridge>()?.InputEnabled == false)
         {
             return;
         }

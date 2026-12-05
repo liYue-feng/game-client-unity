@@ -351,7 +351,7 @@ public class BattleHUD : MonoBehaviour
         CreateSingleSkillCircle(
             group.transform,
             "BtnSkillSwirl",
-            "旋",
+            "绝",
             InkUiKitAssets.SkillSwirl,
             new Vector2(-78f, 10f),
             54f,

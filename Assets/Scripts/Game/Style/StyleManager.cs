@@ -251,6 +251,7 @@ public class StyleManager : MonoBehaviour
         SpecialResource = 0;
         OnSpecialResourceChanged?.Invoke(SpecialResource, CurrentStyleData.specialResourceMax);
         CurrentBehaviour?.ActivateSpecial(player);
+        VfxLibrary.PlayIfReady("ink-ripple", player.transform.position);
         return true;
     }
 }

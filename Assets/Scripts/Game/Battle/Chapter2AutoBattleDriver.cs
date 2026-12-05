@@ -202,25 +202,13 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         IframePaperLunges();
         if (TryGetHazardEscape(out var escape, out var inkUnderfoot))
         {
-            if (!_fightBoss && inkUnderfoot)
+            var safeEscape = ClampMove(escape);
+            input.Move = safeEscape;
+            if (inkUnderfoot)
             {
-                // 纸人墨区不把玩家赶去场地边缘。
+                input.Dash = true;
             }
-            else
-            {
-                var safeEscape = ClampMove(escape);
-                input.Move = safeEscape;
-                if (inkUnderfoot)
-                {
-                    HoldDashInvulnerability();
-                    if (_playerRb != null)
-                    {
-                        _playerRb.velocity = new Vector2(safeEscape * 12f, _playerRb.velocity.y);
-                    }
-                }
-
-                return input;
-            }
+            return input;
         }
 
         var enemy = FindNearestLivingEnemy();
@@ -236,6 +224,13 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         }
 
         var delta = enemy.transform.position - _stats.transform.position;
+        // 横扫已蓄势时先弹反破防；继续抢重击会被横扫打断并耗空耐力。
+        if (enemy is InkMonk && enemy.CurrentAttackPhase == EnemyAttackPhase.Telegraph
+            && enemy.CurrentAttackPlan.IsParryable && Mathf.Abs(delta.x) < 1.65f)
+        {
+            input.Parry = true;
+            return input;
+        }
         var inRange = Mathf.Abs(delta.x) <= 0.72f && Mathf.Abs(delta.y) <= 0.8f;
         if (!inRange)
         {

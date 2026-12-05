@@ -297,6 +297,7 @@ public class PlayerStateMachine : MonoBehaviour
         if (!decision.Allowed || !_stats.TryUseStamina(staminaCost)) return;
 
         AudioManager.Instance?.PlaySFX("dash");
+        VfxLibrary.PlayIfReady("ink-dash-trail", transform.position);
         ChangeState(PlayerState.Dash);
     }
 
@@ -315,6 +316,7 @@ public class PlayerStateMachine : MonoBehaviour
     public void ForceHurt()
     {
         if (CurrentState == PlayerState.Die) return;
+        AudioManager.PlaySfxIfReady("damage_taken");
         ClearCounterWindow();
         DisableAttackHitbox();
         ChangeState(PlayerState.Hurt);
@@ -608,6 +610,7 @@ public class PlayerStateMachine : MonoBehaviour
 
     private void BeginAttackTimeline(PlayerState state)
     {
+        AudioManager.PlaySfxIfReady(state == PlayerState.HeavyAttack ? "heavy_hit" : "slash");
         if (_attackHitbox != null)
         {
             var attackLocalPosition = _attackHitboxBaseLocalPosition;
@@ -646,6 +649,9 @@ public class PlayerStateMachine : MonoBehaviour
 
         if (nextPhase == AttackPhase.Active)
         {
+            bool heavy = CurrentState == PlayerState.HeavyAttack;
+            int facing = _controller != null ? _controller.FacingDirection : 1;
+            VfxLibrary.PlayIfReady(heavy ? "ink-slash-heavy" : "ink-slash-light", transform.position + new Vector3(facing * 0.48f, 0.25f), facing: facing);
             _attackHitbox?.EnableHitbox();
             _attackActiveFixedStepObserved = false;
         }

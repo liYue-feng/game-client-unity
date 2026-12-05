@@ -208,6 +208,7 @@ public class UpgradeManager : MonoBehaviour
 
             int currentLevel = weapons.AddWeapon(item.weaponBehaviourId, item.itemName, item.maxLevel);
             OnWeaponActivated?.Invoke(item.weaponBehaviourId, currentLevel);
+            VfxLibrary.PlayIfReady("level-up-ink-glow", _playerStats.transform.position);
             Debug.Log($"[UpgradeManager] 武器激活: {item.itemName} ({item.weaponBehaviourId}) Lv.{currentLevel}");
             return;
         }
@@ -245,6 +246,7 @@ public class UpgradeManager : MonoBehaviour
         }
 
         _playerStats.ApplyInventoryBonuses();
+        VfxLibrary.PlayIfReady("level-up-ink-glow", _playerStats.transform.position);
         Debug.Log($"[UpgradeManager] 升级: {item.itemName} Lv 写入背包");
     }
 

@@ -19,10 +19,10 @@ function Get-CatalogEntries {
 }
 
 function Get-BigEndianInt32([byte[]]$bytes, [int]$offset) {
-    return (($bytes[$offset] -shl 24) -bor
-        ($bytes[$offset + 1] -shl 16) -bor
-        ($bytes[$offset + 2] -shl 8) -bor
-        $bytes[$offset + 3])
+    return (([int]$bytes[$offset] -shl 24) -bor
+        ([int]$bytes[$offset + 1] -shl 16) -bor
+        ([int]$bytes[$offset + 2] -shl 8) -bor
+        [int]$bytes[$offset + 3])
 }
 
 function Get-WriteIfMissingMethodRange([string]$source) {
@@ -245,8 +245,8 @@ private static byte[] BuildText()
 
     It 'commits valid native-size Archer and Elite PNG files' {
         $targets = @(
-            @{ Path = 'Assets/Resources/Sprites/Enemies/Archer.png'; Width = 64; Height = 64 }
-            @{ Path = 'Assets/Resources/Sprites/Enemies/Elite.png'; Width = 96; Height = 96 }
+            @{ Path = 'Assets/Resources/Sprites/Enemies/Archer.png'; Width = 256; Height = 256 }
+            @{ Path = 'Assets/Resources/Sprites/Enemies/Elite.png'; Width = 384; Height = 384 }
         )
 
         foreach ($target in $targets) {
