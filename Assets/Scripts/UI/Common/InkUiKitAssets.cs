@@ -89,6 +89,12 @@ public static class InkUiKitAssets
     public static Sprite LockSeal => GetSprite("nav/lock-seal");
     public static Sprite SelectGlow => GetSprite("nav/select-glow");
 
+    // ====== 1:1 概念稿去 UI 全屏底图 ======
+    public static Sprite PlateMenu => GetSprite("plates/plate-menu-v2");
+    public static Sprite PlateLevels => GetSprite("plates/plate-levels");
+    public static Sprite PlateVictory => GetSprite("plates/plate-victory");
+    public static Sprite PlateDefeat => GetSprite("plates/plate-defeat");
+
     // ====== 章节分层山水背景 ======
     public static Sprite GetBackgroundLayer(int chapter, string layer)
     {

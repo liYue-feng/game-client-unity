@@ -26,6 +26,15 @@ public sealed class InkModal : MonoBehaviour
     /// <summary>淡墨晕染遮罩对象（供外部或测试按需访问）</summary>
     public GameObject BackdropObject => _backdropImage != null ? _backdropImage.gameObject : null;
 
+    /// <summary>将遮罩置为全透明（用于全屏概念底图结算页，避免压暗底图，同时保留点击拦截与淡入动画）。</summary>
+    public void SetBackdropTransparent(bool transparent)
+    {
+        if (_backdropImage != null)
+        {
+            _backdropImage.color = transparent ? new Color(1f, 1f, 1f, 0f) : Color.white;
+        }
+    }
+
     /// <summary>
     /// 在指定画布下创建淡墨晕染遮罩并挂载 InkModal 动效控制器。
     /// 遮罩将自动置于 panelRoot 之前（底层）。

@@ -8,7 +8,8 @@ public enum SealShape
 {
     Square = 0,
     Round = 1,
-    Oval = 2
+    Oval = 2,
+    Vertical = 3
 }
 
 /// <summary>
@@ -71,7 +72,19 @@ public sealed class SealBadge : MonoBehaviour
 
         _sealImage.raycastTarget = false;
 
-        if (solidFill)
+        if (shape == SealShape.Vertical)
+        {
+            if (_paperFill != null)
+            {
+                _paperFill.enabled = false;
+            }
+
+            _ownedSprite = InkUiArtFactory.CreateVerticalSealFrameSprite(56, 128, stampColor);
+            _sealImage.sprite = _ownedSprite;
+            _sealImage.color = Color.white;
+            _sealImage.preserveAspect = false;
+        }
+        else if (solidFill)
         {
             if (_paperFill != null)
             {
@@ -116,8 +129,8 @@ public sealed class SealBadge : MonoBehaviour
         EnsureLabel();
         _label.text = content;
         _label.fontSize = Mathf.Max(CombatUiFontProvider.MinReadableFontSize, fontSize);
-        _label.color = solidFill ? (Color)ShuiMoPalette.RicePaper : stampColor;
-        _label.lineSpacing = 0.88f;
+        _label.color = (solidFill && shape != SealShape.Vertical) ? (Color)ShuiMoPalette.RicePaper : stampColor;
+        _label.lineSpacing = shape == SealShape.Vertical ? 0.95f : 0.88f;
         CombatUiFontProvider.ApplyRole(_label, fontRole, FontStyle.Bold);
     }
 

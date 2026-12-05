@@ -23,6 +23,8 @@ public enum InkButtonStyle
     PrimaryVermilion = 3,
     /// <summary>返回笔触按钮：一笔回锋墨迹 + 宣纸字（严禁西式箭头）</summary>
     BackStroke = 4,
+    /// <summary>主菜单次按钮：左侧小墨圈 + 浓墨笔刷底 + 宣纸白字（1:1 对齐概念稿 A-splash_1-menu）</summary>
+    MenuSubInk = 5,
 
     // ====== 向后兼容别名 ======
     PrimaryFrame = Primary,
@@ -57,6 +59,8 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
     private Image _hitTarget;
     private Image _visualBg;
     private Image _pressBloomImage;
+    private Image _leftCircleImage;
+    private Sprite _ownedCircleSprite;
     private Button _button;
     private Sprite _ownedFallbackSprite;
     private InkButtonStyle _builtStyle;
@@ -210,6 +214,7 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
             case InkButtonStyle.PrimaryVermilion:
             case InkButtonStyle.Seal:
             case InkButtonStyle.BackStroke:
+            case InkButtonStyle.MenuSubInk:
                 return ShuiMoPalette.RicePaper;
             default:
                 return ShuiMoPalette.InkBlack;
@@ -236,13 +241,18 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         }
         else if (buttonStyle == InkButtonStyle.BackStroke)
         {
-            lrt.offsetMin = new Vector2(4f, 2f);
-            lrt.offsetMax = new Vector2(-24f, -2f);
+            lrt.offsetMin = new Vector2(2f, 2f);
+            lrt.offsetMax = new Vector2(-6f, -2f);
+        }
+        else if (buttonStyle == InkButtonStyle.MenuSubInk)
+        {
+            lrt.offsetMin = new Vector2(28f, 2f);
+            lrt.offsetMax = new Vector2(-8f, -2f);
         }
         else
         {
-            lrt.offsetMin = new Vector2(10f, 2f);
-            lrt.offsetMax = new Vector2(-10f, -2f);
+            lrt.offsetMin = new Vector2(8f, 2f);
+            lrt.offsetMax = new Vector2(-8f, -2f);
         }
 
         if (_label != null)
@@ -411,6 +421,7 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         var rt = GetComponent<RectTransform>();
         var visualRt = _visualBg.rectTransform;
         ReleaseOwnedFallbackSprite();
+        SetLeftCircleVisible(false);
 
         Sprite kitSprite = null;
         Color tint = Color.white;
@@ -419,8 +430,22 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         {
             case InkButtonStyle.PrimaryVermilion:
                 kitSprite = InkUiKitAssets.BtnVermilion;
-                StretchVisual(visualRt, new Vector2(-8f, -4f), new Vector2(8f, 4f));
+                StretchVisual(visualRt, Vector2.zero, Vector2.zero);
                 _visualBg.preserveAspect = false;
+                break;
+
+            case InkButtonStyle.MenuSubInk:
+                kitSprite = (Mathf.Abs(gameObject.name.GetHashCode()) % 2 == 0)
+                    ? (InkUiKitAssets.BtnInkA ?? InkUiKitAssets.BtnInkB)
+                    : (InkUiKitAssets.BtnInkB ?? InkUiKitAssets.BtnInkA);
+                // 右侧浓墨笔刷条 + 左侧手绘小墨圈（严格对齐概念稿 A-splash_1-menu）
+                visualRt.anchorMin = new Vector2(0.13f, -0.06f);
+                visualRt.anchorMax = new Vector2(1.02f, 1.06f);
+                visualRt.pivot = new Vector2(0.5f, 0.5f);
+                visualRt.offsetMin = Vector2.zero;
+                visualRt.offsetMax = Vector2.zero;
+                _visualBg.preserveAspect = false;
+                SetLeftCircleVisible(true);
                 break;
 
             case InkButtonStyle.Secondary:
@@ -448,13 +473,13 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
 
             case InkButtonStyle.BackStroke:
                 kitSprite = InkUiKitAssets.BackStroke;
-                StretchVisual(visualRt, new Vector2(-4f, -2f), new Vector2(4f, 2f));
+                StretchVisual(visualRt, Vector2.zero, Vector2.zero);
                 _visualBg.preserveAspect = false;
                 break;
 
             default:
                 kitSprite = InkUiKitAssets.BtnInkA ?? InkUiKitAssets.BtnInkB;
-                StretchVisual(visualRt, new Vector2(-8f, -4f), new Vector2(8f, 4f));
+                StretchVisual(visualRt, Vector2.zero, Vector2.zero);
                 _visualBg.preserveAspect = false;
                 break;
         }
@@ -546,6 +571,45 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         RefreshLabel();
     }
 
+    private void SetLeftCircleVisible(bool visible)
+    {
+        if (!visible)
+        {
+            if (_leftCircleImage != null)
+            {
+                _leftCircleImage.enabled = false;
+            }
+            return;
+        }
+
+        if (_leftCircleImage == null)
+        {
+            var circleGo = new GameObject("LeftInkCircle");
+            circleGo.transform.SetParent(transform, false);
+            circleGo.transform.SetSiblingIndex(2);
+            var crt = circleGo.AddComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0f, 0.08f);
+            crt.anchorMax = new Vector2(0.17f, 0.92f);
+            crt.pivot = new Vector2(0.5f, 0.5f);
+            crt.offsetMin = Vector2.zero;
+            crt.offsetMax = Vector2.zero;
+            _leftCircleImage = circleGo.AddComponent<Image>();
+            _leftCircleImage.preserveAspect = true;
+            _leftCircleImage.raycastTarget = false;
+            _ownedCircleSprite = InkUiArtFactory.CreateTalentNodeCircleSprite(
+                64,
+                new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.85f),
+                ShuiMoPalette.InkBlack,
+                filled: false,
+                vermillionCue: false,
+                selectedRing: false);
+            _leftCircleImage.sprite = _ownedCircleSprite;
+            _leftCircleImage.color = Color.white;
+        }
+
+        _leftCircleImage.enabled = true;
+    }
+
     private void ReleaseOwnedFallbackSprite()
     {
         if (_ownedFallbackSprite == null)
@@ -570,8 +634,19 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
     private void OnDestroy()
     {
         ReleaseOwnedFallbackSprite();
+        if (_ownedCircleSprite != null)
+        {
+            if (_leftCircleImage != null && _leftCircleImage.sprite == _ownedCircleSprite)
+            {
+                _leftCircleImage.sprite = null;
+            }
+            if (_ownedCircleSprite.texture != null) Destroy(_ownedCircleSprite.texture);
+            Destroy(_ownedCircleSprite);
+            _ownedCircleSprite = null;
+        }
         _visualBg = null;
         _pressBloomImage = null;
+        _leftCircleImage = null;
         _hitTarget = null;
     }
 }

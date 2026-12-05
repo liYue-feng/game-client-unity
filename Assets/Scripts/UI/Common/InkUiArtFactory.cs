@@ -925,6 +925,234 @@ public static class InkUiArtFactory
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
+    /// <summary>
+    /// 竖向篆刻双线朱砂印框精灵（宣纸白底 + 刀味朱砂外框 + 细内框，1:1 还原概念稿主菜单右上竖印）。
+    /// </summary>
+    public static Sprite CreateVerticalSealFrameSprite(int width = 56, int height = 128, Color? sealColorOverride = null)
+    {
+        width = Mathf.Max(28, width);
+        height = Mathf.Max(48, height);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+        Color sealColor = sealColorOverride ?? (Color)Vermillion32;
+        Color paper = new Color(RicePaper32.r / 255f, RicePaper32.g / 255f, RicePaper32.b / 255f, 0.92f);
+
+        float margin = 2.5f;
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                float jitter = (Mathf.PerlinNoise(nx * 12f + 1.7f, ny * 18f + 4.2f) - 0.5f) * 1.6f;
+                float dEdge = Mathf.Min(
+                    Mathf.Min(x - margin, width - 1 - margin - x),
+                    Mathf.Min(y - margin, height - 1 - margin - y)) + jitter;
+
+                if (dEdge < 0f)
+                {
+                    pixels[y * width + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                float grain = Mathf.PerlinNoise(nx * 18f + 3.3f, ny * 24f + 7.1f);
+                float outerAlpha = Mathf.Clamp01(dEdge / 1.2f);
+                bool isOuterStroke = dEdge <= 3.6f;
+                bool isInnerStroke = dEdge >= 6.0f && dEdge <= 7.8f;
+
+                if ((isOuterStroke || isInnerStroke) && grain > 0.12f)
+                {
+                    float a = outerAlpha * (grain < 0.22f ? 0.65f : 0.96f);
+                    pixels[y * width + x] = new Color(sealColor.r, sealColor.g, sealColor.b, a);
+                }
+                else
+                {
+                    pixels[y * width + x] = new Color(paper.r, paper.g, paper.b, paper.a * outerAlpha);
+                }
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>
+    /// 竖向一笔墨线分隔纹理（用于胜利/落败结算中统计与奖励之间的分隔竖线）。
+    /// </summary>
+    public static Texture2D CreateVerticalInkDividerTexture(int width = 12, int height = 256, Color? colorOverride = null, float opacity = 0.85f)
+    {
+        width = Mathf.Max(6, width);
+        height = Mathf.Max(32, height);
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        var pixels = new Color32[width * height];
+        Color stroke = colorOverride ?? (Color)InkDeep32;
+
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            float t = 1f - ny;
+            float center = 0.5f + Mathf.Sin(t * Mathf.PI * 1.1f) * 0.05f
+                + (Mathf.PerlinNoise(2.4f, t * 6.5f) - 0.5f) * 0.07f;
+            float halfW = t < 0.05f
+                ? Mathf.Lerp(0.06f, 0.24f, t / 0.05f)
+                : t < 0.85f
+                    ? Mathf.Lerp(0.24f, 0.16f, (t - 0.05f) / 0.80f)
+                    : Mathf.Lerp(0.16f, 0.03f, (t - 0.85f) / 0.15f);
+
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                float dist = Mathf.Abs(nx - center);
+                float alpha = 0f;
+                if (t > 0.005f && t < 0.995f && dist < halfW * 1.35f)
+                {
+                    float core = Mathf.Clamp01(1f - dist / Mathf.Max(0.02f, halfW));
+                    float fiber = Mathf.PerlinNoise(nx * 24f + 1.9f, ny * 10f + 5.1f);
+                    alpha = Mathf.Pow(core, 0.72f) * (fiber > 0.18f ? 1f : 0.45f) * opacity;
+                }
+                pixels[y * width + x] = new Color(stroke.r, stroke.g, stroke.b, Mathf.Clamp01(alpha));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    /// <summary>
+    /// 中国风水墨结算奖励小图（0=古铜钱，1=丹药壶，2=武学卷轴，3=玄墨晶石，严格使用固定色板）。
+    /// </summary>
+    public static Sprite CreateResultRewardIconSprite(int kind, int size = 72)
+    {
+        size = Mathf.Max(48, size);
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+        Color ochre = new Color32(0x9C, 0x6B, 0x3C, 0xFF);
+        Color ochreLight = Color.Lerp(ochre, AgedPaper32, 0.42f);
+        Color ink = InkBlack32;
+        Color inkMid = InkMedium32;
+        Color inkPale = InkPale32;
+        Color verm = Vermillion32;
+
+        for (int y = 0; y < size; y++)
+        {
+            float cy = ((float)y / (size - 1) - 0.5f) * 2f;
+            for (int x = 0; x < size; x++)
+            {
+                float cx = ((float)x / (size - 1) - 0.5f) * 2f;
+                float r = Mathf.Sqrt(cx * cx + cy * cy);
+                float grain = (Mathf.PerlinNoise(cx * 5f + 4.1f, cy * 5f + 2.7f) - 0.5f) * 0.08f;
+                Color col = new Color(0f, 0f, 0f, 0f);
+
+                if (kind == 0)
+                {
+                    // 古铜钱（方孔圆钱）
+                    bool inHole = Mathf.Abs(cx) < 0.20f && Mathf.Abs(cy) < 0.20f;
+                    bool onHoleEdge = Mathf.Abs(cx) < 0.27f && Mathf.Abs(cy) < 0.27f && !inHole;
+                    if (r < 0.78f && !inHole)
+                    {
+                        if (r > 0.67f || onHoleEdge)
+                        {
+                            col = ink;
+                        }
+                        else if (r > 0.58f)
+                        {
+                            col = Color.Lerp(ochre, ink, 0.32f);
+                        }
+                        else
+                        {
+                            col = new Color(
+                                Mathf.Clamp01(ochreLight.r + grain),
+                                Mathf.Clamp01(ochreLight.g + grain * 0.9f),
+                                Mathf.Clamp01(ochreLight.b + grain * 0.8f),
+                                0.96f);
+                        }
+                    }
+                }
+                else if (kind == 1)
+                {
+                    // 丹药陶壶 + 朱砂红绳
+                    float bodyR = Mathf.Sqrt((cx * cx) / (0.58f * 0.58f) + ((cy + 0.16f) * (cy + 0.16f)) / (0.52f * 0.52f));
+                    bool inNeck = Mathf.Abs(cx) < 0.22f && cy >= 0.24f && cy <= 0.62f;
+                    bool inRim = Mathf.Abs(cx) < 0.30f && cy >= 0.56f && cy <= 0.72f;
+                    bool inCord = Mathf.Abs(cx) < 0.28f && cy >= 0.24f && cy <= 0.36f;
+                    if (inCord)
+                    {
+                        col = verm;
+                    }
+                    else if (bodyR < 1f || inNeck || inRim)
+                    {
+                        bool edge = (bodyR > 0.86f && !inNeck) || (inRim && (Mathf.Abs(cx) > 0.22f || cy > 0.65f));
+                        if (edge)
+                        {
+                            col = ink;
+                        }
+                        else
+                        {
+                            float shade = Mathf.Clamp01(0.55f - cx * 0.25f + grain);
+                            col = Color.Lerp(inkMid, ochreLight, shade);
+                            col.a = 0.96f;
+                        }
+                    }
+                }
+                else if (kind == 2)
+                {
+                    // 斜置武学卷轴 + 朱砂束带
+                    float rx = cx * 0.78f + cy * 0.62f;
+                    float ry = -cx * 0.62f + cy * 0.78f;
+                    bool inBody = Mathf.Abs(rx) < 0.74f && Mathf.Abs(ry) < 0.28f;
+                    bool inRibbon = Mathf.Abs(rx) < 0.11f && Mathf.Abs(ry) < 0.31f;
+                    if (inRibbon)
+                    {
+                        col = verm;
+                    }
+                    else if (inBody)
+                    {
+                        bool border = Mathf.Abs(rx) > 0.64f || Mathf.Abs(ry) > 0.21f;
+                        col = border ? ink : Color.Lerp(AgedPaper32, ochreLight, Mathf.Clamp01(0.35f + grain));
+                        col.a = 0.96f;
+                    }
+                }
+                else
+                {
+                    // 玄墨晶石（棱面墨石）
+                    float d = Mathf.Abs(cx) * 1.15f + Mathf.Abs(cy) * 0.85f;
+                    if (d < 0.76f)
+                    {
+                        if (d > 0.66f)
+                        {
+                            col = ink;
+                        }
+                        else
+                        {
+                            Color facet = cx < 0f
+                                ? (cy > 0f ? inkPale : inkMid)
+                                : (cy > 0f ? inkMid : InkDeep32);
+                            col = new Color(
+                                Mathf.Clamp01(facet.r + grain),
+                                Mathf.Clamp01(facet.g + grain),
+                                Mathf.Clamp01(facet.b + grain),
+                                0.96f);
+                        }
+                    }
+                }
+
+                pixels[y * size + x] = col;
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
     private static byte ClampByte(float value)
     {
         return (byte)Mathf.Clamp(Mathf.RoundToInt(value), 0, 255);
