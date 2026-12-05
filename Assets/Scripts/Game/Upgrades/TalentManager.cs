@@ -138,6 +138,16 @@ public class TalentManager : MonoBehaviour
     /// <summary>已花费天赋点总数</summary>
     public int TotalSpentPoints { get; private set; }
 
+    public void ReloadSavedTalents()
+    {
+        if (AllTalents.Count == 0)
+        {
+            InitializeTalents();
+        }
+
+        LoadFromPrefs();
+    }
+
     public float TotalLifestealPercent
     {
         get

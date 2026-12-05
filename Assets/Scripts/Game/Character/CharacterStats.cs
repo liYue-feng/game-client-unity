@@ -172,7 +172,7 @@ public class CharacterStats : MonoBehaviour
         }
 
         var inventory = Inventory.ExistingInstance;
-        var talents = TalentManager.GetActiveModifiers();
+        var talents = TalentModifierAccess.GetActiveModifiers();
         if (inventory != null)
         {
             attack += Mathf.RoundToInt(inventory.TotalAttackBonus);
@@ -219,7 +219,7 @@ public class CharacterStats : MonoBehaviour
             percent += inventory.TotalCooldownBonus;
         }
 
-        percent += TalentManager.GetActiveModifiers().CooldownReductionRate * 100f;
+        percent += TalentModifierAccess.GetActiveModifiers().CooldownReductionRate * 100f;
         return percent;
     }
 
@@ -417,7 +417,7 @@ public class CharacterStats : MonoBehaviour
             bonus += inventory.TotalSpeedBonus;
         }
 
-        bonus += TalentManager.GetActiveModifiers().MoveSpeedBonus;
+        bonus += TalentModifierAccess.GetActiveModifiers().MoveSpeedBonus;
         moveSpeed = 5f + bonus;
     }
 }
