@@ -2,16 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Game.Gameplay;
 using UnityEngine;
 
+public enum BattleAutoPlayStyle
+{
+    Perfect = 0,
+    Normal = 1
+}
+
 /// <summary>
-/// 回归用自动游玩：朝最近的活敌人移动、贴近后攻击、低血量冲刺。
+/// 回归用自动游玩。Perfect 贴近后稳定攻击；Normal 使用普通玩家参数。
 /// 不进入正式战斗搭建，只由 PlayMode 测试挂上。
 /// </summary>
 public sealed class BattleAutoPlayer : MonoBehaviour
 {
     public float playbackMultiplier = 4f;
     public float stallRealtimeSeconds = 40f;
+    public BattleAutoPlayStyle style = BattleAutoPlayStyle.Perfect;
+    public int randomSeed = 1;
 
     public bool Finished { get; private set; }
     public bool Stalled { get; private set; }
@@ -23,6 +32,10 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     public bool StyleRoundSucceeded { get; private set; }
     public string StyleRoundNote { get; private set; } = "未执行";
     public string Report { get; private set; } = string.Empty;
+    public int RemainingHp => _stats != null ? _stats.currentHp : 0;
+    public int MaxHp => _stats != null ? _stats.maxHp : 0;
+    public float ElapsedRealtime { get; private set; }
+    public float ElapsedGameTime { get; private set; }
 
     private CharacterStats _stats;
     private InputMediator _input;
@@ -31,9 +44,13 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     private BattleRunController _run;
     private BattleTimeController _time;
     private LevelUpUI _levelUp;
+    private float _startedRealtime;
+    private float _startedGameTime;
     private float _lastProgressRealtime;
+    private NormalPlayerBrain _normalBrain;
     private int _lastAlive = int.MinValue;
     private int _lastWave = int.MinValue;
+    private int _lastEnemyHp = int.MinValue;
     private readonly List<string> _errors = new List<string>();
     private float _nextDashRealtime;
     private int _levelUpCount;
@@ -82,7 +99,9 @@ public sealed class BattleAutoPlayer : MonoBehaviour
             NoteWave(Mathf.Max(0, _spawner.CurrentWaveIndex));
         }
 
-        _lastProgressRealtime = Time.realtimeSinceStartup;
+        _startedRealtime = Time.realtimeSinceStartup;
+        _startedGameTime = Time.time;
+        _lastProgressRealtime = _startedRealtime;
     }
 
     private void OnDestroy()
@@ -116,6 +135,71 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     }
 
     private ScriptedBattleInput SupplyInput()
+    {
+        if (style == BattleAutoPlayStyle.Normal)
+        {
+            return SupplyNormal();
+        }
+
+        return SupplyPerfect();
+    }
+
+    private ScriptedBattleInput SupplyNormal()
+    {
+        if (_normalBrain == null)
+        {
+            _normalBrain = new NormalPlayerBrain(randomSeed);
+        }
+
+        var input = new ScriptedBattleInput();
+        if (_stats == null || _stats.IsDead)
+        {
+            return input;
+        }
+
+        var enemy = FindNearestLivingEnemy();
+        if (enemy == null)
+        {
+            return input;
+        }
+
+        var command = _normalBrain.Decide(new AutoplaySense
+        {
+            HasThreat = true,
+            ThreatId = enemy.GetInstanceID(),
+            DeltaX = enemy.transform.position.x - _stats.transform.position.x,
+            DeltaY = enemy.transform.position.y - _stats.transform.position.y,
+            Stimulus = ClassifyStimulus(enemy),
+            Now = Time.time,
+            Swinging = IsSwinging()
+        });
+        input.Move = command.Move;
+        input.Attack = command.Attack;
+        input.Dash = command.Dash;
+        input.Parry = command.Parry;
+        return input;
+    }
+
+    private static AutoplayStimulus ClassifyStimulus(EnemyBase enemy)
+    {
+        if (enemy is Archer)
+        {
+            return AutoplayStimulus.Ranged;
+        }
+
+        if (enemy.CurrentAttackPhase != EnemyAttackPhase.Telegraph)
+        {
+            return AutoplayStimulus.Melee;
+        }
+
+        var plan = enemy.CurrentAttackPlan;
+        var wide = enemy is Boss
+            || plan.Shape == EnemyTelegraphShape.Circle
+            || (plan.Shape == EnemyTelegraphShape.Box && plan.Size.x >= 1.3f);
+        return wide ? AutoplayStimulus.WideTelegraph : AutoplayStimulus.MeleeTelegraph;
+    }
+
+    private ScriptedBattleInput SupplyPerfect()
     {
         var input = new ScriptedBattleInput();
         if (_stats == null || _stats.IsDead)
@@ -274,10 +358,13 @@ public sealed class BattleAutoPlayer : MonoBehaviour
 
         var alive = _spawner != null ? _spawner.AliveEnemyCount : 0;
         var wave = _spawner != null ? _spawner.CurrentWaveIndex : 0;
-        if (alive != _lastAlive || wave != _lastWave)
+        var nearest = FindNearestLivingEnemy();
+        var enemyHp = nearest != null ? nearest.hp : int.MinValue;
+        if (alive != _lastAlive || wave != _lastWave || enemyHp != _lastEnemyHp)
         {
             _lastAlive = alive;
             _lastWave = wave;
+            _lastEnemyHp = enemyHp;
             _lastProgressRealtime = Time.realtimeSinceStartup;
             NoteWave(wave);
         }
@@ -316,6 +403,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         }
 
         Finished = true;
+        ElapsedRealtime = Mathf.Max(0f, Time.realtimeSinceStartup - _startedRealtime);
+        ElapsedGameTime = Mathf.Max(0f, Time.time - _startedGameTime);
         if (_input != null)
         {
             _input.ScriptedInputSupplier = null;
@@ -341,6 +430,11 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     {
         var builder = new StringBuilder();
         builder.AppendLine("自动游玩结果: " + reason);
+        builder.AppendLine("机器人: " + (style == BattleAutoPlayStyle.Normal ? "普通" : "完美"));
+        builder.AppendLine("种子: " + randomSeed);
+        builder.AppendLine("关卡: " + Game.Gameplay.LevelRunContext.SelectedLevel);
+        builder.AppendLine("游戏用时: " + ElapsedGameTime.ToString("F1") + "s");
+        builder.AppendLine("墙钟: " + ElapsedRealtime.ToString("F1") + "s");
         builder.AppendLine("卡死: " + Stalled);
         builder.AppendLine("胜利: " + Victory);
         builder.AppendLine("玩家阵亡: " + PlayerDied + " 波次: " + DeathWaveNumber);

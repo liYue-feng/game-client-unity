@@ -1874,9 +1874,11 @@ namespace Game.Tests.PlayMode
                 "B2_TASK6_RED_WAVE_OBJECTIVE: BattleHUD must own exactly one WaveObjectiveView.");
             var view = views.Single();
             Assert.That(view.gameObject.activeInHierarchy, Is.True);
+            var totalWaves = (int)GetProperty(FindActiveSceneComponent("WaveSpawner"), "TotalWaves");
+            Assert.That(totalWaves, Is.GreaterThan(0));
             Assert.That(
                 ((UnityEngine.UI.Text)GetField(view, "waveText")).text,
-                Is.EqualTo("\u6ce2\u6b21 1/10"));
+                Is.EqualTo($"\u6ce2\u6b21 1/{totalWaves}"));
             Assert.That(
                 ((UnityEngine.UI.Text)GetField(view, "aliveText")).text,
                 Does.StartWith("\u5269\u4f59 "));
@@ -1933,12 +1935,14 @@ namespace Game.Tests.PlayMode
             bossRemovedEvent.AddEventHandler(spawner, bossRemoved);
             try
             {
+                var totalWaves = (int)GetProperty(spawner, "TotalWaves");
+                var waveToken = $"wave:0/{totalWaves}";
                 var firstWave = (IEnumerator)Invoke(spawner, "SpawnWaveCoroutine", 0);
                 Assert.That(firstWave.MoveNext(), Is.True);
-                Assert.That(_task6EventOrder.Count(item => item == "wave:0/10"), Is.EqualTo(1));
+                Assert.That(_task6EventOrder.Count(item => item == waveToken), Is.EqualTo(1));
                 Assert.That(_task6EventOrder.Count(item => item == "legacy:0"), Is.EqualTo(1));
                 var firstAliveIndex = _task6EventOrder.FindIndex(item => item.StartsWith("alive:"));
-                Assert.That(firstAliveIndex, Is.GreaterThan(_task6EventOrder.IndexOf("wave:0/10")));
+                Assert.That(firstAliveIndex, Is.GreaterThan(_task6EventOrder.IndexOf(waveToken)));
                 Assert.That(firstAliveIndex, Is.GreaterThan(_task6EventOrder.IndexOf("legacy:0")));
 
                 _task6EventOrder.Clear();
@@ -1953,7 +1957,10 @@ namespace Game.Tests.PlayMode
 
                 var baseline = (EnemyStatBaseline)GetProperty(firstBoss, "Baseline");
                 var expected = EnemyWaveScaling.Calculate(
-                    baseline,
+                    EnemyLevelScaling.Scale(baseline,
+                        (float)GetField(spawner, "levelHpScale"),
+                        (float)GetField(spawner, "levelDamageScale"),
+                        (float)GetField(spawner, "levelSpeedScale")),
                     2,
                     new EnemyWaveMultipliers(
                         (float)GetField(spawner, "enemyHpMultiplier"),

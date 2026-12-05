@@ -276,9 +276,9 @@ namespace Game.Tests.PlayMode
             Assert.That(resultPanel, Is.Not.Null);
             Assert.That(FindDescendant(gameOver.transform, "Title"), Is.Not.Null);
             var buttons = gameOver.GetComponentsInChildren<Button>(true);
-            Assert.That(buttons, Has.Length.EqualTo(3));
+            Assert.That(buttons, Has.Length.EqualTo(4));
             Assert.That(buttons.Select(button => button.gameObject.name),
-                Is.EquivalentTo(new[] { "BtnRestart", "BtnMainMenu", "BtnRetry" }));
+                Is.EquivalentTo(new[] { "BtnRestart", "BtnMainMenu", "BtnRetry", "BtnNextLevel" }));
             var panelRect = resultPanel.GetComponent<RectTransform>();
             Assert.That(panelRect.rect.size, Is.EqualTo(new Vector2(600f, 500f)));
             var panelImage = resultPanel.GetComponents<RawImage>().Single();

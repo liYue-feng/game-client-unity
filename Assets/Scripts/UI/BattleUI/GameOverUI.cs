@@ -9,6 +9,7 @@ public class GameOverUI : MonoBehaviour
     public static GameOverUI Instance { get; private set; }
 
     public event Action OnRestart;
+    public event Action OnNextLevel;
     public event Action OnBackToMenu;
     public event Func<bool> OnRetry;
 
@@ -20,8 +21,11 @@ public class GameOverUI : MonoBehaviour
     private Text _statusText;
     private Text _rewardText;
     private Button _restartButton;
+    private Button _nextButton;
     private Button _menuButton;
     private Button _retryButton;
+    private bool _victory;
+    private bool _hasNext;
 
     public BattleSettlementState SettlementState { get; private set; }
 
@@ -49,6 +53,9 @@ public class GameOverUI : MonoBehaviour
 
     public void DisplayGameOver(bool victory, CombatResultData data = null)
     {
+        _victory = victory;
+        var level = data != null && data.dungeonLevel > 0 ? data.dungeonLevel : LevelRunContext.SelectedLevel;
+        _hasNext = victory && LevelAccess.HasFollowingLevel(level);
         if (_canvasRoot == null)
         {
             Build(data);
@@ -119,19 +126,26 @@ public class GameOverUI : MonoBehaviour
         _rewardText.rectTransform.sizeDelta = new Vector2(500, 40);
         _rewardText.color = new Color(0.45f, 0.12f, 0.1f, 1f);
 
+        _nextButton = CreateInkButton(
+            panel.transform,
+            "BtnNextLevel",
+            "\u4e0b\u4e00\u5173",
+            () => OnNextLevel?.Invoke(),
+            new Vector2(-184, -200));
         _restartButton = CreateInkButton(
             panel.transform,
             "BtnRestart",
-            "\u518d\u6765\u4e00\u5c40",
+            "\u91cd\u8bd5\u672c\u5173",
             () => OnRestart?.Invoke(),
-            new Vector2(-130, -205));
+            new Vector2(0, -200));
         _menuButton = CreateInkButton(
             panel.transform,
             "BtnMainMenu",
-            "\u8fd4\u56de\u4e3b\u83dc\u5355",
+            "\u8fd4\u56de",
             () => OnBackToMenu?.Invoke(),
-            new Vector2(130, -205));
-        _retryButton = CreateInkButton(panel.transform, "BtnRetry", "\u91cd\u8bd5", RetrySettlement, new Vector2(0, -205));
+            new Vector2(184, -200));
+        _retryButton = CreateInkButton(panel.transform, "BtnRetry", "\u91cd\u8bd5", RetrySettlement, new Vector2(0, -200));
+        _nextButton.gameObject.SetActive(false);
     }
 
     private Texture2D MakeOverlayTexture(int width, int height)
@@ -211,7 +225,7 @@ public class GameOverUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(240, 60);
+        rect.sizeDelta = new Vector2(160, 56);
         var background = buttonObject.AddComponent<Image>();
         background.color = new Color(0.96f, 0.94f, 0.91f, 1f);
         var button = buttonObject.AddComponent<Button>();
@@ -223,7 +237,7 @@ public class GameOverUI : MonoBehaviour
         var labelText = labelObject.AddComponent<Text>();
         labelText.text = label;
         labelText.font = _font;
-        labelText.fontSize = 28;
+        labelText.fontSize = 24;
         labelText.alignment = TextAnchor.MiddleCenter;
         labelText.color = new Color(0.1f, 0.1f, 0.1f, 1f);
         labelText.raycastTarget = false;
@@ -240,14 +254,31 @@ public class GameOverUI : MonoBehaviour
         SettlementState = state;
         var saved = state == BattleSettlementState.Saved;
         var failed = state == BattleSettlementState.Failed;
+        var showPrimary = !failed;
         _restartButton.interactable = saved;
         _menuButton.interactable = saved;
-        _restartButton.gameObject.SetActive(!failed);
-        _menuButton.gameObject.SetActive(!failed);
+        _nextButton.interactable = saved;
+        _restartButton.gameObject.SetActive(showPrimary);
+        _menuButton.gameObject.SetActive(showPrimary);
+        _nextButton.gameObject.SetActive(showPrimary && _victory && _hasNext);
         _retryButton.gameObject.SetActive(failed);
         _retryButton.interactable = failed;
+        PlaceAction(_nextButton, -184f);
+        PlaceAction(_restartButton, _nextButton.gameObject.activeSelf ? 0f : -120f);
+        PlaceAction(_menuButton, _nextButton.gameObject.activeSelf ? 184f : 120f);
+        PlaceAction(_retryButton, 0f);
         _statusText.text = saved ? "\u7ed3\u7b97\u5b8c\u6210" : failed ? "\u7ed3\u7b97\u5931\u8d25" : "\u7ed3\u7b97\u4e2d";
         _rewardText.text = saved ? $"\u91d1\u5e01 {result.RewardGold}  \u7ecf\u9a8c {result.RewardExp}" : string.Empty;
+    }
+
+    private static void PlaceAction(Button button, float x)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        button.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, -200f);
     }
 
     private void RetrySettlement()
@@ -261,6 +292,7 @@ public class GameOverUI : MonoBehaviour
     private void OnDestroy()
     {
         OnRestart = null;
+        OnNextLevel = null;
         OnBackToMenu = null;
         OnRetry = null;
         if (_overlayTexture != null)

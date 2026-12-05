@@ -31,6 +31,7 @@ namespace Game.Tests.PlayMode
             }
 
             FindSceneObjects("BtnStart").Single().GetComponent<Button>().onClick.Invoke();
+            FindSceneObjects("LevelButton_1").Single().GetComponent<Button>().onClick.Invoke();
             yield return WaitForScene("BattleScene");
 
             var transition = GameObject.Find("[SceneTransitionManager]")?.GetComponent("SceneTransitionManager");

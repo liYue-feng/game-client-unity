@@ -91,6 +91,7 @@ public class BattleSceneSetup : MonoBehaviour
         CreateGameOverUI();
         CreateBattleRunController();
         CreateHUD();
+        CreateBattlePresentation();
         CreateInventoryUI();
         CreatePauseMenu();
         SetupEffectListeners();
@@ -420,7 +421,17 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void ConfigureWaves()
     {
-        _waveSpawner.waves = BattleWaveCatalog.CreateDefaultCampaign();
+        var catalog = LevelCatalog.LoadProduction();
+        var level = catalog.Find(LevelRunContext.SelectedLevel) ?? catalog.Find(catalog.FirstLevel);
+        _waveSpawner.ApplyLevel(level);
+    }
+
+    private void CreateBattlePresentation()
+    {
+        var touchObject = new GameObject("[InkTouchControls]");
+        touchObject.AddComponent<InkTouchControls>();
+        var tutorialObject = new GameObject("[TutorialPresenter]");
+        tutorialObject.AddComponent<TutorialPresenter>();
     }
 
     private void HandleWaveCleared(int waveIndex)
@@ -463,6 +474,7 @@ public class BattleSceneSetup : MonoBehaviour
         return new CombatResultData
         {
             killCount = _killCount,
+            dungeonLevel = _waveSpawner != null ? _waveSpawner.ActiveDungeonLevel : LevelRunContext.SelectedLevel,
             expGained = stats.currentExp + stats.ExpToNextLevel * (stats.level - 1),
             maxCombo = 0,
             survivalTime = Mathf.RoundToInt(Time.time - _startTime),

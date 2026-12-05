@@ -20,7 +20,7 @@ namespace Game.Online
             return new CombatResultReq
             {
                 RunId = Guid.NewGuid().ToString("N"),
-                DungeonLevel = 1,
+                DungeonLevel = LevelProgressRules.ReportedDungeonLevel(data.dungeonLevel),
                 Score = Math.Max(0, data.killCount) * 100L,
                 Kills = Math.Max(0, data.killCount),
                 SurvivalTime = Math.Max(0, data.survivalTime),
