@@ -58,6 +58,11 @@ public class GameOverUI : MonoBehaviour
         _resultText.color = victory
             ? new Color(0.65f, 0.15f, 0.15f)
             : new Color(0.1f, 0.1f, 0.1f);
+        if (victory)
+        {
+            AudioManager.PlaySfxIfReady("victory");
+        }
+
         _canvasRoot.SetActive(true);
         SetSettlementState(BattleSettlementState.Pending, null);
     }
@@ -237,6 +242,7 @@ public class GameOverUI : MonoBehaviour
 
     private void SetSettlementState(BattleSettlementState state, BattleSettlementResult result)
     {
+        var previous = SettlementState;
         SettlementState = state;
         var saved = state == BattleSettlementState.Saved;
         var failed = state == BattleSettlementState.Failed;
@@ -248,6 +254,10 @@ public class GameOverUI : MonoBehaviour
         _retryButton.interactable = failed;
         _statusText.text = saved ? "\u7ed3\u7b97\u5b8c\u6210" : failed ? "\u7ed3\u7b97\u5931\u8d25" : "\u7ed3\u7b97\u4e2d";
         _rewardText.text = saved ? $"\u91d1\u5e01 {result.RewardGold}  \u7ecf\u9a8c {result.RewardExp}" : string.Empty;
+        if (saved && previous != BattleSettlementState.Saved && result.RewardGold > 0)
+        {
+            AudioManager.PlaySfxIfReady("ui_coin");
+        }
     }
 
     private void RetrySettlement()

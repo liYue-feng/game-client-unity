@@ -33,6 +33,8 @@ public sealed class MenuSceneSetup : MonoBehaviour
             return;
         }
 
+        AudioManager.PlayIfReady(BgmCueState.Menu);
+
         var menuUis = GetComponents<MainMenuUI>();
         if (menuUis.Length == 0)
         {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using Game.Core;
 
@@ -10,15 +11,8 @@ using Game.Core;
 /// 1. Resources/Sounds/*.wav （小森平免费音效库，免费可商用）
 /// 2. 程序化生成占位音效（正弦波/噪声）
 ///
-/// 下载小森平音效:
-///   bash download_sounds.sh  查看下载指引
-///   主页: https://taira-komori.net/freesounden.html
-///   下载后放入 Assets/Resources/Sounds/ 即可自动加载
-///
-/// 生成国风BGM推荐用 MiniMax Music 2.6（免费500次/天）:
-///   主菜单: 古琴独奏，悠远空灵，水墨画意境
-///   战斗:   密集鼓点+琵琶扫弦，紧张急促
-///   Boss:   大鼓重击+唢呐高亢，黑暗压迫
+/// 正式素材由 tools/audio/generate_ink_audio.py 按固定种子合成，
+/// 登记见 Assets/Resources/Sounds/CREDITS.md。缺失文件仍退回下方占位音。
 /// </summary>
 public class AudioManager : MonoBehaviour, IGameService
 {
@@ -38,12 +32,28 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public string ServiceName => nameof(AudioManager);
 
+    public const string MasterVolumePrefKey = "audio_master";
+    public const string BgmVolumePrefKey = "audio_bgm";
+    public const string SfxVolumePrefKey = "audio_sfx";
+
     [Header("音量")]
     [Range(0f, 1f)] public float masterVolume = 0.8f;
     [Range(0f, 1f)] public float bgmVolume = 0.6f;
     [Range(0f, 1f)] public float sfxVolume = 0.8f;
 
-    private AudioSource _bgmSource;
+    private AudioSource _bgmA;
+    private AudioSource _bgmB;
+    private AudioSource _bgmActive;
+    private AudioSource _bgmIncoming;
+    private readonly BgmCueState _cues = new BgmCueState();
+    private WaveSpawner _battleSpawner;
+    private bool _watchBattleSpawner;
+    private bool _sceneHooksRegistered;
+    private string _currentBgmKey;
+    private string _targetBgmKey;
+    private float _fadeDuration;
+    private float _fadeElapsed;
+    private bool _fading;
     private readonly Queue<AudioSource> _sfxPool = new Queue<AudioSource>();
     private const int MaxSfxSources = 16;
     private const string SoundsResourcePath = "Sounds";
@@ -58,6 +68,35 @@ public class AudioManager : MonoBehaviour, IGameService
 
     /// <summary>已加载的clip名称列表</summary>
     public IReadOnlyCollection<string> LoadedClipNames => _clips.Keys;
+
+    /// <summary>最近一次请求的 BGM key。淡入过程中就已经是目标曲，而不是仍在淡出的那首。</summary>
+    public string RequestedBgmKey => _targetBgmKey;
+
+    public bool IsBgmCrossfading => _fading;
+
+    public BgmCueState Cues => _cues;
+
+    /// <summary>服务未安装时静默跳过，避免 UI 在测试里打出缺失日志。只用于 BGM。</summary>
+    public static void PlayIfReady(string clipName)
+    {
+        if (_instance == null || string.IsNullOrEmpty(clipName))
+        {
+            return;
+        }
+
+        _instance.PlayBGM(clipName);
+    }
+
+    /// <summary>服务未安装时静默跳过。不要走 Instance 属性，那个属性在未安装时会打错误日志。</summary>
+    public static void PlaySfxIfReady(string clipName)
+    {
+        if (_instance == null || string.IsNullOrEmpty(clipName))
+        {
+            return;
+        }
+
+        _instance.PlaySFX(clipName);
+    }
 
     private void Awake()
     {
@@ -91,20 +130,21 @@ public class AudioManager : MonoBehaviour, IGameService
         _initializing = true;
         try
         {
-            _bgmSource = gameObject.AddComponent<AudioSource>();
-            _bgmSource.loop = true;
-            _bgmSource.playOnAwake = false;
-            _bgmSource.volume = bgmVolume * masterVolume;
+            ApplySavedVolumes();
+            _bgmA = CreateBgmSource();
+            _bgmB = CreateBgmSource();
 
             for (int i = 0; i < MaxSfxSources; i++)
             {
                 var src = gameObject.AddComponent<AudioSource>();
                 src.loop = false;
                 src.playOnAwake = false;
+                src.spatialBlend = 0f;
                 _sfxPool.Enqueue(src);
             }
 
             LoadAllSounds();
+            RegisterSceneHooks();
             _initialized = true;
         }
         catch
@@ -125,12 +165,15 @@ public class AudioManager : MonoBehaviour, IGameService
 
     private void CleanupRuntimeState()
     {
-        if (_bgmSource != null)
-        {
-            _bgmSource.Stop();
-            _bgmSource.clip = null;
-            DestroyUnityObject(_bgmSource);
-        }
+        _fading = false;
+        _bgmIncoming = null;
+        _bgmActive = null;
+        _currentBgmKey = null;
+        _targetBgmKey = null;
+        DestroyBgmSource(ref _bgmA);
+        DestroyBgmSource(ref _bgmB);
+        DetachBattleSpawner();
+        UnregisterSceneHooks();
 
         foreach (var source in _sfxPool)
         {
@@ -154,8 +197,46 @@ public class AudioManager : MonoBehaviour, IGameService
         _clips.Clear();
         _loadedFromResources.Clear();
         _generatedRuntimeClips.Clear();
-        _bgmSource = null;
         _initialized = false;
+    }
+
+    private void Update()
+    {
+        TickBgmFade(Time.unscaledDeltaTime);
+        if (_watchBattleSpawner && _battleSpawner == null)
+        {
+            TryBindBattleSpawner();
+        }
+    }
+
+    private AudioSource CreateBgmSource()
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.loop = true;
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.volume = bgmVolume * masterVolume;
+        return source;
+    }
+
+    private void DestroyBgmSource(ref AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        source.Stop();
+        source.clip = null;
+        DestroyUnityObject(source);
+        source = null;
+    }
+
+    private void ApplySavedVolumes()
+    {
+        masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumePrefKey, masterVolume));
+        bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BgmVolumePrefKey, bgmVolume));
+        sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePrefKey, sfxVolume));
     }
 
     private static void DestroyUnityObject(Object obj)
@@ -215,7 +296,7 @@ public class AudioManager : MonoBehaviour, IGameService
         Debug.Log($"[AudioManager] 音效加载完成: {realCount}/{totalCount} 来自Resources, {totalCount - realCount} 使用占位音效");
         if (realCount == 0)
         {
-            Debug.Log("[AudioManager] 提示: 运行 bash download_sounds.sh 查看下载真实音效的指引");
+            Debug.Log("[AudioManager] 提示: 运行 python tools/audio/generate_ink_audio.py 重新生成本地音效");
         }
     }
 
@@ -280,22 +361,231 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void PlayBGM(string clipName)
     {
-        if (_bgmSource == null || string.IsNullOrEmpty(clipName)) return;
-        if (_clips.TryGetValue(clipName, out var clip))
+        PlayBGM(clipName, BgmCueState.DefaultCrossfadeSeconds);
+    }
+
+    public void PlayBGM(string clipName, float fadeSeconds)
+    {
+        if (clipName == BgmCueState.Menu)
         {
-            if (_bgmSource.clip == clip && _bgmSource.isPlaying) return;
-            _bgmSource.clip = clip;
-            _bgmSource.volume = bgmVolume * masterVolume;
-            _bgmSource.Play();
+            _cues.EnterMenu();
+        }
+        else if (clipName == BgmCueState.Battle)
+        {
+            _cues.EnterBattle();
+        }
+
+        if (_bgmA == null || string.IsNullOrEmpty(clipName)) return;
+        if (!_clips.TryGetValue(clipName, out var clip) || clip == null) return;
+        if (_targetBgmKey == clipName && (_fading || (_bgmActive != null && _bgmActive.clip != null)))
+        {
+            return;
+        }
+
+        if (_fading)
+        {
+            FinishFadeImmediate();
+        }
+
+        fadeSeconds = Mathf.Max(0f, fadeSeconds);
+        var incoming = _bgmActive == _bgmA ? _bgmB : _bgmA;
+        var gain = bgmVolume * masterVolume;
+        var canFade = fadeSeconds > 0.0001f && _bgmActive != null && _bgmActive.clip != null && _bgmActive != incoming;
+        if (!canFade)
+        {
+            StopAndClear(_bgmActive);
+            if (_bgmActive != null && _bgmActive != incoming)
+            {
+                _bgmActive.clip = null;
+            }
+
+            incoming.clip = clip;
+            incoming.loop = true;
+            incoming.volume = gain;
+            incoming.Play();
+            _bgmActive = incoming;
+            _bgmIncoming = null;
+            _currentBgmKey = clipName;
+            _targetBgmKey = clipName;
+            _fading = false;
+            return;
+        }
+
+        incoming.clip = clip;
+        incoming.loop = true;
+        incoming.volume = 0f;
+        incoming.Play();
+        _bgmIncoming = incoming;
+        _targetBgmKey = clipName;
+        _fadeDuration = fadeSeconds;
+        _fadeElapsed = 0f;
+        _fading = true;
+    }
+
+    public void TickBgmFade(float deltaTime)
+    {
+        if (!_fading || _bgmActive == null || _bgmIncoming == null)
+        {
+            return;
+        }
+
+        _fadeElapsed += Mathf.Max(0f, deltaTime);
+        var t = _fadeDuration <= 0f ? 1f : Mathf.Clamp01(_fadeElapsed / _fadeDuration);
+        var gain = bgmVolume * masterVolume;
+        _bgmActive.volume = gain * Mathf.Cos(t * Mathf.PI * 0.5f);
+        _bgmIncoming.volume = gain * Mathf.Sin(t * Mathf.PI * 0.5f);
+        if (t < 1f)
+        {
+            return;
+        }
+
+        FinishFadeImmediate();
+    }
+
+    public void NotifyBossSpawned()
+    {
+        PlayBGM(_cues.NotifyBossSpawned());
+    }
+
+    public void NotifyBossRemoved(bool battleSceneActive)
+    {
+        var cue = _cues.NotifyBossRemoved();
+        if (battleSceneActive)
+        {
+            PlayBGM(cue);
         }
     }
 
     public void StopBGM()
     {
-        if (_bgmSource != null)
+        _fading = false;
+        _bgmIncoming = null;
+        StopAndClear(_bgmA);
+        StopAndClear(_bgmB);
+        _bgmActive = null;
+        _currentBgmKey = null;
+        _targetBgmKey = null;
+    }
+
+    private void FinishFadeImmediate()
+    {
+        if (_bgmIncoming != null)
         {
-            _bgmSource.Stop();
+            StopAndClear(_bgmActive);
+            _bgmActive = _bgmIncoming;
+            _bgmActive.volume = bgmVolume * masterVolume;
+            _currentBgmKey = _targetBgmKey;
         }
+
+        _bgmIncoming = null;
+        _fading = false;
+    }
+
+    private void ApplyIdleBgmGain()
+    {
+        if (_fading || _bgmActive == null)
+        {
+            return;
+        }
+
+        _bgmActive.volume = bgmVolume * masterVolume;
+    }
+
+    private static void StopAndClear(AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        source.Stop();
+        source.clip = null;
+    }
+
+    private void RegisterSceneHooks()
+    {
+        if (_sceneHooksRegistered)
+        {
+            return;
+        }
+
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+        SceneManager.sceneUnloaded += HandleSceneUnloaded;
+        _sceneHooksRegistered = true;
+        if (SceneManager.GetActiveScene().name == "BattleScene")
+        {
+            _watchBattleSpawner = true;
+        }
+    }
+
+    private void UnregisterSceneHooks()
+    {
+        if (!_sceneHooksRegistered)
+        {
+            return;
+        }
+
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+        _sceneHooksRegistered = false;
+        _watchBattleSpawner = false;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        DetachBattleSpawner();
+        _watchBattleSpawner = scene.name == "BattleScene";
+    }
+
+    private void HandleSceneUnloaded(Scene scene)
+    {
+        if (scene.name == "BattleScene")
+        {
+            DetachBattleSpawner();
+            _watchBattleSpawner = false;
+        }
+    }
+
+    private void TryBindBattleSpawner()
+    {
+        var spawner = FindObjectOfType<WaveSpawner>();
+        if (spawner == null)
+        {
+            return;
+        }
+
+        _battleSpawner = spawner;
+        _cues.ClearBosses();
+        _battleSpawner.OnBossSpawned += HandleBossSpawned;
+        _battleSpawner.OnBossRemoved += HandleBossRemoved;
+        _watchBattleSpawner = false;
+    }
+
+    private void DetachBattleSpawner()
+    {
+        if (_battleSpawner != null)
+        {
+            _battleSpawner.OnBossSpawned -= HandleBossSpawned;
+            _battleSpawner.OnBossRemoved -= HandleBossRemoved;
+        }
+
+        _battleSpawner = null;
+        _cues.ClearBosses();
+    }
+
+    private void HandleBossSpawned(Boss boss)
+    {
+        if (boss == null)
+        {
+            return;
+        }
+
+        NotifyBossSpawned();
+    }
+
+    private void HandleBossRemoved(Boss boss)
+    {
+        NotifyBossRemoved(SceneManager.GetActiveScene().name == "BattleScene");
     }
 
     // ========== SFX ==========
@@ -331,19 +621,13 @@ public class AudioManager : MonoBehaviour, IGameService
     public void SetMasterVolume(float v)
     {
         masterVolume = Mathf.Clamp01(v);
-        if (_bgmSource != null)
-        {
-            _bgmSource.volume = bgmVolume * masterVolume;
-        }
+        ApplyIdleBgmGain();
     }
 
     public void SetBgmVolume(float v)
     {
         bgmVolume = Mathf.Clamp01(v);
-        if (_bgmSource != null)
-        {
-            _bgmSource.volume = bgmVolume * masterVolume;
-        }
+        ApplyIdleBgmGain();
     }
 
     public void SetSfxVolume(float v)
