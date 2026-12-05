@@ -33,8 +33,9 @@ namespace Game.Tests.PlayMode
             Assert.That(archer, Is.SameAs(archerResource));
             Assert.That(elite, Is.SameAs(eliteResource));
             Assert.That(archer, Is.Not.SameAs(elite));
-            AssertSpriteContract(archer, CombatArtMetrics.NormalCell, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit, "Archer");
-            AssertSpriteContract(elite, CombatArtMetrics.LargeCell, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit, "Elite");
+            // PlayMode assembly cannot reference Assembly-CSharp. Assert the shipped dimensions independently.
+            AssertSpriteContract(archer, 256, 256, 256f, "Archer");
+            AssertSpriteContract(elite, 384, 384, 256f, "Elite");
 
             AssertRenderedInsideViewport(archer, "Archer");
             AssertRenderedInsideViewport(elite, "Elite");
