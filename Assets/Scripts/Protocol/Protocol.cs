@@ -100,5 +100,8 @@ namespace Game.Protocol
         public const int CombatConfigNotFound   = 50003; // 战斗配置不存在
         public const int CombatStyleLocked      = 50004; // 流派未解锁
         public const int CombatInsufficientGold = 50005; // 金币不足
+
+        // 支付模块错误
+        public const int PaymentUnavailable     = 60001; // 支付已禁用或不可用
     }
 }

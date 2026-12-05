@@ -179,13 +179,17 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         PublishWaveStarted(waveIndex);
         var wave = waves[waveIndex];
 
-        foreach (var entry in wave.enemies)
+        if (wave != null && wave.enemies != null)
         {
-            for (int i = 0; i < entry.count; i++)
+            foreach (var entry in wave.enemies)
             {
-                if (_disposed) yield break;
-                SpawnEnemy(entry);
-                yield return new WaitForSeconds(wave.spawnDelay);
+                if (entry == null) continue;
+                for (int i = 0; i < entry.count; i++)
+                {
+                    if (_disposed) yield break;
+                    SpawnEnemy(entry);
+                    yield return new WaitForSeconds(wave.spawnDelay);
+                }
             }
         }
 

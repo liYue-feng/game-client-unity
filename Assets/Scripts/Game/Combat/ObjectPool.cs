@@ -30,6 +30,8 @@ public class ObjectPool : MonoBehaviour
 
     /// <summary>池存储：Key -> 可用对象队列</summary>
     private Dictionary<string, Queue<GameObject>> _pools = new Dictionary<string, Queue<GameObject>>();
+    /// <summary>池中对象去重集合，防止同一对象重复归还</summary>
+    private Dictionary<string, HashSet<GameObject>> _pooledSet = new Dictionary<string, HashSet<GameObject>>();
     /// <summary>工厂方法：Key -> 创建函数</summary>
     private Dictionary<string, System.Func<GameObject>> _factories = new Dictionary<string, System.Func<GameObject>>();
     /// <summary>池根节点</summary>
@@ -62,6 +64,7 @@ public class ObjectPool : MonoBehaviour
         _factories[key] = factory;
         _poolRoots[key] = root.transform;
         _pools[key] = new Queue<GameObject>();
+        _pooledSet[key] = new HashSet<GameObject>();
 
         // 预分配
         for (int i = 0; i < initialCount; i++)
@@ -71,6 +74,7 @@ public class ObjectPool : MonoBehaviour
             obj.transform.SetParent(root.transform);
             obj.SetActive(false);
             _pools[key].Enqueue(obj);
+            _pooledSet[key].Add(obj);
         }
 
         return true;
@@ -87,14 +91,23 @@ public class ObjectPool : MonoBehaviour
             return null;
         }
 
-        GameObject obj;
-        if (_pools[key].Count > 0)
+        GameObject obj = null;
+        var queue = _pools[key];
+        var set = _pooledSet[key];
+        while (queue.Count > 0)
         {
-            obj = _pools[key].Dequeue();
+            var candidate = queue.Dequeue();
+            set.Remove(candidate);
+            if (candidate != null)
+            {
+                obj = candidate;
+                break;
+            }
         }
-        else
+
+        if (obj == null)
         {
-            // 池耗尽，动态扩容
+            // 池耗尽或残留对象已被销毁，动态扩容
             obj = _factories[key]();
             obj.transform.SetParent(_poolRoots[key]);
         }
@@ -108,9 +121,15 @@ public class ObjectPool : MonoBehaviour
     /// </summary>
     public void Return(string key, GameObject obj)
     {
+        if (obj == null) return;
         if (!_pools.ContainsKey(key))
         {
             Destroy(obj);
+            return;
+        }
+
+        if (!_pooledSet[key].Add(obj))
+        {
             return;
         }
 
@@ -133,15 +152,29 @@ public class ObjectPool : MonoBehaviour
 
         while (_pools[key].Count > 0)
         {
-            Destroy(_pools[key].Dequeue());
+            var item = _pools[key].Dequeue();
+            if (item != null) DestroyPoolObject(item);
         }
         _pools.Remove(key);
+        _pooledSet.Remove(key);
         _factories.Remove(key);
 
         if (_poolRoots.TryGetValue(key, out var root))
         {
-            Destroy(root.gameObject);
+            if (root != null) DestroyPoolObject(root.gameObject);
             _poolRoots.Remove(key);
+        }
+    }
+
+    private static void DestroyPoolObject(Object obj)
+    {
+        if (Application.isPlaying)
+        {
+            Destroy(obj);
+        }
+        else
+        {
+            DestroyImmediate(obj);
         }
     }
 
@@ -178,6 +211,7 @@ public class ObjectPool : MonoBehaviour
             obj.transform.SetParent(root);
             obj.SetActive(false);
             _pools[key].Enqueue(obj);
+            _pooledSet[key].Add(obj);
         }
     }
 
@@ -195,6 +229,7 @@ public class ObjectPool : MonoBehaviour
     private void OnDestroy()
     {
         _pools.Clear();
+        _pooledSet.Clear();
         _factories.Clear();
         _poolRoots.Clear();
         if (_instance == this)

@@ -64,7 +64,7 @@ public class Inventory : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[Inventory]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying) DontDestroyOnLoad(go);
                 _instance = go.AddComponent<Inventory>();
             }
             return _instance;
@@ -101,7 +101,7 @@ public class Inventory : MonoBehaviour
             return;
         }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
     }
 
     /// <summary>添加或升级道具</summary>
@@ -166,9 +166,10 @@ public class Inventory : MonoBehaviour
             compPerLevel = compPer
         };
 
-        Items[Count] = item;
-        OnItemChanged?.Invoke(Count, item);
+        int slotIndex = Count;
+        Items[slotIndex] = item;
         Count++;
+        OnItemChanged?.Invoke(slotIndex, item);
         Debug.Log($"[Inventory] 获得新道具: {displayName}");
         return true;
     }

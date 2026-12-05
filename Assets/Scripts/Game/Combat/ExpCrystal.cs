@@ -25,7 +25,8 @@ public class ExpCrystal : MonoBehaviour
     private Transform _player;
     private CharacterStats _playerStats;
     private bool _isAttracted;
-    private bool _isCollecting;
+    private bool _isAccelerating;
+    private bool _collected;
     private float _speed;
     private Rigidbody2D _rb;
 
@@ -57,8 +58,7 @@ public class ExpCrystal : MonoBehaviour
 
     private void Update()
     {
-        if (_player == null) return;
-        if (_isCollecting) return;
+        if (_collected || _player == null) return;
 
         float dist = Vector2.Distance(transform.position, _player.position);
 
@@ -69,8 +69,8 @@ public class ExpCrystal : MonoBehaviour
             StartCoroutine(AttractionPhases());
         }
 
-        // 阶段2：加速吸引
-        if (_isAttracted)
+        // 阶段2：加速吸引飞向玩家
+        if (_isAccelerating)
         {
             _speed += attractAcceleration * Time.deltaTime;
             _speed = Mathf.Min(_speed, 20f);
@@ -89,14 +89,14 @@ public class ExpCrystal : MonoBehaviour
         }
 
         // 0.4 秒后进入阶段2（加速吸引）
-        yield return new WaitForSecondsRealtime(0.4f);
-        _isCollecting = true;
+        yield return new WaitForSeconds(0.4f);
+        _isAccelerating = true;
     }
 
     private IEnumerator SafetyTimeout(float delay)
     {
         yield return new WaitForSeconds(delay);
-        if (this != null && gameObject != null)
+        if (this != null && gameObject != null && !_collected)
         {
             ForceCollect();
         }
@@ -104,7 +104,7 @@ public class ExpCrystal : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (_isCollecting || _player == null) return;
+        if (_collected || _player == null) return;
         if (other.CompareTag("Player") || other.gameObject == _player.gameObject)
         {
             Collect();
@@ -113,7 +113,7 @@ public class ExpCrystal : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (!_isCollecting || _player == null) return;
+        if (_collected || _player == null) return;
         if (other.CompareTag("Player") || other.gameObject == _player.gameObject)
         {
             Collect();
@@ -122,6 +122,8 @@ public class ExpCrystal : MonoBehaviour
 
     private void Collect()
     {
+        if (_collected) return;
+        _collected = true;
         if (_playerStats != null)
         {
             int exp = expValue;
@@ -130,12 +132,14 @@ public class ExpCrystal : MonoBehaviour
             exp = Mathf.RoundToInt(exp * expMult);
             _playerStats.AddExp(exp);
         }
-        AudioManager.Instance.PlaySFX("exp_pickup");
+        AudioManager.Instance?.PlaySFX("exp_pickup");
         Destroy(gameObject);
     }
 
     private void ForceCollect()
     {
+        if (_collected) return;
+        _collected = true;
         if (_playerStats != null)
         {
             int exp = expValue;

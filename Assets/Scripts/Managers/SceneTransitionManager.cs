@@ -122,6 +122,15 @@ public class SceneTransitionManager : MonoBehaviour, IGameService
 
         // 阶段2: 加载场景
         var asyncOp = SceneManager.LoadSceneAsync(_targetScene);
+        if (asyncOp == null)
+        {
+            Debug.LogError($"[SceneTransition] 无法加载场景: {_targetScene}");
+            yield return StartCoroutine(FadeInk(1f, 0f));
+            _isTransitioning = false;
+            _onComplete = null;
+            yield break;
+        }
+
         asyncOp.allowSceneActivation = false;
 
         // 等场景加载完成
@@ -129,6 +138,8 @@ public class SceneTransitionManager : MonoBehaviour, IGameService
             yield return null;
 
         asyncOp.allowSceneActivation = true;
+        while (!asyncOp.isDone)
+            yield return null;
 
         // 阶段3: 墨色淡出
         yield return StartCoroutine(FadeInk(1f, 0f));
@@ -170,7 +181,12 @@ public class SceneTransitionManager : MonoBehaviour, IGameService
     Texture2D MakeInkOverlay(int w, int h)
     {
         var tex = new Texture2D(w, h);
-        tex.SetPixel(0, 0, Color.black);
+        var pixels = new Color[w * h];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = Color.black;
+        }
+        tex.SetPixels(pixels);
         tex.filterMode = FilterMode.Bilinear;
         tex.Apply();
         return tex;

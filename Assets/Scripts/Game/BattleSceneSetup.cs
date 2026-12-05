@@ -67,7 +67,7 @@ public class BattleSceneSetup : MonoBehaviour
 
         // 初始化全局系统
         AiSpriteLoader.PreloadAllSprites();
-        RequireService(AudioManager.Instance, nameof(AudioManager)).PlayBGM("dash");
+        RequireService(AudioManager.Instance, nameof(AudioManager)).PlayBGM("bgm_battle");
         var _ = DamageNumberPool.Instance;
         var __ = ElementalEffectManager.Instance;
         var ___ = SummonManager.Instance;
@@ -455,7 +455,7 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void HandlePlayerDeath()
     {
-        AudioManager.Instance.PlaySFX("game_over");
+        AudioManager.Instance?.PlaySFX("game_over");
     }
 
     private CombatResultData CaptureCombatResultData()
@@ -477,10 +477,12 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void HandleEnemyDeath(GameObject enemy)
     {
-        AudioManager.Instance.PlaySFX("death");
+        if (enemy == null) return;
+        bool isBoss = enemy.GetComponent<Boss>() != null || enemy.name.ToLower().Contains("boss");
+        AudioManager.Instance?.PlaySFX(isBoss ? "boss_death" : "death");
         DamageNumberPool.SpawnText("破", enemy.transform.position, DamageType.Crit);
         _killCount++;
-        if (enemy.GetComponent<Boss>() != null || enemy.name.ToLower().Contains("boss"))
+        if (isBoss)
             _bossKills++;
     }
 
@@ -520,12 +522,14 @@ public class BattleSceneSetup : MonoBehaviour
     private void HandleInventoryItemChanged(int slot, PassiveItem item)
     {
         if (item == null) return;
-        if (item.category.Contains("elemental") || item.id.StartsWith("elem_"))
+        string category = item.category ?? string.Empty;
+        string itemId = item.id ?? string.Empty;
+        if (category.Contains("elemental") || itemId.StartsWith("elem_"))
         {
             _elementalUpgradeCount = Mathf.Max(_elementalUpgradeCount,
                 CountCategoryInInventory("elemental"));
         }
-        if (item.category.Contains("summon") || item.id.StartsWith("summon_"))
+        if (category.Contains("summon") || itemId.StartsWith("summon_"))
         {
             _summonUpgradeCount = Mathf.Max(_summonUpgradeCount,
                 CountCategoryInInventory("summon"));
@@ -570,9 +574,7 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void HandleSettings()
     {
-        var settingsObj = new GameObject("SettingsUI");
-        var settings = settingsObj.AddComponent<SettingsUI>();
-        settings.OnClose += () => Destroy(settingsObj);
+        SettingsUI.Show();
     }
 
     private void OnDestroy()
@@ -673,11 +675,14 @@ public class BattleSceneSetup : MonoBehaviour
 
     int CountCategoryInInventory(string category)
     {
+        if (string.IsNullOrEmpty(category) || Inventory.Instance == null) return 0;
+        string prefix = category.Length >= 4 ? category.Substring(0, 4) : category;
         int count = 0;
         for (int i = 0; i < Inventory.Instance.Count; i++)
         {
             var item = Inventory.Instance.Items[i];
-            if (item != null && (item.category == category || item.id.StartsWith(category.Substring(0, 4))))
+            if (item != null && (item.category == category ||
+                (!string.IsNullOrEmpty(item.id) && item.id.StartsWith(prefix))))
                 count++;
         }
         return count;

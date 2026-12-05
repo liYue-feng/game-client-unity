@@ -10,6 +10,7 @@ public class SettingsUI : MonoBehaviour
 {
     private Font _font;
     private GameObject _root;
+    private Texture2D _maskTexture;
     private Text _masterVolumeLabel;
     private Text _sfxVolumeLabel;
     private Text _qualityLabel;
@@ -62,7 +63,8 @@ public class SettingsUI : MonoBehaviour
         var maskGo = new GameObject("Mask");
         maskGo.transform.SetParent(canvasGo.transform, false);
         var mask = maskGo.AddComponent<RawImage>();
-        mask.texture = MakeOverlayTex(4, 4);
+        _maskTexture = MakeOverlayTex(4, 4);
+        mask.texture = _maskTexture;
         mask.color = new Color(0, 0, 0, 0.5f);
         var maskRect = maskGo.GetComponent<RectTransform>();
         maskRect.anchorMin = Vector2.zero;
@@ -86,10 +88,10 @@ public class SettingsUI : MonoBehaviour
         audioTitle.rectTransform.sizeDelta = new Vector2(200, 50);
 
         _masterVolumeLabel = CreateVolumeRow(_root.transform, "主音量", _masterVolume, new Vector2(0, 120),
-            (v) => { _masterVolume = v; PlayerPrefs.SetFloat("audio_master", v); AudioManager.Instance.SetMasterVolume(v); });
+            (v) => { _masterVolume = v; PlayerPrefs.SetFloat("audio_master", v); AudioManager.Instance?.SetMasterVolume(v); });
 
         _sfxVolumeLabel = CreateVolumeRow(_root.transform, "音效", _sfxVolume, new Vector2(0, 70),
-            (v) => { _sfxVolume = v; PlayerPrefs.SetFloat("audio_sfx", v); AudioManager.Instance.SetSfxVolume(v); });
+            (v) => { _sfxVolume = v; PlayerPrefs.SetFloat("audio_sfx", v); AudioManager.Instance?.SetSfxVolume(v); });
 
         // === 画质 ===
         var gfxTitle = CreateText(_root.transform, "GfxLabel", "— 画质 —", 32, TextAnchor.MiddleCenter);
@@ -122,32 +124,34 @@ public class SettingsUI : MonoBehaviour
         CreateInkButton(_root.transform, "BtnClose", "关闭", Close, new Vector2(0, -280), 200, 50);
     }
 
-    Text CreateVolumeRow(Transform parent, string label, float value, Vector2 pos, Action<float> onChange)
+    Text CreateVolumeRow(Transform parent, string label, float initialValue, Vector2 pos, Action<float> onChange)
     {
+        float currentValue = Mathf.Clamp01(initialValue);
+
         // 标签
         var labelText = CreateText(parent, $"VolLabel_{label}", label, 28, TextAnchor.MiddleLeft);
         labelText.rectTransform.anchoredPosition = pos + new Vector2(-200, 0);
         labelText.rectTransform.sizeDelta = new Vector2(100, 40);
 
+        // 值显示
+        var valText = CreateText(parent, $"VolVal_{label}", $"{Mathf.RoundToInt(currentValue * 100)}%", 24, TextAnchor.MiddleCenter);
+        valText.rectTransform.anchoredPosition = pos;
+        valText.rectTransform.sizeDelta = new Vector2(80, 40);
+
         // 减号按钮
         CreateSmallBtn(parent, "−", () =>
         {
-            var v = Mathf.Max(0, value - 0.1f);
-            onChange(v);
-            var t = parent.Find($"VolLabel_{label}");
-            if (t != null) { /* 更新显示 */ }
+            currentValue = Mathf.Clamp01(Mathf.Round((currentValue - 0.1f) * 10f) / 10f);
+            valText.text = $"{Mathf.RoundToInt(currentValue * 100)}%";
+            onChange(currentValue);
         }, pos + new Vector2(-80, 0));
-
-        // 值显示
-        var valText = CreateText(parent, $"VolVal_{label}", $"{Mathf.Round(value * 100)}%", 24, TextAnchor.MiddleCenter);
-        valText.rectTransform.anchoredPosition = pos;
-        valText.rectTransform.sizeDelta = new Vector2(80, 40);
 
         // 加号按钮
         CreateSmallBtn(parent, "+", () =>
         {
-            var v = Mathf.Min(1, value + 0.1f);
-            onChange(v);
+            currentValue = Mathf.Clamp01(Mathf.Round((currentValue + 0.1f) * 10f) / 10f);
+            valText.text = $"{Mathf.RoundToInt(currentValue * 100)}%";
+            onChange(currentValue);
         }, pos + new Vector2(80, 0));
 
         return valText;
@@ -199,8 +203,18 @@ public class SettingsUI : MonoBehaviour
     {
         var go = new GameObject(n); go.transform.SetParent(p, false);
         go.AddComponent<RectTransform>().sizeDelta = new Vector2(w, h);
-        go.AddComponent<InkPanel>();
+        var panel = go.AddComponent<InkPanel>();
+        panel.Configure(w, h);
         return go;
+    }
+
+    private void OnDestroy()
+    {
+        if (_maskTexture != null)
+        {
+            Destroy(_maskTexture);
+            _maskTexture = null;
+        }
     }
 
     Text CreateText(Transform p, string n, string c, int s, TextAnchor a)

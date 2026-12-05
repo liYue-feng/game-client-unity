@@ -62,7 +62,7 @@ public class TalentManager : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[TalentManager]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying) DontDestroyOnLoad(go);
                 _instance = go.AddComponent<TalentManager>();
             }
             return _instance;
@@ -87,7 +87,7 @@ public class TalentManager : MonoBehaviour
             return;
         }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
 
         InitializeTalents();
         LoadFromPrefs();

@@ -241,7 +241,7 @@ public class CharacterStats : MonoBehaviour
             currentExp -= ExpToNextLevel;
             level++;
             RecalculateSecondaryStats();
-            AudioManager.Instance.PlaySFX("levelup");
+            AudioManager.Instance?.PlaySFX("levelup");
             OnLevelUp?.Invoke(level);
         }
 

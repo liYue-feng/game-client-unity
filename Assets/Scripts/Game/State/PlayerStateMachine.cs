@@ -291,7 +291,7 @@ public class PlayerStateMachine : MonoBehaviour
             CanCancelTo(PlayerState.Dash), IsDashOnCooldown, _stats.currentStamina, staminaCost);
         if (!decision.Allowed || !_stats.TryUseStamina(staminaCost)) return;
 
-        AudioManager.Instance.PlaySFX("dash");
+        AudioManager.Instance?.PlaySFX("dash");
         ChangeState(PlayerState.Dash);
     }
 
@@ -354,9 +354,12 @@ public class PlayerStateMachine : MonoBehaviour
         ReleaseSlowMotionRequest();
         _isSlowMoActive = false;
 
-        // 慢动作结束，开启反击窗口
-        _isInCounterWindow = true;
-        _counterWindowTimer = counterWindowDuration;
+        // 仅在仍处于弹反成功状态时开启反击窗口（防止慢动作期间受击/死亡后仍错误开启）
+        if (CurrentState == PlayerState.ParrySuccess)
+        {
+            _isInCounterWindow = true;
+            _counterWindowTimer = counterWindowDuration;
+        }
     }
 
     /// <summary>

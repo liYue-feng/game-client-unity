@@ -43,14 +43,17 @@ public class Hitbox : MonoBehaviour
     private void Awake()
     {
         _collider = GetComponent<Collider2D>();
-        _collider.isTrigger = true;
-        _collider.enabled = false; // 默认关闭
+        if (_collider != null)
+        {
+            _collider.isTrigger = true;
+            _collider.enabled = false; // 默认关闭
+        }
     }
 
     /// <summary>启用 hitbox，开始检测命中</summary>
     public void EnableHitbox()
     {
-        if (IsActive) return;
+        if (_collider == null || IsActive) return;
 
         _hitTargets.Clear();
         _collider.enabled = true;
@@ -60,7 +63,7 @@ public class Hitbox : MonoBehaviour
     /// <summary>禁用 hitbox</summary>
     public void DisableHitbox()
     {
-        if (!IsActive) return;
+        if (_collider == null || !IsActive) return;
 
         _collider.enabled = false;
         _hitTargets.Clear();
@@ -69,7 +72,7 @@ public class Hitbox : MonoBehaviour
     private void Update()
     {
         // 自动关闭计时
-        if (_collider.enabled && autoDisableTime > 0)
+        if (_collider != null && _collider.enabled && autoDisableTime > 0)
         {
             _disableTimer -= Time.deltaTime;
             if (_disableTimer <= 0)
@@ -121,21 +124,31 @@ public class Hitbox : MonoBehaviour
         int attrAtk = sec.GetAtk(attackerStats.combatStyle);
 
         int attrDef = 0;
+        float targetDamageReduction = 0f;
+        int targetCritResistValue = 0;
         EnemyBase enemy = target.GetComponent<EnemyBase>();
         if (enemy != null)
+        {
             attrDef = enemy.GetDefense(attackerStats.combatStyle);
+            targetDamageReduction = enemy.damageReduction;
+            targetCritResistValue = PrimaryAttributeConverter.Convert(enemy.primary, 1).critResistValue;
+        }
         else
         {
             CharacterStats defStats = target.GetComponent<CharacterStats>();
             if (defStats != null)
+            {
                 attrDef = defStats.Secondary.GetDef(attackerStats.combatStyle);
+                targetDamageReduction = defStats.damageReduction;
+                targetCritResistValue = defStats.Secondary.critResistValue;
+            }
         }
 
         return DamageCalculator.CalculateHpDamage(
             attrAtk, attrDef,
-            damageReduction: attackerStats.damageReduction,
+            damageReduction: targetDamageReduction,
             critValue: sec.critValue + attackerStats.extraCritValue,
-            critResistValue: sec.critResistValue,
+            critResistValue: targetCritResistValue,
             critDamageBonus: attackerStats.critDamageBonus,
             attackerLevel: attackerStats.level
         );

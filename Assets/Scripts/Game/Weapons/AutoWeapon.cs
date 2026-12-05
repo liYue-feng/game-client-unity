@@ -94,12 +94,13 @@ public class AutoWeapon : MonoBehaviour
         SecondaryAttributes sec = _playerStats.Secondary;
         int attrAtk = sec.GetAtk(_playerStats.combatStyle);
         int attrDef = enemy.GetDefense(_playerStats.combatStyle);
+        int targetCritResist = PrimaryAttributeConverter.Convert(enemy.primary, 1).critResistValue;
 
         return DamageCalculator.CalculateHpDamage(
             attrAtk, attrDef,
-            damageReduction: _playerStats.damageReduction,
+            damageReduction: enemy.damageReduction,
             critValue: sec.critValue + _playerStats.extraCritValue,
-            critResistValue: sec.critResistValue,
+            critResistValue: targetCritResist,
             critDamageBonus: _playerStats.critDamageBonus,
             attackerLevel: _playerStats.level
         );
