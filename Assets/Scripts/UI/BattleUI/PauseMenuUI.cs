@@ -3,10 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 暂停菜单（960x540 参考分辨率）：
-/// - 背后采用 InkModal 半透明淡墨晕染遮罩 + 200ms 墨晕淡入（unscaledDeltaTime 支持暂停态）；
-/// - 主按钮“继续游戏”为浓墨笔刷底+宣纸字，次按钮“设置”/“返回主菜单”为墨字+下方一笔淡墨；
-/// - 暂停时间由场景级 BattleTimeController 统一管理。
+/// 暂停菜单（方案乙竖挂轴装裱，960x540 参考分辨率）：
+/// - 背后采用 InkModal 暖宣半透明淡墨遮罩 + 200ms 墨晕淡入（unscaledDeltaTime 支持暂停态）；
+/// - 主体采用 ScrollPanel（scroll-v）竖挂轴，志莽行书“暂 停” + 朱砂“歇”印；
+/// - 主按钮“继续游戏”为朱砂毛笔主按钮，次按钮“设置”/“返回主菜单”为淡墨飞白次按钮。
 /// </summary>
 public class PauseMenuUI : MonoBehaviour
 {
@@ -43,49 +43,60 @@ public class PauseMenuUI : MonoBehaviour
 
     private void BuildPanel()
     {
-        _dividerTex = InkUiArtFactory.CreateInkDividerTexture(280, 8, ShuiMoPalette.InkLight, opacity: 0.7f);
+        _dividerTex = InkUiArtFactory.CreateInkDividerTexture(260, 8, ShuiMoPalette.InkLight, opacity: 0.7f);
 
-        var panel = new GameObject("Panel");
-        panel.transform.SetParent(transform, false);
-        var panelRect = panel.AddComponent<RectTransform>();
+        var scrollPanel = ScrollPanel.Create(transform, "Panel", ScrollPanelStyle.VerticalScroll, new Vector2(344f, 392f));
+        var panelRect = scrollPanel.GetComponent<RectTransform>();
         panelRect.anchorMin = new Vector2(0.5f, 0.5f);
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.anchoredPosition = Vector2.zero;
-        var inkPanel = panel.AddComponent<InkPanel>();
-        inkPanel.Configure(368, 312);
 
-        // 统一淡墨晕染遮罩 + 200ms 墨晕淡入
-        _modal = InkModal.Attach(transform, panel, InkModal.DefaultFadeDuration, false, null, "Overlay");
+        Transform inner = scrollPanel.ContentRoot;
 
-        var title = CreateText("title", "暂 停", CombatUiFontProvider.FontSizeTitle, panel.transform, UiFontWeight.Bold);
+        // 统一暖宣淡墨遮罩 + 200ms 墨晕淡入
+        _modal = InkModal.Attach(transform, scrollPanel.gameObject, InkModal.DefaultFadeDuration, false, null, "Overlay");
+
+        var title = CreateText("title", "暂 停", 36, inner, UiFontRole.HeroTitle);
         var titleRect = title.rectTransform;
         titleRect.anchorMin = new Vector2(0.5f, 0.5f);
         titleRect.anchorMax = new Vector2(0.5f, 0.5f);
-        titleRect.sizeDelta = new Vector2(240f, 44f);
-        titleRect.anchoredPosition = new Vector2(0f, 108f);
+        titleRect.sizeDelta = new Vector2(180f, 44f);
+        titleRect.anchoredPosition = new Vector2(-14f, 108f);
+
+        var seal = SealBadge.Create(
+            inner,
+            "PauseSeal",
+            "歇",
+            SealShape.Square,
+            new Vector2(32f, 32f),
+            CombatUiFontProvider.FontSizeBody,
+            solidFill: true,
+            sealColor: ShuiMoPalette.Vermillion,
+            fontRole: UiFontRole.Calligraphy);
+        seal.GetComponent<RectTransform>().anchoredPosition = new Vector2(64f, 108f);
 
         var divGo = new GameObject("TitleDivider");
-        divGo.transform.SetParent(panel.transform, false);
+        divGo.transform.SetParent(inner, false);
         var divRt = divGo.AddComponent<RectTransform>();
-        divRt.anchoredPosition = new Vector2(0f, 76f);
-        divRt.sizeDelta = new Vector2(248f, 8f);
+        divRt.anchoredPosition = new Vector2(0f, 74f);
+        divRt.sizeDelta = new Vector2(220f, 8f);
         var divImg = divGo.AddComponent<RawImage>();
         divImg.texture = _dividerTex;
         divImg.raycastTarget = false;
 
-        CreateButton("btn_resume", "继续游戏", new Vector2(0f, 24f), new Vector2(224f, 48f), panel.transform, InkButtonStyle.Primary, () =>
+        CreateButton("btn_resume", "继续游戏", new Vector2(0f, 20f), new Vector2(216f, 48f), inner, InkButtonStyle.PrimaryVermilion, () =>
         {
             AudioManager.Instance?.PlaySFX("ui_click");
             Resume();
         });
 
-        CreateButton("btn_settings", "设  置", new Vector2(0f, -40f), new Vector2(200f, 40f), panel.transform, InkButtonStyle.Secondary, () =>
+        CreateButton("btn_settings", "设  置", new Vector2(0f, -44f), new Vector2(196f, 40f), inner, InkButtonStyle.Secondary, () =>
         {
             AudioManager.Instance?.PlaySFX("ui_click");
             OnSettings?.Invoke();
         });
 
-        CreateButton("btn_quit", "返回主菜单", new Vector2(0f, -96f), new Vector2(200f, 40f), panel.transform, InkButtonStyle.Secondary, () =>
+        CreateButton("btn_quit", "返回主菜单", new Vector2(0f, -100f), new Vector2(196f, 40f), inner, InkButtonStyle.Secondary, () =>
         {
             AudioManager.Instance?.PlaySFX("ui_click");
             Close(false);
@@ -111,7 +122,7 @@ public class PauseMenuUI : MonoBehaviour
         rect.anchoredPosition = pos;
     }
 
-    private static Text CreateText(string name, string label, int fontSize, Transform parent, UiFontWeight weight = UiFontWeight.Regular)
+    private static Text CreateText(string name, string label, int fontSize, Transform parent, UiFontRole role = UiFontRole.Body)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -121,7 +132,7 @@ public class PauseMenuUI : MonoBehaviour
         txt.alignment = TextAnchor.MiddleCenter;
         txt.color = ShuiMoPalette.InkBlack;
         txt.verticalOverflow = VerticalWrapMode.Overflow;
-        CombatUiFontProvider.Apply(txt, weight);
+        CombatUiFontProvider.ApplyRole(txt, role);
         return txt;
     }
 
