@@ -117,8 +117,8 @@ public class RankPanelUI : MonoBehaviour
         var listGo = new GameObject("RankListViewport");
         listGo.transform.SetParent(inner, false);
         var listRt = listGo.AddComponent<RectTransform>();
-        listRt.anchoredPosition = new Vector2(0f, 6f);
-        listRt.sizeDelta = new Vector2(_innerWidth, 206f);
+        listRt.anchoredPosition = new Vector2(0f, -8f);
+        listRt.sizeDelta = new Vector2(_innerWidth, 232f);
         var scroll = listGo.AddComponent<ScrollRect>();
         scroll.horizontal = false;
         scroll.vertical = true;
@@ -143,12 +143,12 @@ public class RankPanelUI : MonoBehaviour
         _loadingText.rectTransform.sizeDelta = new Vector2(_innerWidth, 40f);
 
         // 固定“我的排名”行
-        CreateDivider(inner, "MyRankTopDivider", new Vector2(0f, -102f), new Vector2(_innerWidth, 8f), _strongDividerTexture);
+        CreateDivider(inner, "MyRankTopDivider", new Vector2(0f, -128f), new Vector2(_innerWidth, 8f), _strongDividerTexture);
 
         var myRankBar = new GameObject("MyRankFixedRow");
         myRankBar.transform.SetParent(inner, false);
         var myBarRt = myRankBar.AddComponent<RectTransform>();
-        myBarRt.anchoredPosition = new Vector2(0f, -124f);
+        myBarRt.anchoredPosition = new Vector2(0f, -152f);
         myBarRt.sizeDelta = new Vector2(_innerWidth, 34f);
         var myBarBg = myRankBar.AddComponent<Image>();
         myBarBg.color = new Color(ShuiMoPalette.InkPale.r, ShuiMoPalette.InkPale.g, ShuiMoPalette.InkPale.b, 0.28f);

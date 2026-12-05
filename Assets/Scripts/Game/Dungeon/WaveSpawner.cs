@@ -62,6 +62,8 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
     public event System.Action<int> OnWaveCleared;
     public event System.Action<Boss> OnBossSpawned;
     public event System.Action<Boss> OnBossRemoved;
+    public event System.Action<BellSoul> OnBellSoulSpawned;
+    public event System.Action<BellSoul> OnBellSoulRemoved;
 
     public int CurrentWaveIndex => _currentWave;
     public int TotalWaves => waves?.Length ?? 0;
@@ -101,6 +103,7 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         types.Add("archer");
         types.Add("elite");
         types.Add("boss");
+        if (types.Contains(Chapter2EnemyBalance.BellSoulId)) types.Add(Chapter2EnemyBalance.PaperDollId);
 
         var pool = ObjectPool.Instance;
         foreach (var type in types)
@@ -155,6 +158,12 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
                 sr.sprite = AiSpriteLoader.BossSprite();
                 enemyBase = obj.AddComponent<Boss>();
                 enemyBase.expValue = 20;
+                break;
+            case Chapter2EnemyBalance.PaperDollId:
+            case Chapter2EnemyBalance.InkMonkId:
+            case Chapter2EnemyBalance.BellSoulId:
+                Chapter2EnemyRegistry.TryPopulate(obj, enemyType);
+                enemyBase = obj.GetComponent<EnemyBase>();
                 break;
             default:
                 sr.sprite = AiSpriteLoader.EnemySprite();
@@ -320,12 +329,24 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
             boss.aoeDamage = Mathf.Max(1, Mathf.RoundToInt(20f * levelDamageScale * finisherDamage));
         }
 
-        var baseExp = enemyBase is Archer ? 2 : enemyBase is Elite ? 5 : enemyBase is Boss ? 20 : 1;
+        var baseExp = enemyBase switch
+        {
+            Archer => 2, Elite => 5, Boss => 20,
+            PaperDoll => Chapter2EnemyBalance.PaperDollExp,
+            InkMonk => Chapter2EnemyBalance.InkMonkExp,
+            BellSoul => Chapter2EnemyBalance.BellSoulExp,
+            _ => 1
+        };
         enemyBase.expValue = Mathf.Max(1, Mathf.RoundToInt(baseExp * expScale));
     }
 
     /// <summary>从对象池取出一个敌人</summary>
     private void SpawnEnemy(EnemySpawnEntry entry)
+    {
+        SpawnEnemyAt(entry, null);
+    }
+
+    private void SpawnEnemyAt(EnemySpawnEntry entry, Vector3? spawnPosition)
     {
         if (_disposed || !_arenaConfigured) return;
         GameObject enemyObj = ObjectPool.Instance.Get(entry.enemyType);
@@ -368,7 +389,7 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
                 0.5f,
                 horizontalChaseRange);
             enemyObj.transform.SetPositionAndRotation(
-                new Vector3(spawnX, transform.position.y, 0f),
+                spawnPosition ?? new Vector3(spawnX, transform.position.y, 0f),
                 Quaternion.identity);
 
             // 监听死亡 — 使用局部变量避免闭包问题
@@ -384,6 +405,17 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         {
             OnBossSpawned?.Invoke(boss);
         }
+        else if (enemyBase is BellSoul bell)
+        {
+            bell.SpawnPaperDoll = SpawnBossReinforcement;
+            OnBellSoulSpawned?.Invoke(bell);
+        }
+    }
+
+    private void SpawnBossReinforcement(Vector3 position)
+    {
+        var entry = new EnemySpawnEntry { enemyType = Chapter2EnemyBalance.PaperDollId, count = 1 };
+        SpawnEnemyAt(entry, position);
     }
 
     /// <summary>延迟归还对象到池（等待死亡淡出动画完成）</summary>
@@ -422,6 +454,11 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         if (enemy is Boss boss)
         {
             OnBossRemoved?.Invoke(boss);
+        }
+        else if (enemy is BellSoul bell)
+        {
+            bell.SpawnPaperDoll = null;
+            OnBellSoulRemoved?.Invoke(bell);
         }
         if (!_disposed)
         {
@@ -477,6 +514,11 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
             {
                 OnBossRemoved?.Invoke(boss);
             }
+            else if (enemyObject != null && enemyObject.GetComponent<EnemyBase>() is BellSoul bell)
+            {
+                bell.SpawnPaperDoll = null;
+                OnBellSoulRemoved?.Invoke(bell);
+            }
         }
         foreach (var enemyObject in new List<GameObject>(_aliveEnemies))
         {
@@ -508,6 +550,8 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         OnWaveCleared = null;
         OnBossSpawned = null;
         OnBossRemoved = null;
+        OnBellSoulSpawned = null;
+        OnBellSoulRemoved = null;
 
         var pool = ObjectPool.ExistingInstance;
         if (pool != null)

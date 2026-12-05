@@ -836,6 +836,8 @@ public class BattleHUD : MonoBehaviour
         _waveSpawner.OnAliveEnemyCountChanged += HandleAliveEnemyCountChanged;
         _waveSpawner.OnBossSpawned += HandleBossSpawned;
         _waveSpawner.OnBossRemoved += HandleBossRemoved;
+        _waveSpawner.OnBellSoulSpawned += HandleBellSoulSpawned;
+        _waveSpawner.OnBellSoulRemoved += HandleBellSoulRemoved;
         _spawnerEventsSubscribed = true;
     }
 
@@ -851,6 +853,8 @@ public class BattleHUD : MonoBehaviour
         _waveSpawner.OnAliveEnemyCountChanged -= HandleAliveEnemyCountChanged;
         _waveSpawner.OnBossSpawned -= HandleBossSpawned;
         _waveSpawner.OnBossRemoved -= HandleBossRemoved;
+        _waveSpawner.OnBellSoulSpawned -= HandleBellSoulSpawned;
+        _waveSpawner.OnBellSoulRemoved -= HandleBellSoulRemoved;
         _spawnerEventsSubscribed = false;
     }
 
@@ -878,6 +882,13 @@ public class BattleHUD : MonoBehaviour
         {
             _bossHpBar.UnbindBoss();
         }
+    }
+
+    private void HandleBellSoulSpawned(BellSoul bell) => _bossHpBar?.BindBellSoul(bell);
+
+    private void HandleBellSoulRemoved(BellSoul bell)
+    {
+        if (_bossHpBar != null && ReferenceEquals(_bossHpBar.BoundBellSoul, bell)) _bossHpBar.UnbindBoss();
     }
 
     private void RenderWaveObjective()

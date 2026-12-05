@@ -106,6 +106,773 @@
           ]
         }
       ]
+    },
+    {
+      "chapter": 2,
+      "title": "雨夜古寺",
+      "theme": "rain_temple",
+      "levels": [
+        {
+          "level": 6,
+          "index": 1,
+          "title": "雨巷青灯",
+          "description": "细雨孤灯，纸影伏于山门。",
+          "theme": "rain_temple",
+          "bossLevel": false,
+          "waveDelay": 5.0,
+          "scale": {
+            "hp": 1.6,
+            "damage": 1.26,
+            "speed": 1.05,
+            "hpGrowth": 1.05,
+            "damageGrowth": 1.03,
+            "speedGrowth": 1.0,
+            "attackTempo": 1.12,
+            "expScale": 1.45,
+            "finisherDamage": 0.85
+          },
+          "waves": [
+            {
+              "label": "纸影",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "grunt",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.15
+                }
+              ]
+            },
+            {
+              "label": "寺道伏兵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.15
+                }
+              ]
+            },
+            {
+              "label": "墨阵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.15
+                }
+              ]
+            },
+            {
+              "label": "守门墨僧",
+              "spawnDelay": 1,
+              "enemies": [
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2,
+                  "hpScale": 1.75
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 5,
+                  "interval": 1.8,
+                  "hpScale": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "index": 2,
+          "title": "古桥荒潭",
+          "description": "循水过桥，避开纸人的合围。",
+          "theme": "rain_temple",
+          "bossLevel": false,
+          "waveDelay": 5.0,
+          "scale": {
+            "hp": 1.6400000000000001,
+            "damage": 1.285,
+            "speed": 1.06,
+            "hpGrowth": 1.05,
+            "damageGrowth": 1.03,
+            "speedGrowth": 1.0,
+            "attackTempo": 1.1400000000000001,
+            "expScale": 1.45,
+            "finisherDamage": 0.85
+          },
+          "waves": [
+            {
+              "label": "纸影",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "grunt",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.23
+                }
+              ]
+            },
+            {
+              "label": "寺道伏兵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.23
+                }
+              ]
+            },
+            {
+              "label": "墨阵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.23
+                }
+              ]
+            },
+            {
+              "label": "守门墨僧",
+              "spawnDelay": 1,
+              "enemies": [
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2,
+                  "hpScale": 1.85
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 5,
+                  "interval": 1.8,
+                  "hpScale": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "index": 3,
+          "title": "残碑松径",
+          "description": "松径两侧皆伏兵，提防墨僧持盾。",
+          "theme": "rain_temple",
+          "bossLevel": false,
+          "waveDelay": 5.0,
+          "scale": {
+            "hp": 1.6800000000000002,
+            "damage": 1.31,
+            "speed": 1.07,
+            "hpGrowth": 1.05,
+            "damageGrowth": 1.03,
+            "speedGrowth": 1.0,
+            "attackTempo": 1.1600000000000001,
+            "expScale": 1.45,
+            "finisherDamage": 0.85
+          },
+          "waves": [
+            {
+              "label": "纸影",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "grunt",
+                  "count": 4,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.3099999999999998
+                }
+              ]
+            },
+            {
+              "label": "寺道伏兵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 4,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.3099999999999998
+                }
+              ]
+            },
+            {
+              "label": "墨阵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 4,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.3099999999999998
+                }
+              ]
+            },
+            {
+              "label": "守门墨僧",
+              "spawnDelay": 1,
+              "enemies": [
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2,
+                  "hpScale": 1.95
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 5,
+                  "interval": 1.8,
+                  "hpScale": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "index": 4,
+          "title": "钟楼廊下",
+          "description": "古钟余韵未散，墨僧横杖挡路。",
+          "theme": "rain_temple",
+          "bossLevel": false,
+          "waveDelay": 5.0,
+          "scale": {
+            "hp": 1.7200000000000002,
+            "damage": 1.335,
+            "speed": 1.08,
+            "hpGrowth": 1.05,
+            "damageGrowth": 1.03,
+            "speedGrowth": 1.0,
+            "attackTempo": 1.1800000000000002,
+            "expScale": 1.45,
+            "finisherDamage": 0.85
+          },
+          "waves": [
+            {
+              "label": "纸影",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "grunt",
+                  "count": 4,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.39
+                }
+              ]
+            },
+            {
+              "label": "寺道伏兵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 4,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.39
+                }
+              ]
+            },
+            {
+              "label": "墨阵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 4,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.39
+                }
+              ]
+            },
+            {
+              "label": "守门墨僧",
+              "spawnDelay": 1,
+              "enemies": [
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2,
+                  "hpScale": 2.05
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 5,
+                  "interval": 1.8,
+                  "hpScale": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "index": 5,
+          "title": "禅院雨夜",
+          "description": "踏上大殿石阶，断钟声于雨夜。",
+          "theme": "rain_temple",
+          "bossLevel": true,
+          "waveDelay": 5.0,
+          "scale": {
+            "hp": 1.76,
+            "damage": 1.36,
+            "speed": 1.09,
+            "hpGrowth": 1.05,
+            "damageGrowth": 1.03,
+            "speedGrowth": 1.0,
+            "attackTempo": 1.2000000000000002,
+            "expScale": 1.45,
+            "finisherDamage": 0.85
+          },
+          "waves": [
+            {
+              "label": "纸影",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "grunt",
+                  "count": 5,
+                  "side": "left",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.47
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 9,
+                  "interval": 2.2,
+                  "hpScale": 1
+                }
+              ]
+            },
+            {
+              "label": "寺道伏兵",
+              "spawnDelay": 2,
+              "enemies": [
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 0,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "left",
+                  "delayBefore": 2,
+                  "interval": 2.1,
+                  "hpScale": 1
+                },
+                {
+                  "type": "archer",
+                  "count": 5,
+                  "side": "right",
+                  "delayBefore": 3.8,
+                  "interval": 2.8,
+                  "hpScale": 1
+                },
+                {
+                  "type": "ink_monk",
+                  "count": 2,
+                  "side": "left",
+                  "delayBefore": 3,
+                  "interval": 2.8,
+                  "hpScale": 1.47
+                },
+                {
+                  "type": "paper_doll",
+                  "count": 3,
+                  "side": "right",
+                  "delayBefore": 9,
+                  "interval": 2.2,
+                  "hpScale": 1
+                }
+              ]
+            },
+            {
+              "label": "钟魂",
+              "spawnDelay": 1,
+              "enemies": [
+                {
+                  "type": "bell_soul",
+                  "count": 1,
+                  "side": "right",
+                  "delayBefore": 6,
+                  "interval": 1,
+                  "hpScale": 1.15
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

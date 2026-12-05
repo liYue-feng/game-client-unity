@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -442,12 +443,12 @@ public sealed class StageSelectUI : MonoBehaviour
 
         // 默认选中当前章中“当前可挑战”关卡
         int defaultStage = 1;
+        int highestCleared = LevelAccess.HighestCleared();
         for (int i = 0; i < stages.Length; i++)
         {
-            if (stages[i].DefaultState == StageNodeState.Current)
+            if (StateFor(stages[i], highestCleared) != StageNodeState.Locked)
             {
                 defaultStage = stages[i].Index;
-                break;
             }
         }
 
@@ -493,6 +494,7 @@ public sealed class StageSelectUI : MonoBehaviour
     private void RefreshNodes()
     {
         var stages = ChapterStages[_currentChapter - 1];
+        int highestCleared = LevelAccess.HighestCleared();
         for (int i = 0; i < _nodeViews.Count && i < stages.Length; i++)
         {
             var meta = stages[i];
@@ -507,8 +509,9 @@ public sealed class StageSelectUI : MonoBehaviour
             view.VignetteImage.enabled = view.VignetteImage.sprite != null;
 
             bool isSelected = meta.Index == _selectedStageIndex;
-            bool isCleared = meta.DefaultState == StageNodeState.Cleared;
-            bool isLocked = meta.DefaultState == StageNodeState.Locked;
+            var state = StateFor(meta, highestCleared);
+            bool isCleared = state == StageNodeState.Cleared;
+            bool isLocked = state == StageNodeState.Locked;
 
             view.VignetteImage.color = isLocked
                 ? new Color(0.75f, 0.72f, 0.68f, 0.56f)
@@ -518,7 +521,7 @@ public sealed class StageSelectUI : MonoBehaviour
             view.ClearedSealObj.SetActive(isCleared);
             view.LockSealObj.SetActive(isLocked);
 
-            view.NameText.text = meta.Name;
+            view.NameText.text = LevelFor(meta)?.title ?? meta.Name;
             view.NameText.color = isLocked
                 ? ShuiMoPalette.InkLight
                 : isSelected
@@ -531,8 +534,10 @@ public sealed class StageSelectUI : MonoBehaviour
     {
         var stages = ChapterStages[_currentChapter - 1];
         var meta = stages[Mathf.Clamp(_selectedStageIndex - 1, 0, stages.Length - 1)];
-        bool isLocked = meta.DefaultState == StageNodeState.Locked;
-        string stateTag = meta.DefaultState == StageNodeState.Cleared
+        var state = StateFor(meta, LevelAccess.HighestCleared());
+        var level = LevelFor(meta);
+        bool isLocked = state == StageNodeState.Locked;
+        string stateTag = state == StageNodeState.Cleared
             ? "（已通关）"
             : isLocked
                 ? "（未解锁）"
@@ -540,7 +545,7 @@ public sealed class StageSelectUI : MonoBehaviour
 
         if (_detailTitleText != null)
         {
-            _detailTitleText.text = $"第{meta.Index}关  {meta.Name}  {stateTag}";
+            _detailTitleText.text = $"第{meta.Index}关  {level?.title ?? meta.Name}  {stateTag}";
             CombatUiFontProvider.ApplyRole(_detailTitleText, UiFontRole.Calligraphy, FontStyle.Bold);
         }
 
@@ -548,7 +553,7 @@ public sealed class StageSelectUI : MonoBehaviour
         {
             _detailDescText.text = isLocked
                 ? "需先通关前置关卡，方可揭封此地。"
-                : meta.Description;
+                : string.IsNullOrEmpty(level?.description) ? meta.Description : level.description;
         }
 
         if (_enterStageBtn != null)
@@ -559,6 +564,9 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void HandleEnterStage()
     {
+        var level = LevelCatalog.LoadProduction().Find(_currentChapter, _selectedStageIndex);
+        if (level == null || !LevelProgressRules.IsUnlocked(level.level, LevelAccess.HighestCleared())) return;
+        LevelRunContext.Select(level.level);
         AudioManager.Instance?.PlaySFX("ui_click");
         int chapter = _currentChapter;
         int stage = _selectedStageIndex;
@@ -572,6 +580,15 @@ public sealed class StageSelectUI : MonoBehaviour
         {
             SceneManager.LoadScene("BattleScene", LoadSceneMode.Single);
         }
+    }
+
+    private static LevelData LevelFor(StageNodeMeta meta) => LevelCatalog.LoadProduction().Find(meta.Chapter, meta.Index);
+
+    private static StageNodeState StateFor(StageNodeMeta meta, int highestCleared)
+    {
+        var level = LevelFor(meta);
+        if (level == null || !LevelProgressRules.IsUnlocked(level.level, highestCleared)) return StageNodeState.Locked;
+        return level.level <= highestCleared ? StageNodeState.Cleared : StageNodeState.Current;
     }
 
     private static Text CreateText(

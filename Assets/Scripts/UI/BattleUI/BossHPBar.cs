@@ -9,8 +9,24 @@ public class BossHPBar : MonoBehaviour
     public Text phaseText;
 
     private Boss _boss;
+    private BellSoul _bellSoul;
 
     public Boss BoundBoss => _boss;
+    public BellSoul BoundBellSoul => _bellSoul;
+
+    public void BindBellSoul(BellSoul bell)
+    {
+        UnbindBoss();
+        if (bell == null) return;
+        _bellSoul = bell;
+        bell.OnHealthChanged += HandleHealthChanged;
+        bell.OnPhaseChanged += HandlePhaseChanged;
+        bell.OnDeath += HandleBossDeath;
+        if (bossNameText != null) bossNameText.text = "钟魂";
+        HandleHealthChanged(bell.hp, bell.maxHp);
+        HandlePhaseChanged(bell.CurrentPhase);
+        gameObject.SetActive(true);
+    }
 
     public void BindBoss(Boss boss, string bossName = "Boss")
     {
@@ -44,6 +60,13 @@ public class BossHPBar : MonoBehaviour
         }
 
         _boss = null;
+        if (!ReferenceEquals(_bellSoul, null))
+        {
+            _bellSoul.OnHealthChanged -= HandleHealthChanged;
+            _bellSoul.OnPhaseChanged -= HandlePhaseChanged;
+            _bellSoul.OnDeath -= HandleBossDeath;
+        }
+        _bellSoul = null;
         gameObject.SetActive(false);
     }
 
@@ -68,7 +91,7 @@ public class BossHPBar : MonoBehaviour
 
     private void HandleBossDeath(EnemyBase enemy)
     {
-        if (ReferenceEquals(_boss, enemy))
+        if (ReferenceEquals(_boss, enemy) || ReferenceEquals(_bellSoul, enemy))
         {
             UnbindBoss();
         }
@@ -76,7 +99,7 @@ public class BossHPBar : MonoBehaviour
 
     private void OnDisable()
     {
-        if (!ReferenceEquals(_boss, null))
+        if (!ReferenceEquals(_boss, null) || !ReferenceEquals(_bellSoul, null))
         {
             UnbindBoss();
         }

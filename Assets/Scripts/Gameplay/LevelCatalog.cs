@@ -33,6 +33,7 @@ namespace Game.Gameplay
         /// <summary>章内序号，从 1 开始。</summary>
         public int index;
         public string title;
+        public string description;
         public string theme;
         public bool bossLevel;
         public float waveDelay = 3f;
@@ -95,7 +96,7 @@ namespace Game.Gameplay
     /// </summary>
     public sealed class LevelCatalog
     {
-        public static readonly string[] KnownEnemyTypes = { "grunt", "archer", "elite", "boss" };
+        public static readonly string[] KnownEnemyTypes = { "grunt", "archer", "elite", "boss", Chapter2EnemyBalance.PaperDollId, Chapter2EnemyBalance.InkMonkId, Chapter2EnemyBalance.BellSoulId };
 
         private readonly List<LevelData> _levels = new List<LevelData>();
         private readonly LevelCampaignData _data;
@@ -167,6 +168,13 @@ namespace Game.Gameplay
                 }
             }
 
+            return null;
+        }
+
+        public LevelData Find(int chapter, int index)
+        {
+            foreach (var item in _levels)
+                if (item.chapter == chapter && item.index == index) return item;
             return null;
         }
 
@@ -315,7 +323,7 @@ namespace Game.Gameplay
                         throw new FormatException($"第 {level.level} 关使用了未知敌人类型 {spawn.type}。");
                     }
 
-                    if (spawn.type == "boss")
+                    if (spawn.type == "boss" || spawn.type == Chapter2EnemyBalance.BellSoulId)
                     {
                         bossCount += spawn.count;
                     }

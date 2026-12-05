@@ -22,11 +22,23 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.That(catalog.Chapters.Count, Is.GreaterThanOrEqualTo(1));
             Assert.That(catalog.Chapters[0].chapter, Is.EqualTo(1));
-            Assert.That(catalog.Levels.Select(level => level.level), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
-            Assert.That(catalog.Levels.Select(level => level.DisplayCode),
+            Assert.That(catalog.Chapters[0].levels.Select(level => level.level), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+            Assert.That(catalog.Chapters[0].levels.Select(level => level.DisplayCode),
                 Is.EqualTo(new[] { "1-1", "1-2", "1-3", "1-4", "1-5" }));
             Assert.That(catalog.Levels.All(level => !string.IsNullOrWhiteSpace(level.title)), Is.True);
             Assert.That(catalog.Levels.All(level => !string.IsNullOrWhiteSpace(level.theme)), Is.True);
+        }
+
+        [Test]
+        public void ProductionCatalog_ContinuesIntoFiveTempleStagesWithABellSoulFinale()
+        {
+            var catalog = LoadProductionCatalog();
+            Assert.That(catalog.Next(5)?.DisplayCode, Is.EqualTo("2-1"));
+            Assert.That(catalog.Chapters[1].levels.Select(level => level.level), Is.EqualTo(new[] { 6, 7, 8, 9, 10 }));
+            var finalWave = catalog.Find(10).waves.Last();
+            Assert.That(finalWave.enemies.Length, Is.EqualTo(1));
+            Assert.That(finalWave.enemies[0].type, Is.EqualTo("bell_soul"));
+            Assert.That(finalWave.enemies[0].count, Is.EqualTo(1));
         }
 
         [Test]

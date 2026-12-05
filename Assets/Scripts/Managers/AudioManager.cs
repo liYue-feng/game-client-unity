@@ -617,6 +617,8 @@ public class AudioManager : MonoBehaviour, IGameService
         _cues.ClearBosses();
         _battleSpawner.OnBossSpawned += HandleBossSpawned;
         _battleSpawner.OnBossRemoved += HandleBossRemoved;
+        _battleSpawner.OnBellSoulSpawned += HandleBellSoulSpawned;
+        _battleSpawner.OnBellSoulRemoved += HandleBellSoulRemoved;
         _watchBattleSpawner = false;
     }
 
@@ -626,6 +628,8 @@ public class AudioManager : MonoBehaviour, IGameService
         {
             _battleSpawner.OnBossSpawned -= HandleBossSpawned;
             _battleSpawner.OnBossRemoved -= HandleBossRemoved;
+            _battleSpawner.OnBellSoulSpawned -= HandleBellSoulSpawned;
+            _battleSpawner.OnBellSoulRemoved -= HandleBellSoulRemoved;
         }
 
         _battleSpawner = null;
@@ -646,6 +650,9 @@ public class AudioManager : MonoBehaviour, IGameService
     {
         NotifyBossRemoved(SceneManager.GetActiveScene().name == "BattleScene");
     }
+
+    private void HandleBellSoulSpawned(BellSoul bell) => NotifyBossSpawned();
+    private void HandleBellSoulRemoved(BellSoul bell) => NotifyBossRemoved(SceneManager.GetActiveScene().name == "BattleScene");
 
     // ========== SFX ==========
 

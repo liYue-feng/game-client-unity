@@ -539,13 +539,13 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void StartGame()
     {
-        LevelSelectUI.Show();
+        OpenStageSelect();
     }
 
     private void OpenStageSelect()
     {
         AudioManager.Instance?.PlaySFX("ui_click");
-        StageSelectUI.Show();
+        StageSelectUI.Show(LevelAccess.HighestCleared() >= 5 ? 2 : 1);
     }
 
     private void OpenTalent()

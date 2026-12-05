@@ -17,6 +17,7 @@ public class BellSoul : EnemyBase
 
     public int CurrentPhase { get; private set; } = 1;
     public event System.Action<int> OnPhaseChanged;
+    public System.Action<Vector3> SpawnPaperDoll { get; set; }
 
     protected override void ApplyArchetypeStats()
     {
@@ -223,9 +224,9 @@ public class BellSoul : EnemyBase
             var side = index % 2 == 0 ? -1f : 1f;
             var slot = 1 + index / 2;
             var x = Mathf.Clamp(transform.position.x + side * (1.8f + slot * 0.85f), -12f, 12f);
-            Chapter2EnemyRegistry.Spawn(
-                Chapter2EnemyBalance.PaperDollId,
-                new Vector3(x, transform.position.y, 0f));
+            var position = new Vector3(x, transform.position.y, 0f);
+            if (SpawnPaperDoll != null) SpawnPaperDoll(position);
+            else Chapter2EnemyRegistry.Spawn(Chapter2EnemyBalance.PaperDollId, position);
         }
     }
 
