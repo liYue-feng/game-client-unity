@@ -34,6 +34,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     private int _lastWave = int.MinValue;
     private readonly List<string> _errors = new List<string>();
     private float _nextDashRealtime;
+    private int _levelUpCount;
 
     private void OnEnable()
     {
@@ -70,6 +71,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         if (_stats != null)
         {
             _stats.OnDeath += HandleDeath;
+            _stats.OnLevelUp += HandleLevelUp;
         }
 
         if (_spawner != null)
@@ -303,6 +305,9 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         builder.AppendLine("存活敌人数: " + (_spawner != null ? _spawner.AliveEnemyCount.ToString() : "?"));
         builder.AppendLine("玩家血量: " + (_stats != null ? _stats.currentHp + "/" + _stats.maxHp : "?"));
         builder.AppendLine("玩家位置: " + (_stats != null ? _stats.transform.position.ToString() : "?"));
+        builder.AppendLine("升级次数: " + _levelUpCount);
+        builder.AppendLine("最终等级: " + (_stats != null ? _stats.level.ToString() : "?"));
+        builder.AppendLine("构筑: " + DescribeBuild());
         builder.AppendLine("错误数: " + ErrorCount);
         if (Stalled || PlayerDied)
         {
@@ -335,6 +340,39 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         }
 
         return builder.ToString();
+    }
+
+    private void HandleLevelUp(int newLevel)
+    {
+        _levelUpCount++;
+    }
+
+    private static string DescribeBuild()
+    {
+        var inventory = Inventory.ExistingInstance;
+        if (inventory == null)
+        {
+            return "无";
+        }
+
+        var parts = new List<string>();
+        for (int i = 0; i < inventory.Count; i++)
+        {
+            var item = inventory.Items[i];
+            if (item == null)
+            {
+                continue;
+            }
+
+            parts.Add(item.displayName + " Lv." + item.currentLevel);
+        }
+
+        foreach (var weapon in inventory.Weapons)
+        {
+            parts.Add(weapon.Key + " Lv." + weapon.Value);
+        }
+
+        return parts.Count == 0 ? "无" : string.Join("，", parts);
     }
 
     private void HandleLog(string condition, string stackTrace, LogType type)
