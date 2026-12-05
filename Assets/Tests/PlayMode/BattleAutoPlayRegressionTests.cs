@@ -131,7 +131,7 @@ namespace Game.Tests.PlayMode
             {
                 for (var level = 1; level <= 5; level++)
                 {
-                    var attempts = level == 5 ? 10 : 5;
+                    var attempts = level >= 3 ? 10 : 5;
                     for (var seed = 1; seed <= attempts; seed++)
                     {
                         var sample = new CalibrationSample { Level = level, Seed = seed };
@@ -175,13 +175,17 @@ namespace Game.Tests.PlayMode
                 var hp3 = MeanHpRatio(samples.Where(sample => sample.Level == 3));
                 var hp4 = MeanHpRatio(samples.Where(sample => sample.Level == 4));
                 notes.Add($"剩余血量 第2关{hp2:P0} 第3关{hp3:P0} 第4关{hp4:P0}");
-                Assert.That(hp2, Is.GreaterThan(hp3), "第 2 关剩余血量应高于第 3 关。\n" + string.Join("\n", notes));
-                Assert.That(hp3, Is.GreaterThan(hp4), "第 3 关剩余血量应高于第 4 关。\n" + string.Join("\n", notes));
-
+                var levelFour = samples.Where(sample => sample.Level == 4).ToArray();
+                var levelFourWins = levelFour.Count(sample => sample.Victory);
                 var boss = samples.Where(sample => sample.Level == 5).ToArray();
                 var bossWins = boss.Count(sample => sample.Victory);
+                var evidence = "\n" + string.Join("\n", notes);
+                Assert.That(levelFourWins / (float)levelFour.Length, Is.InRange(0.60f, 0.80f),
+                    "第 4 关普通玩家通过率应约为 70%。" + evidence);
+                Assert.That(hp2, Is.GreaterThan(hp3), "第 2 关剩余血量应高于第 3 关。" + evidence);
+                Assert.That(hp3, Is.GreaterThan(hp4), "第 3 关剩余血量应高于第 4 关。" + evidence);
                 Assert.That(bossWins / (float)boss.Length, Is.InRange(0.35f, 0.50f),
-                    "第 5 关通过率应大约 35% 到 50%。\n" + string.Join("\n", notes));
+                    "第 5 关通过率应大约 35% 到 50%。" + evidence);
             }
             finally
             {
