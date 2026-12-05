@@ -2,7 +2,7 @@
   "generation_notes": {
     "ai_model_used": "Antigravity image-generator (Model=pro, highest quality & thinking)",
     "quota_event": "HTTP 429 RESOURCE_EXHAUSTED after generating 3 high-res character identity anchors (Player, Archer, Boss); quota reset ~5h; remaining anchors/frames/UI/env built with deterministic script tools/art/generate_ink_art_suite.py and clearly tagged for drop-in AI replacement.",
-    "vfx_status": "Deferred per coordinator handoff (awaiting GLM-5.4 particle/shader VFX texture direction).",
+    "vfx_status": "Initial Max JOJO gpt-image-2 VFX textures are registered below; additional requested effects remain pending.",
     "sprite_spec": "Transparent RGBA, bottom-center pivot (0.5, 0), 64 PPU, Point, Clamp, mipmaps disabled, Uncompressed; 64x64 for Player/Grunt/Archer, 96x96 for Elite/Boss."
   },
   "anchors": [
@@ -557,6 +557,126 @@
       ],
       "sha256": "d74b6c7d1b3236c85c247b695976d41fc7be521cd201cee8cb3ffd52f90487e1",
       "magenta_residue": 0
+    },
+    {
+      "asset_id": "vfx-ink-slash-light",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-slash-light.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "ec0b618c32dba05b734e9ee63721580549130d6051bfb0a7fab11a8d12d02321",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-slash-light-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-slash-light-alpha.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "65b8ca47e7d6c84f050f8bd7f96eb0df13d9f38fd3688e64683f2bf9308f29a6",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-ripple-white",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-ripple-white.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "9caf752e7ce98ddc9f1934f64bea50a43c1e0e642c8bdfb51818ec4473b4cbad",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-ripple-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-ripple-alpha.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "926bebd9da1e23c271c2bb7934f8d99be58adcc66d3f4035b0e4259032f9424d",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-splash-a-white",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-splash-a-white.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "efcba0c29d801257721efc283731a10ab9d873b853edc731065508c3d9b32bc5",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-splash-a",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-splash-a.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "20eb7195b072ac9f2bead15a5b19578e4122d425bd017b066dec498bbf3c18c5",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-drops-white",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-drops-white.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "2300be48eb879c835621212191a09c4eb347a19f28f1289351b1d48f41816c5d",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-drops-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-drops-alpha.png",
+      "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "f390505bfba0bb0575debac652e92334eb57709b450347a46741b91a46ef76aa",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
     }
   ],
   "static_sprites": [

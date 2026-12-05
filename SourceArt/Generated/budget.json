@@ -14,6 +14,26 @@
     {
       "operation_id": "codex-ink-vfx-ink-ripple-retry",
       "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-ripple-white-redo",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-splash-a",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-splash-a-final",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-splash-b",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-drops",
+      "estimate_usd": "1.00"
     }
   ]
 }

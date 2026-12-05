@@ -311,6 +311,38 @@
       "cell_size": 96,
       "target": "Assets/Resources/CombatArt/Enemies/Boss/Die.png",
       "action_description": "dramatic collapse and dispersal into ink sea mist"
+    },
+    {
+      "asset_id": "vfx-slash-light",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/",
+      "description": "轻击刀光弧，白底黑墨飞白笔触",
+      "prompt": "1024x1024 2D game crescent slash brush stroke on pure white background, no text, no watermark",
+      "model": "Max JOJO relay / gpt-image-2"
+    },
+    {
+      "asset_id": "vfx-ripple",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/",
+      "description": "朱红点缀墨晕扩散圆环",
+      "prompt": "1024x1024 expressive circular Chinese ink wash ripple ring on pure white background, subtle vermilion accents, no paper grain, no text",
+      "model": "Max JOJO relay / gpt-image-2"
+    },
+    {
+      "asset_id": "vfx-splash-a",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/",
+      "description": "命中泼墨变体 A",
+      "prompt": "1024x1024 explosive black Chinese ink splash impact on pure white background, gray translucent edges, no text",
+      "model": "Max JOJO relay / gpt-image-2"
+    },
+    {
+      "asset_id": "vfx-drops",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/",
+      "description": "墨滴碎点",
+      "prompt": "1024x1024 isolated black ink droplets and dry brush flecks on pure white background, no text",
+      "model": "Max JOJO relay / gpt-image-2"
     }
   ],
   "anchors": [
