@@ -55,7 +55,7 @@ public class Archer : EnemyBase
                 direction = 0f;
             }
 
-            _rb.velocity = new Vector2(direction * moveSpeed, _rb.velocity.y);
+            _rb.velocity = new Vector2(direction * ScaledMoveSpeed, _rb.velocity.y);
         }
         else if (distance <= attackRange && _shootCooldownTimer <= 0f)
         {
@@ -64,7 +64,7 @@ public class Archer : EnemyBase
         else if (distance > attackRange)
         {
             var direction = _player.position.x > transform.position.x ? 1f : -1f;
-            _rb.velocity = new Vector2(direction * moveSpeed, _rb.velocity.y);
+            _rb.velocity = new Vector2(direction * ScaledMoveSpeed, _rb.velocity.y);
         }
         else
         {

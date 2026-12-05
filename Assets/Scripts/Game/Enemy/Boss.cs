@@ -87,7 +87,7 @@ public class Boss : EnemyBase
 
         FacePlayer();
         var direction = _player.position.x > transform.position.x ? 1f : -1f;
-        _rb.velocity = new Vector2(direction * moveSpeed, _rb.velocity.y);
+        _rb.velocity = new Vector2(direction * ScaledMoveSpeed, _rb.velocity.y);
         if (_distanceToPlayer <= attackRange)
         {
             ChooseAttackPattern();
@@ -182,7 +182,7 @@ public class Boss : EnemyBase
         {
             case "boss_charge":
                 yield return HoldCommitVelocity(
-                    new Vector2(plan.FacingDirection * chargeSpeed, 0f),
+                    new Vector2(plan.FacingDirection * chargeSpeed * MovementSpeedScale, 0f),
                     Mathf.Min(0.3f, plan.CommitDuration));
                 _rb.velocity = Vector2.zero;
                 ResolvePlanHit(plan, CombatFeedbackStrength.Heavy);

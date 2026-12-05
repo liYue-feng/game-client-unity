@@ -152,7 +152,7 @@ public class ActiveEffect : MonoBehaviour
     {
         if (type != ElementalType.Frost) return 1f;
         if (remainingDuration <= 0) return 1f;
-        return 1f - slowPercent;
+        return 1f - RunGrowthRules.ClampSlow(slowPercent);
     }
 }
 
@@ -170,7 +170,7 @@ public class ElementalEffectManager : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[ElementalEffectManager]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying) DontDestroyOnLoad(go);
                 _instance = go.AddComponent<ElementalEffectManager>();
             }
             return _instance;
@@ -209,7 +209,6 @@ public class ElementalEffectManager : MonoBehaviour
             return;
         }
 
-        var existing = target.GetComponent<ActiveEffect>();
         var enemy = target.GetComponent<EnemyBase>();
         var hurtbox = target.GetComponent<Hurtbox>();
         if (enemy == null || enemy.IsDead || hurtbox == null)
@@ -224,42 +223,42 @@ public class ElementalEffectManager : MonoBehaviour
         switch (elementId)
         {
             case "elem_burn":
-                // 灼烧: 每秒3点 * 等级
-                if (existing != null && existing.type == ElementalType.Burn)
+                // 灼烧: 每秒3点 * 等级。同种刷新，不覆盖其他元素。
+                var burnExisting = FindEffect(target, ElementalType.Burn);
+                if (burnExisting != null)
                 {
-                    existing.remainingDuration = Mathf.Max(existing.remainingDuration, duration);
+                    burnExisting.remainingDuration = Mathf.Max(burnExisting.remainingDuration, duration);
                     return;
                 }
-                if (existing != null) Destroy(existing);
                 var burn = target.AddComponent<ActiveEffect>();
                 burn.Init(ElementalType.Burn, dps * level, duration);
                 SpawnVisual(target, ShuiMoPalette.Vermillion, "🔥");
                 break;
 
             case "elem_frost":
-                // 冰霜: 减速20% * 等级，持续4秒
-                if (existing != null && existing.type == ElementalType.Frost)
+                // 冰霜: 每级 20% 减速，上限 60%。
+                float slow = RunGrowthRules.ClampSlow(RunGrowthRules.FrostSlowPerLevel * level);
+                var frostExisting = FindEffect(target, ElementalType.Frost);
+                if (frostExisting != null)
                 {
-                    existing.remainingDuration = Mathf.Max(existing.remainingDuration, duration);
-                    existing.slowPercent = Mathf.Max(existing.slowPercent, 0.2f * level);
+                    frostExisting.remainingDuration = Mathf.Max(frostExisting.remainingDuration, duration);
+                    frostExisting.slowPercent = Mathf.Max(frostExisting.slowPercent, slow);
                     return;
                 }
-                if (existing != null) Destroy(existing);
                 var frost = target.AddComponent<ActiveEffect>();
-                frost.Init(ElementalType.Frost, 2f * level, duration, slow: 0.2f * level);
+                frost.Init(ElementalType.Frost, 2f * level, duration, slow: slow);
                 SpawnVisual(target, ShuiMoPalette.FlowerBlue, "❄");
                 break;
 
             case "elem_thunder":
-                // 惊雷: 弹跳2次
                 dps = 5f * level;
-                if (existing != null && existing.type == ElementalType.Thunder)
+                var thunderExisting = FindEffect(target, ElementalType.Thunder);
+                if (thunderExisting != null)
                 {
-                    existing.damagePerTick = dps * 0.5f;
-                    existing.remainingDuration = Mathf.Max(existing.remainingDuration, duration);
+                    thunderExisting.damagePerTick = dps * 0.5f;
+                    thunderExisting.remainingDuration = Mathf.Max(thunderExisting.remainingDuration, duration);
                     return;
                 }
-                if (existing != null) Destroy(existing);
                 var thunder = target.AddComponent<ActiveEffect>();
                 thunder.Init(ElementalType.Thunder, dps, duration, tickFreq: 0.8f);
                 thunder.bounceCount = 2 + level;
@@ -267,30 +266,28 @@ public class ElementalEffectManager : MonoBehaviour
                 break;
 
             case "elem_poison":
-                // 毒雾: 持续4秒毒伤害
                 dps = 4f * level;
-                if (existing != null && existing.type == ElementalType.Poison)
+                var poisonExisting = FindEffect(target, ElementalType.Poison);
+                if (poisonExisting != null)
                 {
-                    existing.damagePerTick = dps * 0.5f;
-                    existing.remainingDuration = Mathf.Max(existing.remainingDuration, duration);
+                    poisonExisting.damagePerTick = dps * 0.5f;
+                    poisonExisting.remainingDuration = Mathf.Max(poisonExisting.remainingDuration, duration);
                     return;
                 }
-                if (existing != null) Destroy(existing);
                 var poison = target.AddComponent<ActiveEffect>();
                 poison.Init(ElementalType.Poison, dps, duration);
                 SpawnVisual(target, ShuiMoPalette.JadeGreen, "☠");
                 break;
 
             case "elem_ink_flame":
-                // 墨焰: 百分比生命伤害 + 固定伤害
                 float percentDmg = 0.02f * level;
-                if (existing != null && existing.type == ElementalType.InkFlame)
+                var flameExisting = FindEffect(target, ElementalType.InkFlame);
+                if (flameExisting != null)
                 {
-                    existing.percentHpDamage = percentDmg;
-                    existing.remainingDuration = Mathf.Max(existing.remainingDuration, duration);
+                    flameExisting.percentHpDamage = percentDmg;
+                    flameExisting.remainingDuration = Mathf.Max(flameExisting.remainingDuration, duration);
                     return;
                 }
-                if (existing != null) Destroy(existing);
                 var flame = target.AddComponent<ActiveEffect>();
                 flame.Init(ElementalType.InkFlame, 6f * level, duration, percentDmg: percentDmg);
                 SpawnVisual(target, ShuiMoPalette.InkPurple, "墨焰");
@@ -298,9 +295,28 @@ public class ElementalEffectManager : MonoBehaviour
         }
     }
 
+    static ActiveEffect FindEffect(GameObject target, ElementalType type)
+    {
+        var effects = target.GetComponents<ActiveEffect>();
+        for (int i = 0; i < effects.Length; i++)
+        {
+            if (effects[i] != null && effects[i].type == type)
+            {
+                return effects[i];
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>简易视觉反馈</summary>
     void SpawnVisual(GameObject target, Color color, string label)
     {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
         DamageNumberPool.SpawnText(label, target.transform.position + Vector3.up * 0.8f,
             DamageType.Normal);
 
@@ -328,6 +344,6 @@ public class ElementalEffectManager : MonoBehaviour
             return;
         }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
     }
 }

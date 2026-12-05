@@ -21,6 +21,33 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
     public int hp = 30;
     public int maxHp = 30;
     public float moveSpeed = 2f;
+
+    /// <summary>冰霜减速后的移动倍率。Boss 再吃控制抗性。未减速时为 1。</summary>
+    public float MovementSpeedScale
+    {
+        get
+        {
+            float rawSlow = 0f;
+            var effects = GetComponents<ActiveEffect>();
+            for (int i = 0; i < effects.Length; i++)
+            {
+                var effect = effects[i];
+                if (effect == null || effect.type != ElementalType.Frost || effect.remainingDuration <= 0f)
+                {
+                    continue;
+                }
+
+                if (effect.slowPercent > rawSlow)
+                {
+                    rawSlow = effect.slowPercent;
+                }
+            }
+
+            return RunGrowthRules.MovementScale(rawSlow, this is Boss);
+        }
+    }
+
+    public float ScaledMoveSpeed => moveSpeed * MovementSpeedScale;
     public int damage = 10;
     public float attackRange = 1.5f;
     public float chaseRange = 8f;
@@ -294,7 +321,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
             _facingDirection = 1;
         }
 
-        _rb.velocity = new Vector2(_facingDirection * moveSpeed * 0.5f, _rb.velocity.y);
+        _rb.velocity = new Vector2(_facingDirection * ScaledMoveSpeed * 0.5f, _rb.velocity.y);
     }
 
     protected virtual void UpdateChase()
@@ -318,7 +345,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         }
 
         var direction = _player.position.x > transform.position.x ? 1f : -1f;
-        _rb.velocity = new Vector2(direction * moveSpeed, _rb.velocity.y);
+        _rb.velocity = new Vector2(direction * ScaledMoveSpeed, _rb.velocity.y);
     }
 
     protected virtual void UpdateTelegraph()
