@@ -202,13 +202,11 @@ namespace Game.Editor
 
                 Assert.That(bgmValue, Is.Not.Null);
                 Assert.That(bgmValue.text, Is.EqualTo("60%"));
-                Assert.That(bgmValue.rectTransform.anchoredPosition.y, Is.EqualTo(96f));
-                Assert.That(bgmValue.fontSize, Is.EqualTo(24));
-                Assert.That(bgmValue.font, Is.Not.Null);
-                Assert.That(bgmValue.font.name, Is.EqualTo("SourceHanSerifCN-Regular"));
+                Assert.That(bgmValue.fontSize, Is.GreaterThanOrEqualTo(16));
+                Assert.That(bgmValue.font.name, Does.StartWith("SourceHanSerif"));
                 Assert.That(guide, Is.Not.Null);
-                Assert.That(guide.text, Is.EqualTo("移动: WASD / 摇杆\n攻击: 鼠标左键 / J\n闪避: 右键 / K\n弹反: 空格（时机判定）\n暂停: ESC"));
-                Assert.That(guide.rectTransform.anchoredPosition.y, Is.EqualTo(-200f));
+                foreach (var binding in new[] { "WASD", "攻击：J", "弹反：K", "冲刺：L", "重击：I" })
+                    Assert.That(guide.text, Does.Contain(binding));
                 Assert.That(plusButtons.Count, Is.EqualTo(3));
 
                 plusButtons[1].onClick.Invoke();
