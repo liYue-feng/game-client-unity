@@ -254,6 +254,7 @@ namespace Game.Tests.PlayMode
                 for (var level = 1; level <= 10; level++)
                 {
                     var group = samples.Where(sample => sample.Level == level).ToArray();
+                    Assert.That(group.Length, Is.EqualTo(level == 2 ? 20 : 10), $"第 {level} 关样本数");
                     var winners = group.Where(sample => sample.Victory).ToArray();
                     notes.Add($"汇总 第{level}关 通过{winners.Length}/{group.Length} "
                         + $"全部平均{group.Average(s => s.GameSeconds):F1}s "
