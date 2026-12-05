@@ -92,18 +92,19 @@ public sealed class StageSelectUI : MonoBehaviour
     public int CurrentChapter => _currentChapter;
     public int SelectedStageIndex => _selectedStageIndex;
 
-    public static void Show(int initialChapter = 1)
+    public static StageSelectUI Show(int initialChapter = 1)
     {
         if (ActiveInstance != null)
         {
             ActiveInstance.SelectChapter(initialChapter);
-            return;
+            return ActiveInstance;
         }
 
         var go = new GameObject("[StageSelectUI]");
         var ui = go.AddComponent<StageSelectUI>();
         ui._currentChapter = Mathf.Clamp(initialChapter, 1, ChapterStages.Length);
         ui.BuildUI();
+        return ui;
     }
 
     public static void Close()

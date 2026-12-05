@@ -51,6 +51,8 @@ public sealed class MainMenuUI : MonoBehaviour
     private InkButton _quitInkButton;
 
     private Texture2D _paperTexture;
+    private Texture2D _paperVeilTexture;
+    private Texture2D _sessionStripTexture;
     private Sprite _sunSprite;
     private Vector2 _lastCanvasSize;
 
@@ -99,6 +101,8 @@ public sealed class MainMenuUI : MonoBehaviour
         if (_quitButton != null) _quitButton.onClick.RemoveListener(QuitGame);
 
         if (_paperTexture != null) { Destroy(_paperTexture); _paperTexture = null; }
+        if (_paperVeilTexture != null) { Destroy(_paperVeilTexture); _paperVeilTexture = null; }
+        if (_sessionStripTexture != null) { Destroy(_sessionStripTexture); _sessionStripTexture = null; }
         if (_sunSprite != null)
         {
             if (_sunSprite.texture != null) Destroy(_sunSprite.texture);
@@ -213,16 +217,14 @@ public sealed class MainMenuUI : MonoBehaviour
         subtitle.raycastTarget = false;
         _subtitleRect = subtitle.rectTransform;
 
-        // 5. 侠客名与联网状态（柔和宣纸半透明底衬，避免被近景墨竹压字）
+        // 5. 侠客名与联网状态（柔边渐变宣纸底衬，无硬方框感）
         var sessionStrip = new GameObject("SessionStrip");
         sessionStrip.transform.SetParent(canvasObject.transform, false);
         _sessionStripRect = sessionStrip.AddComponent<RectTransform>();
-        var stripImg = sessionStrip.AddComponent<Image>();
-        stripImg.color = new Color(
-            ShuiMoPalette.RicePaper.r,
-            ShuiMoPalette.RicePaper.g,
-            ShuiMoPalette.RicePaper.b,
-            0.78f);
+        var stripImg = sessionStrip.AddComponent<RawImage>();
+        _sessionStripTexture = CreateHorizontalFeatheredStripTexture(128, 16, ShuiMoPalette.RicePaper, 0.78f);
+        stripImg.texture = _sessionStripTexture;
+        stripImg.color = Color.white;
         stripImg.raycastTarget = false;
 
         _nicknameText = CreateText(
@@ -405,20 +407,18 @@ public sealed class MainMenuUI : MonoBehaviour
         _bgNearImage.raycastTarget = false;
         _bgNearImage.enabled = _bgNearImage.sprite != null;
 
-        // 右侧柔和宣纸留白渐变衬底，保证按钮文字在山水之上始终有极高对比度
+        // 右侧平滑宣纸留白渐变衬底（左缘 0% 渐变至右侧 54%，彻底消除垂直硬接缝）
         var rightVeilObj = new GameObject("MenuPaperVeil");
         rightVeilObj.transform.SetParent(parent, false);
         var veilRt = rightVeilObj.AddComponent<RectTransform>();
-        veilRt.anchorMin = new Vector2(0.48f, 0f);
+        veilRt.anchorMin = new Vector2(0.32f, 0f);
         veilRt.anchorMax = new Vector2(1f, 1f);
         veilRt.offsetMin = Vector2.zero;
         veilRt.offsetMax = Vector2.zero;
-        var veilImg = rightVeilObj.AddComponent<Image>();
-        veilImg.color = new Color(
-            ShuiMoPalette.RicePaper.r,
-            ShuiMoPalette.RicePaper.g,
-            ShuiMoPalette.RicePaper.b,
-            0.52f);
+        var veilImg = rightVeilObj.AddComponent<RawImage>();
+        _paperVeilTexture = CreateRightFadePaperTexture(128, 4, ShuiMoPalette.RicePaper, 0.54f);
+        veilImg.texture = _paperVeilTexture;
+        veilImg.color = Color.white;
         veilImg.raycastTarget = false;
     }
 
@@ -691,5 +691,50 @@ public sealed class MainMenuUI : MonoBehaviour
         var eventSystemObject = new GameObject("EventSystem");
         eventSystemObject.AddComponent<EventSystem>();
         eventSystemObject.AddComponent<StandaloneInputModule>();
+    }
+
+    private static Texture2D CreateRightFadePaperTexture(int width, int height, Color paperColor, float maxAlpha)
+    {
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[width * height];
+        for (int x = 0; x < width; x++)
+        {
+            float t = width <= 1 ? 1f : (float)x / (width - 1);
+            float smooth = t * t * (3f - 2f * t);
+            Color c = new Color(paperColor.r, paperColor.g, paperColor.b, smooth * maxAlpha);
+            for (int y = 0; y < height; y++)
+            {
+                pixels[y * width + x] = c;
+            }
+        }
+        tex.SetPixels(pixels);
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    private static Texture2D CreateHorizontalFeatheredStripTexture(int width, int height, Color color, float maxAlpha)
+    {
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[width * height];
+        for (int y = 0; y < height; y++)
+        {
+            float vy = height <= 1 ? 0.5f : (float)y / (height - 1);
+            float edgeY = Mathf.Clamp01(Mathf.Min(vy, 1f - vy) / 0.20f);
+            float smoothY = edgeY * edgeY * (3f - 2f * edgeY);
+            for (int x = 0; x < width; x++)
+            {
+                float vx = width <= 1 ? 0.5f : (float)x / (width - 1);
+                float edgeX = Mathf.Clamp01(Mathf.Min(vx, 1f - vx) / 0.14f);
+                float smoothX = edgeX * edgeX * (3f - 2f * edgeX);
+                pixels[y * width + x] = new Color(color.r, color.g, color.b, smoothX * smoothY * maxAlpha);
+            }
+        }
+        tex.SetPixels(pixels);
+        tex.Apply(false, false);
+        return tex;
     }
 }

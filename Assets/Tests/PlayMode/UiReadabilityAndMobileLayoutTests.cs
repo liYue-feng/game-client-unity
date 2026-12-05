@@ -68,6 +68,21 @@ namespace Game.Tests.PlayMode
             Assert.That(keyArt, Is.Not.Null, "主菜单必须包含可替换主视觉槽位 MainMenuKeyArt。");
             Assert.That(keyArt.sprite, Is.Not.Null, "主菜单主视觉插画必须成功加载。");
 
+            // 1.5 选关界面：960x540、全字号 >= 16、无西式图标、卷轴地图与出战主按钮
+            var stageBtn = GameObject.Find("BtnStageSelect")?.GetComponent<Button>();
+            Assert.That(stageBtn, Is.Not.Null, "主菜单必须包含选关入口 BtnStageSelect。");
+            stageBtn.onClick.Invoke();
+            yield return null;
+
+            var stageSelectUi = FindComponent("StageSelectUI");
+            Assert.That(stageSelectUi, Is.Not.Null, "点击选关入口必须打开 StageSelectUI。");
+            AssertCanvasScalerStandard(stageSelectUi.GetComponentInChildren<CanvasScaler>(true), "StageSelectUI");
+            AssertAllTextsReadable(stageSelectUi.gameObject, "StageSelectUI");
+            Assert.That(FindDescendant(stageSelectUi.transform, "MapScrollPanel"), Is.Not.Null, "选关界面必须包含横向卷轴地图 MapScrollPanel。");
+            Assert.That(FindDescendant(stageSelectUi.transform, "BtnEnterStage"), Is.Not.Null, "选关界面必须包含朱砂出战按钮 BtnEnterStage。");
+            FindDescendant(stageSelectUi.transform, "BtnBackStageSelect").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+
             // 2. 天赋树：墨圈/印章、毛笔前置连线、侧边卷轴详情、点选研习、字号 >= 16
             var talentBtn = GameObject.Find("BtnTalent").GetComponent<Button>();
             talentBtn.onClick.Invoke();
@@ -115,7 +130,7 @@ namespace Game.Tests.PlayMode
             var claimInkBtn = claimBtnGo.GetComponent(FindType("InkButton"));
             Assert.That(claimInkBtn, Is.Not.Null);
             var buttonStyleField = claimInkBtn.GetType().GetField("buttonStyle", InstanceFlags);
-            Assert.That(buttonStyleField.GetValue(claimInkBtn).ToString(), Is.EqualTo("Seal"), "成就领取按钮必须是朱砂小印样式。");
+            Assert.That(Convert.ToInt32(buttonStyleField.GetValue(claimInkBtn)), Is.EqualTo(2), "成就领取按钮必须是朱砂小印样式(InkButtonStyle.Seal)。");
 
             Invoke(achMgr, "ResetAll");
             FindDescendant(achUi.transform, "BtnCloseAchievement").GetComponent<Button>().onClick.Invoke();
@@ -161,6 +176,10 @@ namespace Game.Tests.PlayMode
             Assert.That(hud, Is.Not.Null);
             AssertCanvasScalerStandard(hud.GetComponentInChildren<CanvasScaler>(true), "BattleHUD");
             AssertAllTextsReadable(hud.gameObject, "BattleHUD");
+            Assert.That(FindDescendant(hud.transform, "VirtualJoystick"), Is.Not.Null, "战斗 HUD 必须包含水墨虚拟摇杆 VirtualJoystick。");
+            Assert.That(FindDescendant(hud.transform, "BtnSkillSlash"), Is.Not.Null, "战斗 HUD 必须包含技能按钮 BtnSkillSlash。");
+            Assert.That(FindDescendant(hud.transform, "BtnSkillSwirl"), Is.Not.Null, "战斗 HUD 必须包含技能按钮 BtnSkillSwirl。");
+            Assert.That(FindDescendant(hud.transform, "BtnSkillDash"), Is.Not.Null, "战斗 HUD 必须包含技能按钮 BtnSkillDash。");
 
             // 2. PauseMenuUI
             var pauseMenu = FindComponent("PauseMenuUI");

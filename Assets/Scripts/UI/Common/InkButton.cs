@@ -236,13 +236,32 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         }
         else if (buttonStyle == InkButtonStyle.BackStroke)
         {
-            lrt.offsetMin = new Vector2(14f, 2f);
-            lrt.offsetMax = new Vector2(-10f, -2f);
+            lrt.offsetMin = new Vector2(4f, 2f);
+            lrt.offsetMax = new Vector2(-24f, -2f);
         }
         else
         {
             lrt.offsetMin = new Vector2(10f, 2f);
             lrt.offsetMax = new Vector2(-10f, -2f);
+        }
+
+        if (_label != null)
+        {
+            var shadow = _label.GetComponent<Shadow>();
+            if (buttonStyle == InkButtonStyle.BackStroke)
+            {
+                if (shadow == null)
+                {
+                    shadow = _label.gameObject.AddComponent<Shadow>();
+                }
+                shadow.effectColor = new Color(0.08f, 0.07f, 0.06f, 0.72f);
+                shadow.effectDistance = new Vector2(1f, -1f);
+                shadow.enabled = true;
+            }
+            else if (shadow != null)
+            {
+                shadow.enabled = false;
+            }
         }
 
         SyncInteractableVisual(force: true);

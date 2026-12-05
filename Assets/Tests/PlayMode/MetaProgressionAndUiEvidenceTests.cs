@@ -53,11 +53,37 @@ namespace Game.Tests.PlayMode
                 var menuUi = FindComponent("MainMenuUI");
                 yield return CaptureCanvas(menuCanvas, camera, "ui-v2-main-menu-960x540.png", LandscapeWidth, LandscapeHeight,
                     () => Invoke(menuUi, "RefreshLayoutNow"));
+                CopyEvidence("ui-v2-main-menu-960x540.png", "ui-v3-main-menu-960x540.png");
                 yield return CaptureCanvas(menuCanvas, camera, "ui-v2-main-menu-540x960.png", PortraitWidth, PortraitHeight,
                     () => Invoke(menuUi, "RefreshLayoutNow"));
+                CopyEvidence("ui-v2-main-menu-540x960.png", "ui-v3-main-menu-540x960.png");
                 // 恢复横屏布局
                 Invoke(menuUi, "RefreshLayoutNow");
                 yield return null;
+
+                // 0.5 打开选关界面：截取第一章（墨林）与第二章（雨夜古寺），验证章节切换与选关后关闭
+                var stageBtn = GameObject.Find("BtnStageSelect")?.GetComponent<Button>();
+                Assert.That(stageBtn, Is.Not.Null, "主菜单必须包含选关入口 BtnStageSelect。");
+                stageBtn.onClick.Invoke();
+                yield return null;
+
+                var stageSelectUi = FindComponent("StageSelectUI");
+                Assert.That(stageSelectUi, Is.Not.Null, "点击选关入口必须打开 StageSelectUI。");
+                AssertAllTextsUseSourceHanSerif(stageSelectUi.GetComponentsInChildren<Text>(true), "StageSelectUI_Ch1");
+                yield return CaptureCanvas(stageSelectUi.GetComponentInChildren<Canvas>(true), camera, "ui-v3-stage-select-ch1-960x540.png", LandscapeWidth, LandscapeHeight);
+
+                var nextChapBtn = stageSelectUi.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.gameObject.name == "BtnNextChapter");
+                nextChapBtn.onClick.Invoke();
+                yield return null;
+                AssertAllTextsUseSourceHanSerif(stageSelectUi.GetComponentsInChildren<Text>(true), "StageSelectUI_Ch2");
+                yield return CaptureCanvas(stageSelectUi.GetComponentInChildren<Canvas>(true), camera, "ui-v3-stage-select-ch2-960x540.png", LandscapeWidth, LandscapeHeight);
+
+                var closeStageBtn = stageSelectUi.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.gameObject.name == "BtnBackStageSelect");
+                closeStageBtn.onClick.Invoke();
+                yield return null;
+                Assert.That(FindComponent("StageSelectUI"), Is.Null, "关闭选关界面后应干净销毁。");
 
                 // 1. 打开天赋树，重置测试数据、升级数个节点并点选查看详情卷轴，截取横竖屏两张图后关闭
                 var talentBtn = GameObject.Find("BtnTalent").GetComponent<Button>();
@@ -80,9 +106,11 @@ namespace Game.Tests.PlayMode
                 AssertAllTextsUseSourceHanSerif(talentUi.GetComponentsInChildren<Text>(true), "TalentTreeUI");
                 yield return CaptureCanvas(talentUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-talent-tree-960x540.png", LandscapeWidth, LandscapeHeight,
                     () => Invoke(talentUi, "RefreshLayoutNow"));
+                CopyEvidence("ui-v2-talent-tree-960x540.png", "ui-v3-talent-tree-960x540.png");
                 CopyEvidence("ui-v2-talent-tree-960x540.png", "ui-talent-tree-evidence.png");
                 yield return CaptureCanvas(talentUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-talent-tree-540x960.png", PortraitWidth, PortraitHeight,
                     () => Invoke(talentUi, "RefreshLayoutNow"));
+                CopyEvidence("ui-v2-talent-tree-540x960.png", "ui-v3-talent-tree-540x960.png");
 
                 var closeTalentBtn = talentUi.GetComponentsInChildren<Button>(true)
                     .Single(b => b.gameObject.name == "BtnCloseTalent");
@@ -106,6 +134,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(achUi, Is.Not.Null, "点击成就入口必须打开 AchievementUI。");
                 AssertAllTextsUseSourceHanSerif(achUi.GetComponentsInChildren<Text>(true), "AchievementUI");
                 yield return CaptureCanvas(achUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-achievement-960x540.png", LandscapeWidth, LandscapeHeight);
+                CopyEvidence("ui-v2-achievement-960x540.png", "ui-v3-achievement-960x540.png");
                 CopyEvidence("ui-v2-achievement-960x540.png", "ui-achievement-evidence.png");
 
                 int pointsBeforeClaim = (int)GetProperty(talentMgr, "AvailablePoints");
@@ -162,6 +191,7 @@ namespace Game.Tests.PlayMode
 
                 AssertAllTextsUseSourceHanSerif(rankUi.GetComponentsInChildren<Text>(true), "RankPanelUI");
                 yield return CaptureCanvas(rankUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-rank-panel-960x540.png", LandscapeWidth, LandscapeHeight);
+                CopyEvidence("ui-v2-rank-panel-960x540.png", "ui-v3-rank-panel-960x540.png");
                 CopyEvidence("ui-v2-rank-panel-960x540.png", "ui-rank-panel-evidence.png");
 
                 var closeRankBtn = rankUi.GetComponentsInChildren<Button>(true)
@@ -169,6 +199,23 @@ namespace Game.Tests.PlayMode
                 closeRankBtn.onClick.Invoke();
                 yield return null;
                 Assert.That(FindComponent("RankPanelUI"), Is.Null);
+
+                // 4. 打开设置弹窗截图后关闭
+                var settingsBtn = GameObject.Find("BtnSettings").GetComponent<Button>();
+                settingsBtn.onClick.Invoke();
+                yield return null;
+
+                var settingsUi = FindComponent("SettingsUI");
+                Assert.That(settingsUi, Is.Not.Null);
+                SnapModalVisible(settingsUi);
+                yield return null;
+                AssertAllTextsUseSourceHanSerif(settingsUi.GetComponentsInChildren<Text>(true), "SettingsUI");
+                yield return CaptureCanvas(settingsUi.GetComponentInChildren<Canvas>(true), camera, "ui-v3-settings-960x540.png", LandscapeWidth, LandscapeHeight);
+                var closeSettingsBtn = settingsUi.GetComponentsInChildren<Button>(true)
+                    .Single(b => b.gameObject.name == "BtnClose");
+                closeSettingsBtn.onClick.Invoke();
+                yield return null;
+                Assert.That(FindComponent("SettingsUI"), Is.Null);
             }
             finally
             {
@@ -209,6 +256,25 @@ namespace Game.Tests.PlayMode
             var camera = Camera.main;
             Assert.That(camera, Is.Not.Null);
 
+            // 触发连击以便在战斗 HUD 截图中展示右上角连击表现，并分别截取 960x540 横屏与 540x960 竖屏
+            var comboCounter = hud.GetComponentInChildren(FindType("ComboCounter"), true);
+            if (comboCounter != null)
+            {
+                var onHit = comboCounter.GetType().GetMethod("OnHit", BindingFlags.Instance | BindingFlags.NonPublic);
+                onHit?.Invoke(comboCounter, new object[] { Vector3.zero, 25 });
+                onHit?.Invoke(comboCounter, new object[] { Vector3.zero, 25 });
+                onHit?.Invoke(comboCounter, new object[] { Vector3.zero, 25 });
+            }
+
+            var hudCanvas = hud.GetComponent<Canvas>();
+            AssertAllTextsUseSourceHanSerif(hud.GetComponentsInChildren<Text>(true), "BattleHUD");
+            yield return CaptureCanvas(hudCanvas, camera, "ui-v3-battle-hud-960x540.png", LandscapeWidth, LandscapeHeight,
+                () => Invoke(hud, "RefreshLayoutNow"));
+            yield return CaptureCanvas(hudCanvas, camera, "ui-v3-battle-hud-540x960.png", PortraitWidth, PortraitHeight,
+                () => Invoke(hud, "RefreshLayoutNow"));
+            Invoke(hud, "RefreshLayoutNow");
+            yield return null;
+
             // 验证右上角触控暂停按钮能打开 PauseMenuUI，截取暂停菜单证据图，再关闭
             var pauseBtn = hud.GetComponentsInChildren<Button>(true).Single(b => b.gameObject.name == "BtnPause");
             var pauseMenu = FindComponent("PauseMenuUI");
@@ -221,6 +287,7 @@ namespace Game.Tests.PlayMode
             SnapModalVisible(pauseMenu);
             AssertAllTextsUseSourceHanSerif(pauseMenu.GetComponentsInChildren<Text>(true), "PauseMenuUI");
             yield return CaptureCanvas(pauseMenu.GetComponentInChildren<Canvas>(true), camera, "ui-v2-pause-menu-960x540.png", LandscapeWidth, LandscapeHeight);
+            CopyEvidence("ui-v2-pause-menu-960x540.png", "ui-v3-pause-menu-960x540.png");
 
             var resumeBtn = pauseMenu.GetComponentsInChildren<Button>(true).Single(b => b.gameObject.name == "btn_resume");
             resumeBtn.onClick.Invoke();
@@ -266,6 +333,7 @@ namespace Game.Tests.PlayMode
             Assert.That(goTexts.Single(t => t.name == "ServerSaveStatus").text, Is.EqualTo("服务器存档：已保存"));
 
             yield return CaptureCanvas(gameOver.GetComponentInChildren<Canvas>(true), camera, "ui-v2-gameover-victory-960x540.png", LandscapeWidth, LandscapeHeight);
+            CopyEvidence("ui-v2-gameover-victory-960x540.png", "ui-v3-gameover-victory-960x540.png");
             CopyEvidence("ui-v2-gameover-victory-960x540.png", "ui-gameover-evidence.png");
 
             // 验证结算页（失败）并截图
@@ -288,6 +356,7 @@ namespace Game.Tests.PlayMode
 
             AssertAllTextsUseSourceHanSerif(gameOver.GetComponentsInChildren<Text>(true), "GameOverUI_Defeat");
             yield return CaptureCanvas(gameOver.GetComponentInChildren<Canvas>(true), camera, "ui-v2-gameover-defeat-960x540.png", LandscapeWidth, LandscapeHeight);
+            CopyEvidence("ui-v2-gameover-defeat-960x540.png", "ui-v3-gameover-defeat-960x540.png");
         }
 
         private static void SnapModalVisible(Component owner)
@@ -371,7 +440,13 @@ namespace Game.Tests.PlayMode
 
         private static void AssertAllTextsUseSourceHanSerif(IEnumerable<Text> texts, string scope)
         {
-            var expected = new[] { "SourceHanSerifCN-Regular", "SourceHanSerifCN-Bold" };
+            var expected = new[]
+            {
+                "SourceHanSerifCN-Regular",
+                "SourceHanSerifCN-Bold",
+                "MaShanZheng-Regular",
+                "ZhiMangXing-Regular"
+            };
             foreach (var text in texts)
             {
                 Assert.That(text.font, Is.Not.Null, $"{scope}/{text.gameObject.name} font is null.");

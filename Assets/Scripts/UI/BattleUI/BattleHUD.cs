@@ -118,7 +118,7 @@ public class BattleHUD : MonoBehaviour
         }
 
         // 1. 左上角：主角头像墨圈 + 血 / 气 毛笔条（干净通透宣纸微衬，不画厚重方框）
-        var statusPanel = CreateSubtleBackdropPanel(_canvas.transform, "StatusPanel", new Vector2(296f, 76f), new Vector2(0f, 1f), new Vector2(12f, -12f));
+        var statusPanel = CreateSubtleBackdropPanel(_canvas.transform, "StatusPanel", new Vector2(276f, 76f), new Vector2(0f, 1f), new Vector2(12f, -12f));
         _statusPanelRect = statusPanel.GetComponent<RectTransform>();
 
         CreateAvatarCluster(statusPanel.transform);
@@ -129,8 +129,8 @@ public class BattleHUD : MonoBehaviour
             "HpLabel",
             "血",
             new Vector2(0f, 1f),
-            new Vector2(76f, -10f),
-            new Vector2(26f, 24f),
+            new Vector2(74f, -10f),
+            new Vector2(24f, 24f),
             ShuiMoPalette.Vermillion,
             TextAnchor.MiddleCenter,
             CombatUiFontProvider.FontSizeLabel,
@@ -140,9 +140,9 @@ public class BattleHUD : MonoBehaviour
             statusPanel.transform,
             "HPBar",
             BrushBarVariant.Hp,
-            new Vector2(180f, 18f),
+            new Vector2(164f, 18f),
             new Vector2(0f, 1f),
-            new Vector2(106f, -13f));
+            new Vector2(102f, -13f));
         var hpBar = hpBrush.gameObject.AddComponent<PlayerHPBar>();
         hpBar.hpSlider = hpBrush.Slider;
         hpBar.fillImage = hpBrush.FillImage;
@@ -156,8 +156,8 @@ public class BattleHUD : MonoBehaviour
             "StaminaLabel",
             "气",
             new Vector2(0f, 1f),
-            new Vector2(76f, -42f),
-            new Vector2(26f, 24f),
+            new Vector2(74f, -42f),
+            new Vector2(24f, 24f),
             ShuiMoPalette.InkDeep,
             TextAnchor.MiddleCenter,
             CombatUiFontProvider.FontSizeLabel,
@@ -167,9 +167,9 @@ public class BattleHUD : MonoBehaviour
             statusPanel.transform,
             "StaminaBar",
             BrushBarVariant.Qi,
-            new Vector2(180f, 18f),
+            new Vector2(164f, 18f),
             new Vector2(0f, 1f),
-            new Vector2(106f, -45f));
+            new Vector2(102f, -45f));
         var staminaBar = qiBrush.gameObject.AddComponent<StaminaBar>();
         staminaBar.staminaSlider = qiBrush.Slider;
         staminaBar.fillImage = qiBrush.FillImage;
@@ -293,14 +293,23 @@ public class BattleHUD : MonoBehaviour
         iconRect.anchorMin = new Vector2(0f, 0.5f);
         iconRect.anchorMax = new Vector2(0f, 0.5f);
         iconRect.pivot = new Vector2(0f, 0.5f);
-        iconRect.anchoredPosition = new Vector2(10f, 0f);
-        iconRect.sizeDelta = new Vector2(18f, 18f);
-        var iconImg = iconGo.AddComponent<Image>();
-        var pauseSprite = InkUiArtFactory.CreateInkPauseIconSprite(64);
-        _ownedSprites.Add(pauseSprite);
-        iconImg.sprite = pauseSprite;
-        iconImg.color = ShuiMoPalette.RicePaper;
-        iconImg.raycastTarget = false;
+        iconRect.anchoredPosition = new Vector2(12f, 0f);
+        iconRect.sizeDelta = new Vector2(14f, 16f);
+
+        // 两道清晰的宣纸白双竖，确保在朱砂印章底上高对比可读
+        for (int b = 0; b < 2; b++)
+        {
+            var barGo = new GameObject(b == 0 ? "PauseBarL" : "PauseBarR");
+            barGo.transform.SetParent(iconGo.transform, false);
+            var brt = barGo.AddComponent<RectTransform>();
+            brt.anchorMin = new Vector2(b == 0 ? 0.14f : 0.62f, 0.08f);
+            brt.anchorMax = new Vector2(b == 0 ? 0.38f : 0.86f, 0.92f);
+            brt.offsetMin = Vector2.zero;
+            brt.offsetMax = Vector2.zero;
+            var barImg = barGo.AddComponent<Image>();
+            barImg.color = ShuiMoPalette.RicePaper;
+            barImg.raycastTarget = false;
+        }
 
         var label = CreateAlignedLabel(
             btnGo.transform,
@@ -409,13 +418,13 @@ public class BattleHUD : MonoBehaviour
             iconImg.raycastTarget = false;
         }
 
-        // 右下角清晰小字标识（>=16px）
+        // 技能圆正下方清晰小字标识（与墨圈底边留出间距不压圈，>=16px）
         var label = CreateAlignedLabel(
             go.transform,
             "SkillLabel",
             caption,
             new Vector2(0.5f, 0f),
-            new Vector2(0f, -2f),
+            new Vector2(0f, -14f),
             new Vector2(36f, 22f),
             ShuiMoPalette.InkBlack,
             TextAnchor.MiddleCenter,
@@ -659,7 +668,7 @@ public class BattleHUD : MonoBehaviour
             _bossHpRect.anchorMin = new Vector2(0.5f, 1f);
             _bossHpRect.anchorMax = new Vector2(0.5f, 1f);
             _bossHpRect.pivot = new Vector2(0.5f, 1f);
-            _bossHpRect.anchoredPosition = new Vector2(0f, -80f);
+            _bossHpRect.anchoredPosition = new Vector2(0f, -96f);
 
             var bossBrush = BrushBar.Create(
                 bossPanel.ContentRoot,
@@ -699,7 +708,7 @@ public class BattleHUD : MonoBehaviour
             if (_statusPanelRect != null)
             {
                 _statusPanelRect.anchoredPosition = new Vector2(10f, -12f);
-                _statusPanelRect.sizeDelta = new Vector2(296f, 76f);
+                _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
             }
 
             if (_pauseButtonRect != null)
@@ -737,7 +746,7 @@ public class BattleHUD : MonoBehaviour
 
             if (_skillGroupRect != null)
             {
-                _skillGroupRect.anchoredPosition = new Vector2(-16f, 24f);
+                _skillGroupRect.anchoredPosition = new Vector2(-16f, 34f);
             }
         }
         else
@@ -746,7 +755,7 @@ public class BattleHUD : MonoBehaviour
             if (_statusPanelRect != null)
             {
                 _statusPanelRect.anchoredPosition = new Vector2(12f, -12f);
-                _statusPanelRect.sizeDelta = new Vector2(296f, 76f);
+                _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
             }
 
             if (_pauseButtonRect != null)
@@ -762,7 +771,7 @@ public class BattleHUD : MonoBehaviour
 
             if (_bossHpRect != null)
             {
-                _bossHpRect.anchoredPosition = new Vector2(0f, -80f);
+                _bossHpRect.anchoredPosition = new Vector2(0f, -96f);
             }
 
             if (_comboRect != null)
@@ -784,7 +793,7 @@ public class BattleHUD : MonoBehaviour
 
             if (_skillGroupRect != null)
             {
-                _skillGroupRect.anchoredPosition = new Vector2(-16f, 16f);
+                _skillGroupRect.anchoredPosition = new Vector2(-16f, 28f);
             }
         }
     }

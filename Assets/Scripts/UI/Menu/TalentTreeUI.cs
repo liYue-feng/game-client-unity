@@ -609,7 +609,7 @@ public class TalentTreeUI : MonoBehaviour
             const float scrollH = 440f;
             PlaceCenterOffset(_detailScrollRect, new Vector2(308f, -28f), new Vector2(scrollW, scrollH));
             _detailScrollPanel.Configure(ScrollPanelStyle.VerticalScroll, new Vector2(scrollW, scrollH));
-            LayoutDetailScrollLandscape(scrollW - 64f);
+            LayoutDetailScrollLandscape(scrollW - 104f);
         }
 
         UpdateEdgeGeometry();

@@ -19,7 +19,9 @@ namespace Game.Tests.PlayMode
         private static readonly string[] ExpectedFontNames =
         {
             "SourceHanSerifCN-Regular",
-            "SourceHanSerifCN-Bold"
+            "SourceHanSerifCN-Bold",
+            "MaShanZheng-Regular",
+            "ZhiMangXing-Regular"
         };
 
         [UnityTest]
@@ -41,8 +43,13 @@ namespace Game.Tests.PlayMode
 
             var titleText = texts.FirstOrDefault(t => t.gameObject.name == "Title");
             Assert.That(titleText, Is.Not.Null);
-            Assert.That(titleText.font.name, Is.EqualTo("SourceHanSerifCN-Bold"));
+            Assert.That(titleText.font.name, Is.EqualTo("ZhiMangXing-Regular"));
             Assert.That(titleText.font.HasCharacter('剑'), Is.True);
+
+            var startLabel = GameObject.Find("BtnStart")?.GetComponentsInChildren<Text>(true)
+                .FirstOrDefault(t => t.gameObject.name == "Label");
+            Assert.That(startLabel, Is.Not.Null);
+            Assert.That(startLabel.font.name, Is.EqualTo("MaShanZheng-Regular"));
 
             var camera = Camera.main;
             GameObject tempCameraObj = null;
@@ -191,6 +198,13 @@ namespace Game.Tests.PlayMode
                 Assert.That(rankUi, Is.Not.Null);
                 createdObjects.Add(rankUi.gameObject);
                 AssertAllTextsUseSourceHanSerif(rankUi.GetComponentsInChildren<Text>(true), "RankPanelUI");
+
+                var stageSelectType = FindType("StageSelectUI");
+                var stageSelectShow = stageSelectType.GetMethod("Show", BindingFlags.Static | BindingFlags.Public);
+                var stageSelectUi = stageSelectShow.Invoke(null, new object[] { 1 }) as Component;
+                Assert.That(stageSelectUi, Is.Not.Null);
+                createdObjects.Add(stageSelectUi.gameObject);
+                AssertAllTextsUseSourceHanSerif(stageSelectUi.GetComponentsInChildren<Text>(true), "StageSelectUI");
 
                 var pauseObj = new GameObject("[PauseMenuFontProbe]");
                 createdObjects.Add(pauseObj);

@@ -154,9 +154,9 @@ public sealed class ScrollPanel : MonoBehaviour
                 break;
 
             case ScrollPanelStyle.VerticalScroll:
-                left = Mathf.Clamp(size.x * 0.10f, 20f, 44f);
+                left = Mathf.Clamp(size.x * 0.145f, 36f, 54f);
                 right = left;
-                top = Mathf.Clamp(size.y * 0.11f, 32f, 64f);
+                top = Mathf.Clamp(size.y * 0.115f, 34f, 64f);
                 bottom = top;
                 break;
 
