@@ -40,6 +40,7 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
         isActive = true;
 
         playerStats = GetComponent<CharacterStats>();
+        BindInventory();
         RegisterPool();
         UpdateFinalStats();
         StartCoroutine(StartAttack());
@@ -55,6 +56,45 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
 
     /// <summary>获取当前等级</summary>
     public int CurrentLevel => level;
+
+    /// <summary>当前攻击间隔（秒），已计入背包冷却缩减。</summary>
+    public float AttackInterval => finalAttackSpeed;
+
+    public void RefreshAttackInterval()
+    {
+        if (playerStats == null)
+        {
+            playerStats = GetComponent<CharacterStats>();
+        }
+
+        BindInventory();
+        UpdateFinalStats();
+    }
+
+    protected virtual void OnEnable()
+    {
+        RefreshAttackInterval();
+    }
+
+    protected virtual void OnDisable()
+    {
+        if (Inventory.ExistingInstance != null)
+        {
+            Inventory.ExistingInstance.OnItemChanged -= HandleInventoryChanged;
+        }
+    }
+
+    void BindInventory()
+    {
+        var inventory = Inventory.Instance;
+        inventory.OnItemChanged -= HandleInventoryChanged;
+        inventory.OnItemChanged += HandleInventoryChanged;
+    }
+
+    void HandleInventoryChanged(int slot, PassiveItem item)
+    {
+        UpdateFinalStats();
+    }
 
     /// <summary>子类实现：定义攻击协程</summary>
     protected abstract IEnumerator StartAttack();
@@ -95,7 +135,10 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
     {
         float playerAtkMult = playerStats != null ? Mathf.Max(0.1f, playerStats.attack / 10f) : 1f;
         finalAttackPower = Mathf.RoundToInt(baseAttackPower * playerAtkMult);
-        finalAttackSpeed = Mathf.Max(0.1f, attackSpeed);
+        float cooldown = Inventory.ExistingInstance != null
+            ? Inventory.ExistingInstance.TotalCooldownBonus
+            : 0f;
+        finalAttackSpeed = RunGrowthRules.AttackInterval(attackSpeed, cooldown);
     }
 
     /// <summary>生成弹体到指定方向</summary>

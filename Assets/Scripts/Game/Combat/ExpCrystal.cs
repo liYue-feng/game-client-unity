@@ -30,8 +30,17 @@ public class ExpCrystal : MonoBehaviour
     private float _speed;
     private Rigidbody2D _rb;
 
+    public void RefreshAttractRange()
+    {
+        float bonus = Inventory.ExistingInstance != null
+            ? Inventory.ExistingInstance.TotalPickupRangeBonus
+            : 0f;
+        attractRange = RunGrowthRules.AttractRange(bonus);
+    }
+
     private void Start()
     {
+        RefreshAttractRange();
         _rb = gameObject.AddComponent<Rigidbody2D>();
         _rb.gravityScale = 0f;
         _rb.drag = 6f;
