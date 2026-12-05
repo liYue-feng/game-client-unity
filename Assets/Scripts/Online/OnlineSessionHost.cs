@@ -63,7 +63,7 @@ namespace Game.Online
                     client,
                     settings.ServerUrl,
                     adapter,
-                    loginCodeProvider ?? new EditorLoginCodeProvider(settings.EditorLoginIdentity));
+                    loginCodeProvider ?? LoginCodeProviderFactory.Create(settings));
                 host._adapter = adapter;
                 return host;
             }
