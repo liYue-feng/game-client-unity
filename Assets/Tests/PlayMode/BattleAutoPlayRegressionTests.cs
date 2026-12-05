@@ -50,6 +50,7 @@ namespace Game.Tests.PlayMode
                 Assert.That((bool)autoType.GetProperty("PlayerDied").GetValue(driver), Is.False, report);
                 Assert.That((bool)autoType.GetProperty("Victory").GetValue(driver), Is.True, report);
                 Assert.That((int)autoType.GetProperty("ErrorCount").GetValue(driver), Is.EqualTo(0), report);
+                Assert.That((bool)autoType.GetProperty("StyleRoundSucceeded").GetValue(driver), Is.True, report);
                 Assert.That(_errors, Is.Empty, string.Join("\n", _errors.Take(12)));
             }
             finally
