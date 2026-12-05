@@ -33,8 +33,8 @@ namespace Game.Tests.PlayMode
             Assert.That(archer, Is.SameAs(archerResource));
             Assert.That(elite, Is.SameAs(eliteResource));
             Assert.That(archer, Is.Not.SameAs(elite));
-            AssertSpriteContract(archer, 64, 64, "Archer");
-            AssertSpriteContract(elite, 96, 96, "Elite");
+            AssertSpriteContract(archer, CombatArtMetrics.NormalCell, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit, "Archer");
+            AssertSpriteContract(elite, CombatArtMetrics.LargeCell, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit, "Elite");
 
             AssertRenderedInsideViewport(archer, "Archer");
             AssertRenderedInsideViewport(elite, "Elite");
@@ -110,10 +110,10 @@ namespace Game.Tests.PlayMode
             return (Sprite)loaderType.GetMethod(methodName, StaticFlags).Invoke(null, null);
         }
 
-        private static void AssertSpriteContract(Sprite sprite, int width, int height, string label)
+        private static void AssertSpriteContract(Sprite sprite, int width, int height, float pixelsPerUnit, string label)
         {
-            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(64f).Within(0.001f),
-                $"{label} must preserve the imported 64 PPU Sprite metadata.");
+            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(pixelsPerUnit).Within(0.001f),
+                $"{label} must use the scaled sprite PPU.");
             Assert.That(sprite.rect.width, Is.EqualTo(width).Within(0.001f));
             Assert.That(sprite.rect.height, Is.EqualTo(height).Within(0.001f));
             Assert.That(sprite.texture.width, Is.EqualTo(width));

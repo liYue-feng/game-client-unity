@@ -9,36 +9,37 @@ namespace Game.Editor
     public sealed class CombatArtDeliveryTests
     {
         [Test]
-        public void AllCharacterAndEnemyFrameSheets_LoadWithExpectedFrameCountsAnd64Ppu()
+        public void AllCharacterAndEnemyFrameSheets_LoadWithExpectedFrameCountsAndPpu()
         {
-            var expectedSheets = new (string Path, int Frames, int CellSize)[]
+            // 玩家和四名敌人的动作条都已换成 4 倍帧，PPU 256。
+            var expectedSheets = new (string Path, int Frames, int CellSize, float Ppu)[]
             {
-                ("CombatArt/Player/Idle", 4, 64),
-                ("CombatArt/Player/Run", 6, 64),
-                ("CombatArt/Player/Attack", 6, 64),
-                ("CombatArt/Player/HeavyAttack", 6, 64),
-                ("CombatArt/Player/Dash", 4, 64),
-                ("CombatArt/Player/Hurt", 2, 64),
-                ("CombatArt/Player/Die", 6, 64),
-                ("CombatArt/Player/Parry", 4, 64),
-                ("CombatArt/Player/ParrySuccess", 4, 64),
-                ("CombatArt/Enemies/Grunt/Idle", 4, 64),
-                ("CombatArt/Enemies/Grunt/Walk", 4, 64),
-                ("CombatArt/Enemies/Grunt/Attack", 4, 64),
-                ("CombatArt/Enemies/Grunt/Hurt", 2, 64),
-                ("CombatArt/Enemies/Grunt/Die", 4, 64),
-                ("CombatArt/Enemies/Archer/Idle", 4, 64),
-                ("CombatArt/Enemies/Archer/Attack", 4, 64),
-                ("CombatArt/Enemies/Archer/Hurt", 2, 64),
-                ("CombatArt/Enemies/Archer/Die", 4, 64),
-                ("CombatArt/Enemies/Elite/Idle", 4, 96),
-                ("CombatArt/Enemies/Elite/Attack", 4, 96),
-                ("CombatArt/Enemies/Elite/Hurt", 2, 96),
-                ("CombatArt/Enemies/Elite/Die", 4, 96),
-                ("CombatArt/Enemies/Boss/Idle", 4, 96),
-                ("CombatArt/Enemies/Boss/Attack", 6, 96),
-                ("CombatArt/Enemies/Boss/Hurt", 2, 96),
-                ("CombatArt/Enemies/Boss/Die", 6, 96),
+                ("CombatArt/Player/Idle", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Run", 6, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Attack", 6, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/HeavyAttack", 6, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Dash", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Hurt", 2, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Die", 6, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/Parry", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Player/ParrySuccess", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Grunt/Idle", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Grunt/Walk", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Grunt/Attack", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Grunt/Hurt", 2, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Grunt/Die", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Archer/Idle", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Archer/Attack", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Archer/Hurt", 2, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Archer/Die", 4, CombatArtMetrics.NormalCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Elite/Idle", 4, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Elite/Attack", 4, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Elite/Hurt", 2, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Elite/Die", 4, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Boss/Idle", 4, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Boss/Attack", 6, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Boss/Hurt", 2, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
+                ("CombatArt/Enemies/Boss/Die", 6, CombatArtMetrics.LargeCell, CombatArtMetrics.PixelsPerUnit),
             };
 
             foreach (var spec in expectedSheets)
@@ -48,7 +49,7 @@ namespace Game.Editor
                 Assert.That(frames.Length, Is.EqualTo(spec.Frames), $"Unexpected frame count for {spec.Path}");
                 foreach (var frame in frames)
                 {
-                    Assert.That(frame.pixelsPerUnit, Is.EqualTo(64f).Within(0.01f), spec.Path);
+                    Assert.That(frame.pixelsPerUnit, Is.EqualTo(spec.Ppu).Within(0.01f), spec.Path);
                     Assert.That(frame.rect.width, Is.EqualTo(spec.CellSize).Within(0.01f), spec.Path);
                     Assert.That(frame.rect.height, Is.EqualTo(spec.CellSize).Within(0.01f), spec.Path);
                 }

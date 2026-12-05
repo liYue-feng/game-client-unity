@@ -96,17 +96,20 @@
       "action": "Idle",
       "path": "Assets/Resources/CombatArt/Player/Idle.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-idle",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "ef990144264db926bf5ad7738e206234cb2c75fd2e4b0c6812b4bc1ac6b87b9a",
-      "magenta_residue": 0
+      "sha256": "0564cde98f4d748a24d2dc1c600134983f3070febb739113a396d509a7b69d78",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. Idle breathing. The robe and topknot sway a little. The sword stays low. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-idle-20261205190859-487587300"
     },
     {
       "asset_id": "player-run",
@@ -114,17 +117,20 @@
       "action": "Run",
       "path": "Assets/Resources/CombatArt/Player/Run.png",
       "frame_count": 6,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-run",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "62aac785b7bba166db718d38d6a2d6b75c0b5496651fe8d7d75f6dae0248768b",
-      "magenta_residue": 0
+      "sha256": "8cc2004f72b7877d94dc16455ce500f6e97177427dc8d2370675934d3428c779",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. A six-frame run cycle with a readable stride. The sword is held back. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-run-20261205191050-216882900"
     },
     {
       "asset_id": "player-attack",
@@ -132,17 +138,20 @@
       "action": "Attack",
       "path": "Assets/Resources/CombatArt/Player/Attack.png",
       "frame_count": 6,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-attack",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "f05cad7badc1a05601095d0457fdc26bdbece23fab88aaaadd8875bb4f13c6f7",
-      "magenta_residue": 0
+      "sha256": "f4fb7e2610878d0429a2caf13894b555e0e57d1a706429f1335f6e7e96b8ba68",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. A slash: windup, cut, and follow-through. The sword stays straight. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-attack-20261205191154-592302300"
     },
     {
       "asset_id": "player-heavy-attack",
@@ -150,17 +159,20 @@
       "action": "HeavyAttack",
       "path": "Assets/Resources/CombatArt/Player/HeavyAttack.png",
       "frame_count": 6,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-heavy-attack",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "dd364c97f6881fead37a3124eafe37b05931ad14ab09ba6cfaa8d6885a95e0de",
-      "magenta_residue": 0
+      "sha256": "fd65af7929ea8ad7ccabb81d57146279d16e62bf174af40ac26eddc29bbd177d",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. A heavier slash with a lower stance. The sword stays straight. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-heavyattack-20261205191257-975646600"
     },
     {
       "asset_id": "player-dash",
@@ -168,17 +180,20 @@
       "action": "Dash",
       "path": "Assets/Resources/CombatArt/Player/Dash.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-dash",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "8ecab53ca251b41f06b1040e0352380a7992cd6e3fe4e9ba0b88c4b0144c16f9",
-      "magenta_residue": 0
+      "sha256": "67bde697503806a4fb0a17076325a20014e9832360d16216477c2c1ee418c30a",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. A short dash with an ink afterimage. The body stays the same size. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-dash-20261205191415-179587600"
     },
     {
       "asset_id": "player-hurt",
@@ -186,17 +201,20 @@
       "action": "Hurt",
       "path": "Assets/Resources/CombatArt/Player/Hurt.png",
       "frame_count": 2,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-hurt",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "4b3f870741c06d67b140b6ce49087db56197555db74061fc87a8c304dfd4a7cc",
-      "magenta_residue": 0
+      "sha256": "de8227ecbadd0ef2dde6f59fc8fa03948e3a762304b7df313f643f0491b71a85",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 2 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. A recoil. One small cinnabar wound on the chest. The robe stays ink black, not red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-hurt-20261205191456-766734600"
     },
     {
       "asset_id": "player-die",
@@ -204,17 +222,20 @@
       "action": "Die",
       "path": "Assets/Resources/CombatArt/Player/Die.png",
       "frame_count": 6,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-die",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "30dca541eb1a7983bdf6795570abe89b02378ebf0d2a86ad3c8a50470ec1fe44",
-      "magenta_residue": 0
+      "sha256": "6bb648cfa8baac9432a96f1c4cdd510c627262dfab3264059d50e62ed920f493",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. The body sinks and dissolves into ink. It does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-die-20261205192057-808548600"
     },
     {
       "asset_id": "player-parry",
@@ -222,17 +243,20 @@
       "action": "Parry",
       "path": "Assets/Resources/CombatArt/Player/Parry.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-parry",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "59e6abb66c30df5b446281f2d4a5137495ef26940d114634c05b4c6295bea068",
-      "magenta_residue": 0
+      "sha256": "729bdc285fe54fbb196c958d995a488dedd121584424317f8369679ed100d067",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. The sword meets a blow and holds. The blade stays thin and straight. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-parry-20261205191656-807581600"
     },
     {
       "asset_id": "player-parry-success",
@@ -240,17 +264,20 @@
       "action": "ParrySuccess",
       "path": "Assets/Resources/CombatArt/Player/ParrySuccess.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "player-parry-success",
       "input_references": [
         "SourceArt/Generated/Player/anchor-high-alpha.png"
       ],
-      "sha256": "3bfa223652458bd695e53b16de1b90837c221cfa4531964aacc3fb83f4463465",
-      "magenta_residue": 0
+      "sha256": "7bb5f8dc42a1ca8e32427e1efbf319ca58315eb9eb29a7315bd71b2e1081bbc0",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. The same chibi ink swordsman: black topknot, narrow dark eyes, dark ink cross-collar robe, gray sash, black boots, thin straight jian held in the right hand, left fist clenched. Big head and short body. Flat ink wash with changing brush pressure and dry-brush edges. Ink dots burst outward from the blade. Not a star and not straight rays. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "player-parrysuccess-20261205191806-647439600"
     },
     {
       "asset_id": "grunt-idle",
@@ -258,17 +285,20 @@
       "action": "Idle",
       "path": "Assets/Resources/CombatArt/Enemies/Grunt/Idle.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "grunt-idle",
       "input_references": [
         "SourceArt/Generated/Grunt/anchor-procedural.png"
       ],
-      "sha256": "af34945bda6e66662bff595ce7e357c5066c743f63bbc4cdf4749afe6815f14a",
-      "magenta_residue": 0
+      "sha256": "dc7c10510b04f6749c99ce8af298f3fa3047e5bff1bdf939c3bfe5744e799a4e",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A different person from the reference swordsman: a smaller chibi ink foot soldier. Simple dark robe, cloth shoes, short wooden staff in both hands. No jian and no sword. Face is paper and ink, not yellow skin. No blue-gray uniform. Idle breathing, weight shifting slightly. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "grunt-idle-20261205194423-991585500"
     },
     {
       "asset_id": "grunt-walk",
@@ -276,17 +306,20 @@
       "action": "Walk",
       "path": "Assets/Resources/CombatArt/Enemies/Grunt/Walk.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "grunt-walk",
       "input_references": [
         "SourceArt/Generated/Grunt/anchor-procedural.png"
       ],
-      "sha256": "eafd2e92c6c09c114b30c06b8f56c2af47b932831c6d5785b43d9dcf3aac5b9a",
-      "magenta_residue": 0
+      "sha256": "4f6a1ba99d7dc36796073b7a60600f526c81a7b845279f08d52748fd1b982907",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A different person from the reference swordsman: a smaller chibi ink foot soldier. Simple dark robe, cloth shoes, short wooden staff in both hands. No jian and no sword. Face is paper and ink, not yellow skin. No blue-gray uniform. A four-frame walk cycle. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "grunt-walk-20261205194502-183216500"
     },
     {
       "asset_id": "grunt-attack",
@@ -294,17 +327,20 @@
       "action": "Attack",
       "path": "Assets/Resources/CombatArt/Enemies/Grunt/Attack.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "grunt-attack",
       "input_references": [
         "SourceArt/Generated/Grunt/anchor-procedural.png"
       ],
-      "sha256": "56870045b183703a090e4570d0bc66001a7cbb1bffdeb1b5844ae8c3f034d2fe",
-      "magenta_residue": 0
+      "sha256": "8f792e23c81ef73a267156074c6ccf0f159c35f26a66e5a5d5d8e952fb2ddaa3",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A different person from the reference swordsman: a smaller chibi ink foot soldier. Simple dark robe, cloth shoes, short wooden staff in both hands. No jian and no sword. Face is paper and ink, not yellow skin. No blue-gray uniform. An attack with a readable windup and strike. The weapon stays straight. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "grunt-attack-20261205194551-130485000"
     },
     {
       "asset_id": "grunt-hurt",
@@ -312,17 +348,20 @@
       "action": "Hurt",
       "path": "Assets/Resources/CombatArt/Enemies/Grunt/Hurt.png",
       "frame_count": 2,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "grunt-hurt",
       "input_references": [
         "SourceArt/Generated/Grunt/anchor-procedural.png"
       ],
-      "sha256": "23fa7c3ecd74582c20d8657c87d63b82e355feb8c2ac1fae3ee2d2bd2f856009",
-      "magenta_residue": 0
+      "sha256": "c10774adbdcf131f7a5f47c64a536acbea35f9e50388933d52d5680870eef6da",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 2 frames in reading order, left to right then top to bottom. A different person from the reference swordsman: a smaller chibi ink foot soldier. Simple dark robe, cloth shoes, short wooden staff in both hands. No jian and no sword. Face is paper and ink, not yellow skin. No blue-gray uniform. A recoil with one small cinnabar wound. The body does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "grunt-hurt-20261205194643-140277800"
     },
     {
       "asset_id": "grunt-die",
@@ -330,17 +369,20 @@
       "action": "Die",
       "path": "Assets/Resources/CombatArt/Enemies/Grunt/Die.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "grunt-die",
       "input_references": [
         "SourceArt/Generated/Grunt/anchor-procedural.png"
       ],
-      "sha256": "1e8182d54ace8d54eecc404cfc391e9ca99d9d731a424187c28f28ba6cf0cf94",
-      "magenta_residue": 0
+      "sha256": "fc92695bf1c87fc58d79eade1931e77634598a080e5c5dd35d378a706dee7d21",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A different person from the reference swordsman: a smaller chibi ink foot soldier. Simple dark robe, cloth shoes, short wooden staff in both hands. No jian and no sword. Face is paper and ink, not yellow skin. No blue-gray uniform. A collapse into ink. The body does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "grunt-die-20261205194716-913171500"
     },
     {
       "asset_id": "archer-idle",
@@ -348,17 +390,20 @@
       "action": "Idle",
       "path": "Assets/Resources/CombatArt/Enemies/Archer/Idle.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "archer-idle",
       "input_references": [
         "SourceArt/Generated/Archer/anchor-high-alpha.png"
       ],
-      "sha256": "41b3e0bfc2abd484787d3fd8bba484a6911bbdc57a142fd26fe8c744ed95176b",
-      "magenta_residue": 0
+      "sha256": "433bda32a8e3ce2d6e22c752bbbfbc5e9e3e17f900afba379d4a46456da7fddb",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. Keep the conical hat, bow, and quiver, but recolor the reference. Hood and robe are indigo #3D5A6C mixed with ink. No green cloth anywhere. Face is paper #F2ECE0 with ink lines, not peach or yellow skin. A little cinnabar only on the arrow fletching. Only this archer. The conical hat stays on and the bow is held low. No sword and no jian. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "archer-idle-20261205195803-703113300"
     },
     {
       "asset_id": "archer-attack",
@@ -366,17 +411,20 @@
       "action": "Attack",
       "path": "Assets/Resources/CombatArt/Enemies/Archer/Attack.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "archer-attack",
       "input_references": [
         "SourceArt/Generated/Archer/anchor-high-alpha.png"
       ],
-      "sha256": "a14cb6a48a8848d0bcf9465e7d7b24de181630071c8c87f3bc2eaac47e3f2d15",
-      "magenta_residue": 0
+      "sha256": "7090da325ac8fe01524ed6cee3d6eaad99ff8a8fe57cdef0367c61de65d171a2",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. Keep the conical hat, bow, and quiver, but recolor the reference. Hood and robe are indigo #3D5A6C mixed with ink. No green cloth anywhere. Face is paper #F2ECE0 with ink lines, not peach or yellow skin. A little cinnabar only on the arrow fletching. Only this archer draws the bow and looses one arrow. The weapon is a bow, never a sword. The hat stays on. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "archer-attack-20261205200300-532706500"
     },
     {
       "asset_id": "archer-hurt",
@@ -384,17 +432,20 @@
       "action": "Hurt",
       "path": "Assets/Resources/CombatArt/Enemies/Archer/Hurt.png",
       "frame_count": 2,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "archer-hurt",
       "input_references": [
         "SourceArt/Generated/Archer/anchor-high-alpha.png"
       ],
-      "sha256": "41f035e01a692d899f12268d9a964c6570f2d8954e5b9bd513e98cccf45421bc",
-      "magenta_residue": 0
+      "sha256": "9eeb362ac280e6ef73822651fd8c7320b4b506d0ced02c971858c6f9808b9a81",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 2 frames in reading order, left to right then top to bottom. Keep the conical hat, bow, and quiver, but recolor the reference. Hood and robe are indigo #3D5A6C mixed with ink. No green cloth anywhere. Face is paper #F2ECE0 with ink lines, not peach or yellow skin. A little cinnabar only on the arrow fletching. Only this archer recoils. The hat stays on and the bow stays in hand. One small cinnabar wound. No sword. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "archer-hurt-20261205200012-239163400"
     },
     {
       "asset_id": "archer-die",
@@ -402,17 +453,20 @@
       "action": "Die",
       "path": "Assets/Resources/CombatArt/Enemies/Archer/Die.png",
       "frame_count": 4,
-      "cell_size": 64,
+      "cell_size": 256,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "archer-die",
       "input_references": [
         "SourceArt/Generated/Archer/anchor-high-alpha.png"
       ],
-      "sha256": "64ff624f195c416cb52006260c8edcfe40d3d95f19b8e4cf5afdfe082343d5e0",
-      "magenta_residue": 0
+      "sha256": "c6949728db606d581ea7dfbc86c5111f13809d9c40326fe29fae99862160b373",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. Keep the conical hat, bow, and quiver, but recolor the reference. Hood and robe are indigo #3D5A6C mixed with ink. No green cloth anywhere. Face is paper #F2ECE0 with ink lines, not peach or yellow skin. A little cinnabar only on the arrow fletching. Only this archer sinks into ink. The hat and bow stay readable until the body dissolves. No sword. The body does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "archer-die-20261205200049-551265500"
     },
     {
       "asset_id": "elite-idle",
@@ -420,17 +474,20 @@
       "action": "Idle",
       "path": "Assets/Resources/CombatArt/Enemies/Elite/Idle.png",
       "frame_count": 4,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "elite-idle",
       "input_references": [
         "SourceArt/Generated/Elite/anchor-procedural.png"
       ],
-      "sha256": "20469bf8985ea885751b9f8a984246a4d1fdc29506acbe53dbd53e783f0374ea",
-      "magenta_residue": 0
+      "sha256": "7077733a9e926147863a4817f9d5441996cc133c730b912b97972f813c57fe3e",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A taller chibi than the reference swordsman, same brush. Long ink cloak, a few flat ochre armor plates, one straight sword. No gold, no full-body red, no polished metal. Idle breathing, weight shifting slightly. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "elite-idle-20261205195253-590263000"
     },
     {
       "asset_id": "elite-attack",
@@ -438,17 +495,20 @@
       "action": "Attack",
       "path": "Assets/Resources/CombatArt/Enemies/Elite/Attack.png",
       "frame_count": 4,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "elite-attack",
       "input_references": [
         "SourceArt/Generated/Elite/anchor-procedural.png"
       ],
-      "sha256": "70466064026f8a09d7f6e039f5fdae9257324449976e46a8307272577cdad7d4",
-      "magenta_residue": 0
+      "sha256": "763bf16695630a2360bc6d7b09d9535e3f6eec9b6cbbf93c2c070410d9578a2a",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A taller chibi than the reference swordsman, same brush. Long ink cloak, a few flat ochre armor plates, one straight sword. No gold, no full-body red, no polished metal. An attack with a readable windup and strike. The weapon stays straight. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "elite-attack-20261205200141-891512800"
     },
     {
       "asset_id": "elite-hurt",
@@ -456,17 +516,20 @@
       "action": "Hurt",
       "path": "Assets/Resources/CombatArt/Enemies/Elite/Hurt.png",
       "frame_count": 2,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "elite-hurt",
       "input_references": [
         "SourceArt/Generated/Elite/anchor-procedural.png"
       ],
-      "sha256": "a846b960ddf2a3a580e21c4cad060d1414f03cf6080b13bbe12dec16b59c98cc",
-      "magenta_residue": 0
+      "sha256": "4092c5a3ab2af93d7a73c1e9a88a4217875832b260e76e103ea1ebc5b263344a",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 2 frames in reading order, left to right then top to bottom. A taller chibi than the reference swordsman, same brush. Long ink cloak, a few flat ochre armor plates, one straight sword. No gold, no full-body red, no polished metal. A recoil with one small cinnabar wound. The body does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "elite-hurt-20261205195422-239104600"
     },
     {
       "asset_id": "elite-die",
@@ -474,17 +537,20 @@
       "action": "Die",
       "path": "Assets/Resources/CombatArt/Enemies/Elite/Die.png",
       "frame_count": 4,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "程序化生成（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "procedural-pil-q-ink-v1 (AI image-generator HTTP 429 quota exhausted) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "n/a",
       "prompt_id": "elite-die",
       "input_references": [
         "SourceArt/Generated/Elite/anchor-procedural.png"
       ],
-      "sha256": "bd49b5e5a34d6823f6ebac2b6c101cd3a346685c3e6c619b9dd840c0a24b6d02",
-      "magenta_residue": 0
+      "sha256": "02886216e33f6dec5d965c45be900274f9ecab9bb1bad1fa990ad579b5c87d32",
+      "magenta_residue": 0,
+      "quality": "medium",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. A taller chibi than the reference swordsman, same brush. Long ink cloak, a few flat ochre armor plates, one straight sword. No gold, no full-body red, no polished metal. A collapse into ink. The body does not turn red. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "elite-die-20261205195533-844935200"
     },
     {
       "asset_id": "boss-idle",
@@ -492,17 +558,20 @@
       "action": "Idle",
       "path": "Assets/Resources/CombatArt/Enemies/Boss/Idle.png",
       "frame_count": 4,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "boss-idle",
       "input_references": [
         "SourceArt/Generated/Boss/anchor-high-alpha.png"
       ],
-      "sha256": "2660a07eaa1da1d7674e1525d8df08af895424879daa83a6a982ed61277b6bd2",
-      "magenta_residue": 0
+      "sha256": "d1860ba03f97a42279d875a8bde80a209deb6e5514867f0cdc92c5ffe7747d53",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 4 frames in reading order, left to right then top to bottom. Only one creature: a large round ink-spirit boss. Dark ink body, smoky ink hem, flat paper-colored eyes with no glow. Only a few thin cinnabar lines. No lava cracks, no orange light, no bloom. Do not draw a human, a swordsman, or a second character. Only this one ink spirit breathes. The smoke hem shifts. No human and no second figure in any square. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "boss-idle-20261205193350-506642500"
     },
     {
       "asset_id": "boss-attack",
@@ -510,17 +579,20 @@
       "action": "Attack",
       "path": "Assets/Resources/CombatArt/Enemies/Boss/Attack.png",
       "frame_count": 6,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "boss-attack",
       "input_references": [
         "SourceArt/Generated/Boss/anchor-high-alpha.png"
       ],
-      "sha256": "ac1adfa9976ca475eb4419de0cd7fb512b755625355b9855cbea33ebc190d402",
-      "magenta_residue": 0
+      "sha256": "3d87ea1d76fa68af181a02bf73c009cd3dc016560468cc36e1f8d59ad01adf3c",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. Only one creature: a large round ink-spirit boss. Dark ink body, smoky ink hem, flat paper-colored eyes with no glow. Only a few thin cinnabar lines. No lava cracks, no orange light, no bloom. Do not draw a human, a swordsman, or a second character. Only this one ink spirit lunges and swipes with an ink arm. No sword, no human, no second figure. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "boss-attack-20261205193513-917496900"
     },
     {
       "asset_id": "boss-hurt",
@@ -528,17 +600,20 @@
       "action": "Hurt",
       "path": "Assets/Resources/CombatArt/Enemies/Boss/Hurt.png",
       "frame_count": 2,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "boss-hurt",
       "input_references": [
         "SourceArt/Generated/Boss/anchor-high-alpha.png"
       ],
-      "sha256": "0d6cef14823ce1e37101d8bf111e7e7b02615e29b3ff22121edfc090b8ee2a7b",
-      "magenta_residue": 0
+      "sha256": "98fa1f9d137ad54283fd847e14cca017827dfb35cc99e23552b1497aa02cbbde",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 2 columns of equal squares. Draw 2 frames in reading order, left to right then top to bottom. Only one creature: a large round ink-spirit boss. Dark ink body, smoky ink hem, flat paper-colored eyes with no glow. Only a few thin cinnabar lines. No lava cracks, no orange light, no bloom. Do not draw a human, a swordsman, or a second character. Only this one ink spirit recoils. One thin cinnabar line. The body stays dark ink, not red. No human. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "boss-hurt-20261205193626-222045300"
     },
     {
       "asset_id": "boss-die",
@@ -546,17 +621,20 @@
       "action": "Die",
       "path": "Assets/Resources/CombatArt/Enemies/Boss/Die.png",
       "frame_count": 6,
-      "cell_size": 96,
+      "cell_size": 384,
       "source_kind": "AI锚点+程序化生成逐帧图集（代码绘制，可被 AI 图替换）",
       "generator_script": "tools/art/generate_ink_art_suite.py",
-      "model": "antigravity-image-generator (pro) + tools/art/generate_ink_art_suite.py",
+      "model": "gpt-image-2",
       "thinking_level": "high (pro)",
       "prompt_id": "boss-die",
       "input_references": [
         "SourceArt/Generated/Boss/anchor-high-alpha.png"
       ],
-      "sha256": "d74b6c7d1b3236c85c247b695976d41fc7be521cd201cee8cb3ffd52f90487e1",
-      "magenta_residue": 0
+      "sha256": "ef5ec3baa560d84c54939be35fd02be24bd9ecf0291243cffc5692f02c484033",
+      "magenta_residue": 0,
+      "quality": "high",
+      "prompt": "Sprite sheet on a plain pure white background. 2 rows by 3 columns of equal squares. Draw 6 frames in reading order, left to right then top to bottom. Only one creature: a large round ink-spirit boss. Dark ink body, smoky ink hem, flat paper-colored eyes with no glow. Only a few thin cinnabar lines. No lava cracks, no orange light, no bloom. Do not draw a human, a swordsman, or a second character. Only this one ink spirit sinks into smoke. No human and no second figure. Every frame shows the complete body. Costume, face, and line weight stay the same. Feet are the lowest pixels and sit just above the bottom of the square. Leave a clear white margin on all four edges. Nothing touches the border. No scenery and no floor line. Use only these colors: #1A1917, #2E2B28, #4A4642, #8A857E, #C9C3B8, #F2ECE0, #E6DDCB, #B8322A, #9C6B3C, #3D5A6C. Cinnabar covers only a small accent. No plastic shine, no specular highlight, no bloom, no neon, no 3D lighting, no depth of field, no text, no letters, no seal, no watermark, no magenta, no extra fingers, no melted weapon, no uniform vector outlines.",
+      "redraw_operation_id": "boss-die-20261205193712-866792800"
     }
   ],
   "static_sprites": [
