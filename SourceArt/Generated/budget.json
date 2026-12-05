@@ -2,5 +2,18 @@
   "currency": "USD",
   "hard_limit_usd": "20.00",
   "pricing_snapshot_date": "2026-07-22",
-  "reservations": []
+  "reservations": [
+    {
+      "operation_id": "codex-ink-vfx-slash-light",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-ink-ripple",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-ink-vfx-ink-ripple-retry",
+      "estimate_usd": "1.00"
+    }
+  ]
 }
