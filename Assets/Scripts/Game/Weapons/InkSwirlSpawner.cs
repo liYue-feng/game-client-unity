@@ -36,44 +36,80 @@ public class InkSwirlSpawner : AutoWeaponSpawner
             var rb = obj.GetComponent<Rigidbody2D>();
             rb.bodyType = RigidbodyType2D.Kinematic;
             obj.AddComponent<InkSwirlBehaviour>();
+            var weapon = obj.GetComponent<AutoWeapon>();
+            if (weapon != null)
+            {
+                weapon.piercing = true;
+            }
+
             return obj;
         }, 8);
     }
 
     protected override IEnumerator StartAttack()
     {
-        // 初始生成墨旋粒子
-        SpawnSwirlParticles();
-        // 墨旋不重新生成，由 InkSwirlBehaviour 持续旋转
-        yield break;
+        while (isActive && playerStats != null && !playerStats.IsDead)
+        {
+            MaintainSwirl();
+            yield return new WaitForSeconds(0.2f);
+        }
     }
 
-    private void SpawnSwirlParticles()
+    private void MaintainSwirl()
     {
-        int count = 2 + level; // Lv1=3, Lv5=7
-        float angleStep = 360f / count;
-
-        for (int i = 0; i < count; i++)
+        int desired = 2 + level;
+        int active = CountActiveOrbs();
+        for (int index = active; index < desired; index++)
         {
-            float angle = i * angleStep;
-            Vector3 offset = new Vector3(
-                Mathf.Cos(angle * Mathf.Deg2Rad) * orbitRadius,
-                Mathf.Sin(angle * Mathf.Deg2Rad) * orbitRadius,
-                0f);
+            SpawnOrb(index, desired);
+        }
+    }
 
-            var obj = ObjectPool.Instance.Get(weaponId);
-            if (obj == null) continue;
+    private int CountActiveOrbs()
+    {
+        int count = 0;
+        var all = FindObjectsOfType<InkSwirlBehaviour>();
+        for (int i = 0; i < all.Length; i++)
+        {
+            var behaviour = all[i];
+            if (behaviour != null && behaviour.spawner == this && behaviour.gameObject.activeInHierarchy)
+            {
+                count++;
+            }
+        }
 
-            obj.transform.position = transform.position + offset;
-            obj.transform.localScale = Vector3.one * baseScale * additionalScale;
+        return count;
+    }
 
-            var weapon = obj.GetComponent<AutoWeapon>();
-            if (weapon != null)
-                weapon.SetParameters(finalAttackPower, inactiveDelay, weaponId, projectileSprite, projectileColor, playerStats);
+    private void SpawnOrb(int index, int desired)
+    {
+        float angleStep = 360f / Mathf.Max(1, desired);
+        float angle = index * angleStep;
+        Vector3 offset = new Vector3(
+            Mathf.Cos(angle * Mathf.Deg2Rad) * orbitRadius,
+            Mathf.Sin(angle * Mathf.Deg2Rad) * orbitRadius,
+            0f);
 
-            var behaviour = obj.GetComponent<InkSwirlBehaviour>();
-            if (behaviour != null)
-                behaviour.Init(transform, angle, orbitRadius, rotationSpeed, this);
+        var obj = ObjectPool.Instance.Get(weaponId);
+        if (obj == null)
+        {
+            return;
+        }
+
+        obj.transform.position = transform.position + offset;
+        obj.transform.localScale = Vector3.one * baseScale * additionalScale;
+
+        var weapon = obj.GetComponent<AutoWeapon>();
+        if (weapon != null)
+        {
+            weapon.piercing = true;
+            weapon.SetParameters(finalAttackPower, inactiveDelay, weaponId, projectileSprite, projectileColor, playerStats);
+        }
+
+        var behaviour = obj.GetComponent<InkSwirlBehaviour>();
+        if (behaviour != null)
+        {
+            behaviour.Init(transform, angle, orbitRadius, rotationSpeed, this);
         }
     }
 
@@ -82,7 +118,7 @@ public class InkSwirlSpawner : AutoWeaponSpawner
         base.IncreaseLevel();
         // 清除旧粒子，重新生成
         ClearAllParticles();
-        SpawnSwirlParticles();
+        MaintainSwirl();
     }
 
     public void ClearAllParticles()

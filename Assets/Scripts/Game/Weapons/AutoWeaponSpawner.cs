@@ -127,7 +127,7 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
     /// <summary>获取方向的偏移向量</summary>
     protected Vector3 GetDirectionOffset(Direction dir)
     {
-        float facingSign = playerStats != null && playerStats.transform.localScale.x < 0 ? -1f : 1f;
+        float facingSign = FacingSign();
         switch (dir)
         {
             case Direction.Forward: return Vector3.right * facingSign * 0.5f;
@@ -136,6 +136,22 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
             case Direction.Down: return Vector3.down * 0.5f;
             default: return Vector3.zero;
         }
+    }
+
+    protected float FacingSign()
+    {
+        if (playerStats == null)
+        {
+            return 1f;
+        }
+
+        var controller = playerStats.GetComponent<PlayerController>();
+        if (controller != null)
+        {
+            return controller.FacingDirection < 0 ? -1f : 1f;
+        }
+
+        return playerStats.transform.localScale.x < 0f ? -1f : 1f;
     }
 
     /// <summary>获取最近敌人的位置，没有敌人返回前方远处</summary>

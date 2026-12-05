@@ -70,13 +70,14 @@ public class AutoWeapon : MonoBehaviour
             int finalDamage = CalculateWeaponDamage(enemy);
             var knockbackDir = (enemy.transform.position - transform.position).normalized;
             var hurtbox = collision.GetComponent<Hurtbox>() ?? collision.GetComponentInParent<Hurtbox>();
-            CombatHitResolver.ResolveAndPublish(
+            var outcome = CombatHitResolver.ResolveAndPublish(
                 hurtbox,
-                new Game.Gameplay.CombatHit(finalDamage, knockbackDir.x, 5f, false, null),
+                new Game.Gameplay.CombatHit(finalDamage, knockbackDir.x, 1.2f, false, null),
                 _playerStats != null ? _playerStats.gameObject : gameObject,
                 CombatFeedbackSourceKind.PlayerRanged,
                 CombatFeedbackStrength.Light,
                 knockbackDir.x < 0f ? -1 : 1);
+            _playerStats?.ApplyLifesteal(outcome.AppliedDamage);
 
             // 触发击中事件（显示伤害数字 + 墨迹特效）
         }
@@ -92,7 +93,7 @@ public class AutoWeapon : MonoBehaviour
         if (_playerStats == null) return RandomDamage(attackPower);
 
         SecondaryAttributes sec = _playerStats.Secondary;
-        int attrAtk = sec.GetAtk(_playerStats.combatStyle);
+        int attrAtk = Mathf.Max(1, attackPower);
         int attrDef = enemy.GetDefense(_playerStats.combatStyle);
         int targetCritResist = PrimaryAttributeConverter.Convert(enemy.primary, 1).critResistValue;
 

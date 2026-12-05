@@ -18,7 +18,7 @@ public class Hitbox : MonoBehaviour
     [Tooltip("基础伤害值")]
     public int damage = 10;
     [Tooltip("击退力度")]
-    public float knockbackForce = 5f;
+    public float knockbackForce = 1.2f;
     [Tooltip("命中后自动关闭时间（秒），0=不自动关闭")]
     public float autoDisableTime = 0.2f;
 
@@ -111,6 +111,7 @@ public class Hitbox : MonoBehaviour
         if (outcome.Result == CombatHitResult.Damaged)
         {
             owner?.GetComponent<PlayerStateMachine>()?.MarkHit();
+            owner?.GetComponent<CharacterStats>()?.ApplyLifesteal(outcome.AppliedDamage);
             ApplyElementalEffects(hurtbox.gameObject);
         }
     }

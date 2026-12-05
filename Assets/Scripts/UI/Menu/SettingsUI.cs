@@ -115,7 +115,7 @@ public class SettingsUI : MonoBehaviour
         ctrlTitle.rectTransform.anchoredPosition = new Vector2(0, -100);
         ctrlTitle.rectTransform.sizeDelta = new Vector2(200, 50);
 
-        var guideText = CreateText(_root.transform, "Guide", "移动: WASD / 摇杆\n攻击: 鼠标左键 / J\n闪避: 右键 / K\n弹反: 空格（时机判定）\n暂停: ESC", 22, TextAnchor.MiddleLeft);
+        var guideText = CreateText(_root.transform, "Guide", "移动: A/D 或方向键\n轻击: J（长按为重击）\n重击: I\n冲刺: L\n弹反: K\n暂停: ESC\n背包: Tab", 22, TextAnchor.MiddleLeft);
         guideText.color = new Color(0.25f, 0.25f, 0.25f);
         guideText.rectTransform.anchoredPosition = new Vector2(-100, -200);
         guideText.rectTransform.sizeDelta = new Vector2(400, 150);
