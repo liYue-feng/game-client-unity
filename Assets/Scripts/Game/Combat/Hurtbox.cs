@@ -54,6 +54,11 @@ public class Hurtbox : MonoBehaviour
             return new CombatHitOutcome(CombatHitResult.Parried, 0);
         }
 
+        if (stats != null && stats.IsInvulnerable)
+        {
+            return new CombatHitOutcome(CombatHitResult.Ignored, 0);
+        }
+
         var hpBefore = stats != null ? stats.currentHp : enemy.hp;
         if (stats != null)
         {
@@ -84,6 +89,17 @@ public class Hurtbox : MonoBehaviour
         }
 
         var hpAfter = stats != null ? stats.currentHp : enemy.hp;
+        if (stats != null && !stats.IsDead && hpAfter < hpBefore)
+        {
+            stats.GrantInvulnerability(CharacterStats.HurtInvulnerabilitySeconds);
+            if (CompareTag("Player")
+                && StyleManager.ExistingInstance != null
+                && StyleManager.ExistingInstance.CurrentStyleID == CombatStyleID.Blood)
+            {
+                StyleManager.ExistingInstance.AddSpecialResource(10);
+            }
+        }
+
         return new CombatHitOutcome(
             CombatHitResult.Damaged,
             Mathf.Max(0, hpBefore - hpAfter));

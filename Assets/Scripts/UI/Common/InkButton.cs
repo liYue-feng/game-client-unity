@@ -18,6 +18,7 @@ public class InkButton : MonoBehaviour
 
     private Text _label;
     private RawImage _bg;
+    private Texture2D _ownedTexture;
 
     void Awake()
     {
@@ -57,7 +58,10 @@ public class InkButton : MonoBehaviour
         if (rt.sizeDelta == Vector2.zero)
             rt.sizeDelta = new Vector2(240, 60);
 
-        _bg.texture = CreateInkButtonTex((int)rt.sizeDelta.x, (int)rt.sizeDelta.y);
+        int texWidth = Mathf.Max(1, Mathf.RoundToInt(rt.sizeDelta.x));
+        int texHeight = Mathf.Max(1, Mathf.RoundToInt(rt.sizeDelta.y));
+        _ownedTexture = CreateInkButtonTex(texWidth, texHeight);
+        _bg.texture = _ownedTexture;
     }
 
     void SetupLabel()
@@ -105,12 +109,12 @@ public class InkButton : MonoBehaviour
                 {
                     float noise = Mathf.PerlinNoise(x * 0.3f, y * 0.3f);
                     float t = noise > 0.35f ? 1f : 0.4f;
-                    colors[idx] = Color32.Lerp(paperColor, inkBorder, (byte)(t * 255));
+                    colors[idx] = Color32.Lerp(paperColor, inkBorder, t);
                 }
                 else if (borderDist < borderW + 12)
                 {
                     float fade = 1f - (borderDist - borderW) / 12f;
-                    colors[idx] = Color32.Lerp(paperColor, inkHover, (byte)(fade * 255));
+                    colors[idx] = Color32.Lerp(paperColor, inkHover, fade);
                 }
                 else
                 {
@@ -132,7 +136,20 @@ public class InkButton : MonoBehaviour
 
     void OnDestroy()
     {
-        if (_bg != null && _bg.texture != null)
-            Destroy(_bg.texture);
+        if (_ownedTexture == null)
+        {
+            _bg = null;
+            return;
+        }
+
+        if (_bg != null && _bg.texture == _ownedTexture)
+        {
+            _bg.texture = null;
+        }
+
+        var owned = _ownedTexture;
+        _ownedTexture = null;
+        Destroy(owned);
+        _bg = null;
     }
 }

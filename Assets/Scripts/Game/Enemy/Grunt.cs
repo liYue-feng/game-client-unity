@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Grunt : EnemyBase
 {
-    protected override void Awake()
+    protected override void ApplyArchetypeStats()
     {
         hp = 30;
         maxHp = 30;
@@ -14,7 +14,6 @@ public class Grunt : EnemyBase
         telegraphDuration = 0.5f;
         attackDuration = 0.3f;
         isCurrentAttackParryable = true;
-        base.Awake();
     }
 
     protected override EnemyAttackPlan PrepareAttackPlan()

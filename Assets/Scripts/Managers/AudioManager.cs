@@ -129,6 +129,7 @@ public class AudioManager : MonoBehaviour, IGameService
         {
             _bgmSource.Stop();
             _bgmSource.clip = null;
+            DestroyUnityObject(_bgmSource);
         }
 
         foreach (var source in _sfxPool)
@@ -137,6 +138,7 @@ public class AudioManager : MonoBehaviour, IGameService
             {
                 source.Stop();
                 source.clip = null;
+                DestroyUnityObject(source);
             }
         }
 
@@ -144,14 +146,7 @@ public class AudioManager : MonoBehaviour, IGameService
         {
             if (clip != null)
             {
-                if (Application.isPlaying)
-                {
-                    Destroy(clip);
-                }
-                else
-                {
-                    DestroyImmediate(clip);
-                }
+                DestroyUnityObject(clip);
             }
         }
 
@@ -161,6 +156,18 @@ public class AudioManager : MonoBehaviour, IGameService
         _generatedRuntimeClips.Clear();
         _bgmSource = null;
         _initialized = false;
+    }
+
+    private static void DestroyUnityObject(Object obj)
+    {
+        if (Application.isPlaying)
+        {
+            Destroy(obj);
+        }
+        else
+        {
+            DestroyImmediate(obj);
+        }
     }
 
     internal static void ResetStaticState()
@@ -273,6 +280,7 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void PlayBGM(string clipName)
     {
+        if (_bgmSource == null || string.IsNullOrEmpty(clipName)) return;
         if (_clips.TryGetValue(clipName, out var clip))
         {
             if (_bgmSource.clip == clip && _bgmSource.isPlaying) return;
@@ -284,7 +292,10 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void StopBGM()
     {
-        _bgmSource.Stop();
+        if (_bgmSource != null)
+        {
+            _bgmSource.Stop();
+        }
     }
 
     // ========== SFX ==========
@@ -305,11 +316,12 @@ public class AudioManager : MonoBehaviour, IGameService
     private AudioSource GetFreeSfxSource()
     {
         int count = _sfxPool.Count;
+        if (count == 0) return null;
         for (int i = 0; i < count; i++)
         {
             var src = _sfxPool.Dequeue();
             _sfxPool.Enqueue(src);
-            if (!src.isPlaying) return src;
+            if (src != null && !src.isPlaying) return src;
         }
         return _sfxPool.Peek();
     }
@@ -318,19 +330,25 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void SetMasterVolume(float v)
     {
-        masterVolume = v;
-        _bgmSource.volume = bgmVolume * masterVolume;
+        masterVolume = Mathf.Clamp01(v);
+        if (_bgmSource != null)
+        {
+            _bgmSource.volume = bgmVolume * masterVolume;
+        }
     }
 
     public void SetBgmVolume(float v)
     {
-        bgmVolume = v;
-        _bgmSource.volume = bgmVolume * masterVolume;
+        bgmVolume = Mathf.Clamp01(v);
+        if (_bgmSource != null)
+        {
+            _bgmSource.volume = bgmVolume * masterVolume;
+        }
     }
 
     public void SetSfxVolume(float v)
     {
-        sfxVolume = v;
+        sfxVolume = Mathf.Clamp01(v);
     }
 
     /// <summary>手动加载外部音频文件</summary>

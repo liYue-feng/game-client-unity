@@ -30,6 +30,28 @@ public static class CombatHitResolver
             strength,
             outcome,
             facingDirection));
+        if (outcome.Result == CombatHitResult.Damaged
+            && sourceKind != CombatFeedbackSourceKind.Style
+            && source != null)
+        {
+            var enemy = targetObject.GetComponent<EnemyBase>() ?? targetObject.GetComponentInParent<EnemyBase>();
+            if (enemy != null && IsPlayerSource(source))
+            {
+                StyleManager.ExistingInstance?.NotifyAttackHit(enemy);
+            }
+        }
+
         return outcome;
+    }
+
+    static bool IsPlayerSource(GameObject source)
+    {
+        if (source.CompareTag("Player"))
+        {
+            return true;
+        }
+
+        var parent = source.transform.parent;
+        return parent != null && parent.CompareTag("Player");
     }
 }

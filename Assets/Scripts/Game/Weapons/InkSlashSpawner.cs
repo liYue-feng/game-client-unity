@@ -49,7 +49,8 @@ public class InkSlashSpawner : AutoWeaponSpawner
     {
         while (isActive && playerStats != null && !playerStats.IsDead)
         {
-            float facingSign = playerStats.transform.localScale.x < 0 ? -1f : 1f;
+            var controller = playerStats.GetComponent<PlayerController>();
+            float facingSign = controller != null ? controller.FacingDirection : (playerStats.transform.localScale.x < 0 ? -1f : 1f);
 
             var obj = ObjectPool.Instance.Get(weaponId);
             if (obj == null) { yield return new WaitForSeconds(finalAttackSpeed); continue; }
@@ -66,7 +67,7 @@ public class InkSlashSpawner : AutoWeaponSpawner
 
             var behaviour = obj.GetComponent<InkSlashBehaviour>();
             if (behaviour != null)
-                behaviour.Init(facingSign * slashSpeed, facingSign, this);
+                behaviour.Init(slashSpeed, facingSign, this);
 
             yield return new WaitForSeconds(finalAttackSpeed / 2f);
 
@@ -83,7 +84,7 @@ public class InkSlashSpawner : AutoWeaponSpawner
                         w2.SetParameters(finalAttackPower, inactiveDelay, weaponId, projectileSprite, projectileColor, playerStats);
                     var b2 = obj2.GetComponent<InkSlashBehaviour>();
                     if (b2 != null)
-                        b2.Init(-facingSign * slashSpeed, -facingSign, this);
+                        b2.Init(slashSpeed, -facingSign, this);
                 }
             }
 
@@ -112,8 +113,8 @@ public class InkSlashBehaviour : MonoBehaviour
 
     public void Init(float speed, float dir, AutoWeaponSpawner spawner)
     {
-        _moveSpeed = speed;
-        _direction = dir;
+        _moveSpeed = Mathf.Abs(speed);
+        _direction = dir < 0f ? -1f : 1f;
         _spawner = spawner;
         _traveledDistance = 0f;
     }
@@ -122,7 +123,7 @@ public class InkSlashBehaviour : MonoBehaviour
     {
         float step = _moveSpeed * Time.deltaTime;
         transform.position += Vector3.right * _direction * step;
-        _traveledDistance += step;
+        _traveledDistance += Mathf.Abs(step);
         if (_traveledDistance >= MaxDistance)
         {
             var weapon = GetComponent<AutoWeapon>();

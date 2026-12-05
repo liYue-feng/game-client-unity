@@ -33,7 +33,7 @@ public class BloodStyle : IStyleBehaviour
         if (stats == null) return;
 
         int hpCost = Mathf.RoundToInt(stats.currentHp * 0.2f);
-        stats.TakeDamage(hpCost);
+        stats.PayHealth(hpCost);
 
         // 3秒3x伤害buff
         var buff = player.AddComponent<BloodPriceBuff>();
@@ -52,11 +52,40 @@ public class BloodStyle : IStyleBehaviour
     /// <summary>根据当前HP计算额外伤害倍率</summary>
     public static float GetDamageBonus(CharacterStats stats)
     {
-        if (stats == null) return 1f;
+        if (stats == null || stats.maxHp <= 0) return 1f;
         float hpPercent = (float)stats.currentHp / stats.maxHp;
         if (hpPercent < 0.3f) return 1.5f;
         if (hpPercent < 0.5f) return 1.2f;
         return 1f;
+    }
+
+    /// <summary>玩家伤害：血流派低血量倍率，再乘上血祭 buff。</summary>
+    public static int ApplyPlayerDamage(CharacterStats stats, int damage)
+    {
+        if (stats == null || damage <= 0)
+        {
+            return damage;
+        }
+
+        float scale = 1f;
+        var styles = StyleManager.ExistingInstance;
+        if (styles != null && styles.CurrentStyleID == CombatStyleID.Blood)
+        {
+            scale *= GetDamageBonus(stats);
+        }
+
+        var buff = stats.GetComponent<BloodPriceBuff>();
+        if (buff != null)
+        {
+            scale *= buff.damageMultiplier;
+        }
+
+        if (scale <= 1.001f)
+        {
+            return damage;
+        }
+
+        return Mathf.Max(1, Mathf.RoundToInt(damage * scale));
     }
 
     public StyleData GetData() => _data;

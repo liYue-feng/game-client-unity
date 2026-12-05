@@ -1,48 +1,46 @@
 using UnityEngine;
 
 /// <summary>
-/// 流派切换控制器：处理键盘1-5的流派切换输入。
-/// 切换规则：
-/// - 可在战斗中切换
-/// - Hurt/Die/Dash期间不可切换
-/// - 切换消耗0.3s（可中断当前连击）
+/// 流派切换与特殊技能。键盘 1 到 5 和 U 由 InputMediator 读入，这里只消费结果。
+/// 手机按钮尚未接入。
 /// </summary>
 public class StyleSwitchController : MonoBehaviour
 {
-    [Tooltip("切换按键：1-5对应5种流派")]
-    public KeyCode[] switchKeys = new KeyCode[]
-    {
-        KeyCode.Alpha1, // Blade
-        KeyCode.Alpha2, // Seal
-        KeyCode.Alpha3, // Poison
-        KeyCode.Alpha4, // Blood
-        KeyCode.Alpha5  // Sword
-    };
-
     private PlayerStateMachine _stateMachine;
+    private InputMediator _input;
 
     private void Awake()
     {
         _stateMachine = GetComponent<PlayerStateMachine>();
+        _input = GetComponent<InputMediator>();
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (_stateMachine == null) return;
+        if (_input == null)
+        {
+            _input = GetComponent<InputMediator>();
+        }
 
-        // Hurt/Die/Dash期间不可切换
+        if (_input == null || _stateMachine == null)
+        {
+            return;
+        }
+
         var state = _stateMachine.CurrentState;
         if (state == PlayerState.Hurt || state == PlayerState.Die || state == PlayerState.Dash)
-            return;
-
-        for (int i = 0; i < switchKeys.Length; i++)
         {
-            if (Input.GetKeyDown(switchKeys[i]))
-            {
-                CombatStyleID targetStyle = (CombatStyleID)(i + 1);
-                StyleManager.Instance.SwitchStyle(targetStyle);
-                break;
-            }
+            return;
+        }
+
+        if (_input.StyleSwitchDigit >= 1 && _input.StyleSwitchDigit <= 5)
+        {
+            StyleManager.Instance.SwitchStyle((CombatStyleID)_input.StyleSwitchDigit);
+        }
+
+        if (_input.StyleSpecialPressed)
+        {
+            StyleManager.Instance.TryUseSpecial(gameObject);
         }
     }
 }

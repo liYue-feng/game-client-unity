@@ -13,6 +13,8 @@ namespace Game.Managers
         private bool _isSaving;
         private bool _destroyed;
 
+        public static ArchiveManager ExistingInstance => _instance;
+
         public static ArchiveManager Instance
         {
             get

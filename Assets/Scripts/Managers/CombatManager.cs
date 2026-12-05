@@ -142,7 +142,10 @@ public class CombatManager : MonoBehaviour
             MaxStamina = stats.MaxStamina,
             AttackPower = stats.AttackPower
         };
-        request.UnlockedStyles.Add(stats.UnlockedStyles);
+        if (stats.UnlockedStyles != null)
+        {
+            request.UnlockedStyles.Add(stats.UnlockedStyles);
+        }
         Request<UpdatePlayerStatsReq, UpdatePlayerStatsResp>(
             MsgID.UpdatePlayerStatsReq, MsgID.UpdatePlayerStatsResp, request,
             HandleUpdatePlayerStatsResp);

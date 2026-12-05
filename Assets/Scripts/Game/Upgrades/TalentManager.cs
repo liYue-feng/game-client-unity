@@ -55,6 +55,67 @@ public class TalentNode
 public class TalentManager : MonoBehaviour
 {
     private static TalentManager _instance;
+
+    public static TalentManager ExistingInstance => _instance;
+
+    /// <summary>
+    /// 没有实例时返回零修正，不创建对象。签名与 agy 分支一致。
+    /// </summary>
+    public static TalentStatModifiers GetActiveModifiers()
+    {
+        return _instance != null ? _instance.GetModifiers() : TalentStatModifiers.Zero;
+    }
+
+    public static StatModifierValue GetActiveModifier(TalentStatType statType)
+    {
+        return _instance != null ? _instance.GetModifier(statType) : StatModifierValue.Zero;
+    }
+
+    public TalentStatModifiers GetModifiers()
+    {
+        float attackFlat = 0f;
+        float maxHpFlat = 0f;
+        float moveSpeedFlat = 0f;
+        float expGainPercent = 0f;
+        float critChancePercent = 0f;
+        float lifestealPercent = 0f;
+        float cooldownPercent = 0f;
+        int startingLevelBonus = 0;
+
+        for (int i = 0; i < AllTalents.Count; i++)
+        {
+            var node = AllTalents[i];
+            if (node == null || !node.IsUnlocked)
+            {
+                continue;
+            }
+
+            attackFlat += node.TotalAttack;
+            maxHpFlat += node.TotalMaxHp;
+            moveSpeedFlat += node.TotalMoveSpeed;
+            expGainPercent += node.TotalExpGain;
+            critChancePercent += node.TotalCritChance;
+            lifestealPercent += node.TotalLifesteal;
+            cooldownPercent += node.TotalCooldown;
+            startingLevelBonus += node.TotalStartingLevel;
+        }
+
+        return new TalentStatModifiers(
+            attack: new StatModifierValue(attackFlat, 0f),
+            maxHp: new StatModifierValue(maxHpFlat, 0f),
+            moveSpeed: new StatModifierValue(moveSpeedFlat, 0f),
+            expGain: new StatModifierValue(0f, expGainPercent / 100f),
+            critChance: new StatModifierValue(critChancePercent / 100f, 0f),
+            lifesteal: new StatModifierValue(lifestealPercent / 100f, 0f),
+            cooldownReduction: new StatModifierValue(cooldownPercent / 100f, 0f),
+            startingLevelBonus: startingLevelBonus);
+    }
+
+    public StatModifierValue GetModifier(TalentStatType statType)
+    {
+        return GetModifiers().Get(statType);
+    }
+
     public static TalentManager Instance
     {
         get
@@ -62,7 +123,7 @@ public class TalentManager : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[TalentManager]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying) DontDestroyOnLoad(go);
                 _instance = go.AddComponent<TalentManager>();
             }
             return _instance;
@@ -77,6 +138,33 @@ public class TalentManager : MonoBehaviour
     /// <summary>已花费天赋点总数</summary>
     public int TotalSpentPoints { get; private set; }
 
+    public void ReloadSavedTalents()
+    {
+        if (AllTalents.Count == 0)
+        {
+            InitializeTalents();
+        }
+
+        LoadFromPrefs();
+    }
+
+    public float TotalLifestealPercent
+    {
+        get
+        {
+            float sum = 0f;
+            foreach (var node in AllTalents)
+            {
+                if (node != null && node.IsUnlocked)
+                {
+                    sum += node.TotalLifesteal;
+                }
+            }
+
+            return sum;
+        }
+    }
+
     public event Action OnTalentChanged;
 
     void Awake()
@@ -87,7 +175,7 @@ public class TalentManager : MonoBehaviour
             return;
         }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
 
         InitializeTalents();
         LoadFromPrefs();
@@ -240,19 +328,25 @@ public class TalentManager : MonoBehaviour
         SaveToPrefs();
     }
 
-    /// <summary>获取总分加成，用于进入战斗时应用</summary>
+    /// <summary>
+    /// 开局只抬起始等级。攻击、生命、暴击、吸血、冷却、经验和移速由
+    /// CharacterStats.RecalculateSecondaryStats 读取 GetModifiers，避免再加一次。
+    /// </summary>
     public void ApplyToPlayer(CharacterStats stats)
     {
-        foreach (var node in AllTalents)
+        if (stats == null)
         {
-            if (!node.IsUnlocked) continue;
-            stats.attack += Mathf.RoundToInt(node.TotalAttack);
-            stats.maxHp += Mathf.RoundToInt(node.TotalMaxHp);
-            stats.moveSpeed += node.TotalMoveSpeed;
-            stats.level += node.TotalStartingLevel;
+            return;
         }
-        stats.UpdateMoveSpeed();
-        Debug.Log($"[TalentManager] 天赋加成已应用");
+
+        int startingLevel = GetModifiers().StartingLevelBonus;
+        if (startingLevel > 0)
+        {
+            stats.level += startingLevel;
+        }
+
+        stats.ApplyInventoryBonuses();
+        Debug.Log("[TalentManager] 天赋加成已应用");
     }
 
     /// <summary>检查某天赋的前置是否满足</summary>

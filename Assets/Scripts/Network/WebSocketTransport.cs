@@ -41,7 +41,13 @@ namespace Game.Network
 
         public void ConnectAsync()
         {
-            _socket.ConnectAsync();
+            var socket = _socket;
+            if (socket == null)
+            {
+                throw new ObjectDisposedException(nameof(WebSocketTransport));
+            }
+
+            socket.ConnectAsync();
         }
 
         public void Send(byte[] payload)
@@ -51,15 +57,16 @@ namespace Game.Network
                 throw new ArgumentNullException(nameof(payload));
             }
 
-            _socket.Send(payload);
+            var socket = _socket;
+            if (socket == null)
+            {
+                throw new ObjectDisposedException(nameof(WebSocketTransport));
+            }
+
+            socket.Send(payload);
         }
 
         public void Close(ushort code, string reason)
-        {
-            _socket.Close((CloseStatusCode)code, reason ?? string.Empty);
-        }
-
-        public void Dispose()
         {
             var socket = _socket;
             if (socket == null)
@@ -67,7 +74,17 @@ namespace Game.Network
                 return;
             }
 
-            _socket = null;
+            socket.Close((CloseStatusCode)code, reason ?? string.Empty);
+        }
+
+        public void Dispose()
+        {
+            var socket = System.Threading.Interlocked.Exchange(ref _socket, null);
+            if (socket == null)
+            {
+                return;
+            }
+
             socket.OnOpen -= OnOpen;
             socket.OnMessage -= OnMessage;
             socket.OnClose -= OnClose;

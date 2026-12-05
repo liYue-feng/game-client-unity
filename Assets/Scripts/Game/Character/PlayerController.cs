@@ -31,6 +31,9 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer _spriteRenderer;
     private Collider2D _collider;
 
+    /// <summary>掉出战场后拉回的安全点。</summary>
+    public Vector3 rescuePoint = new Vector3(0f, 1f, 0f);
+
     /// <summary>朝向：1=右, -1=左</summary>
     public int FacingDirection { get; private set; } = 1;
     /// <summary>是否在地面</summary>
@@ -54,6 +57,8 @@ public class PlayerController : MonoBehaviour
             groundCheckRadius,
             groundLayer
         );
+
+        RescueIfOutsideArena();
 
         // 朝向翻转（非攻击/冲刺时根据移动输入翻转）
         float moveInput = _input.MoveInput;
@@ -118,6 +123,23 @@ public class PlayerController : MonoBehaviour
                 _rb.velocity = Vector2.zero;
                 break;
         }
+    }
+
+    private void RescueIfOutsideArena()
+    {
+        if (_stats == null || _stats.IsDead || !BattleArenaSafety.IsOutside(transform.position))
+        {
+            return;
+        }
+
+        transform.position = rescuePoint;
+        if (_rb != null)
+        {
+            _rb.velocity = Vector2.zero;
+            _rb.angularVelocity = 0f;
+        }
+
+        _stats.PayHealth(BattleArenaSafety.FallHealthCost(_stats.maxHp));
     }
 
     /// <summary>翻转朝向</summary>

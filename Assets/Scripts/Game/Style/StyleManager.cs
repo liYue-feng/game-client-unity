@@ -12,7 +12,11 @@ using System.Collections.Generic;
 /// </summary>
 public class StyleManager : MonoBehaviour
 {
+    public const float SwitchCooldownSeconds = 0.3f;
+
     private static StyleManager _instance;
+    public static StyleManager ExistingInstance => _instance;
+
     public static StyleManager Instance
     {
         get
@@ -20,7 +24,11 @@ public class StyleManager : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[StyleManager]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying)
+                {
+                    DontDestroyOnLoad(go);
+                }
+
                 _instance = go.AddComponent<StyleManager>();
             }
             return _instance;
@@ -51,17 +59,42 @@ public class StyleManager : MonoBehaviour
             return;
         }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying)
+        {
+            DontDestroyOnLoad(gameObject);
+        }
 
-        // 注册所有流派行为
+        RegisterBehaviours();
+        ApplyStyle(StyleUnlockStore.ResolveStartStyle(), false);
+    }
+
+    void OnDestroy()
+    {
+        if (ReferenceEquals(_instance, this))
+        {
+            _instance = null;
+        }
+    }
+
+    void RegisterBehaviours()
+    {
+        if (_behaviours.Count > 0)
+        {
+            return;
+        }
+
         _behaviours[CombatStyleID.Blade] = new BladeStyle();
         _behaviours[CombatStyleID.Seal] = new SealStyle();
         _behaviours[CombatStyleID.Poison] = new PoisonStyle();
         _behaviours[CombatStyleID.Blood] = new BloodStyle();
         _behaviours[CombatStyleID.Sword] = new SwordStyle();
+    }
 
-        // 默认流派
-        SwitchStyle(CombatStyleID.Blade);
+    /// <summary>战斗开局按存档或本机记录装上流派，不计入切换次数。</summary>
+    public void PrepareForBattle()
+    {
+        RegisterBehaviours();
+        ApplyStyle(StyleUnlockStore.ResolveStartStyle(), false);
     }
 
     private void Update()
@@ -73,46 +106,107 @@ public class StyleManager : MonoBehaviour
         }
     }
 
-    /// <summary>切换流派</summary>
-    public void SwitchStyle(CombatStyleID newStyle)
-    {
-        if (newStyle == CurrentStyleID) return;
+    float _nextSwitchTime;
 
-        CombatStyleID oldStyle = CurrentStyleID;
+    /// <summary>切换到已解锁流派。相同流派或冷却中返回 false，不重复发事件。</summary>
+    public bool SwitchStyle(CombatStyleID newStyle)
+    {
+        RegisterBehaviours();
+        if (!StyleUnlockStore.IsUnlocked(newStyle))
+        {
+            return false;
+        }
+
+        if (newStyle == CurrentStyleID && CurrentStyleData != null && CurrentBehaviour != null)
+        {
+            return false;
+        }
+
+        if (Time.time < _nextSwitchTime)
+        {
+            return false;
+        }
+
+        _nextSwitchTime = Time.time + SwitchCooldownSeconds;
+        ApplyStyle(newStyle, true);
+        StyleUnlockStore.Remember(newStyle);
+        return true;
+    }
+
+    public void NotifyAttackHit(EnemyBase enemy)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        RegisterBehaviours();
+        CurrentBehaviour?.OnAttackHit(enemy);
+    }
+
+    public void NotifyParrySuccess()
+    {
+        RegisterBehaviours();
+        CurrentBehaviour?.OnParrySuccess();
+    }
+
+    void ApplyStyle(CombatStyleID newStyle, bool notify)
+    {
+        RegisterBehaviours();
         CurrentStyleID = newStyle;
         CurrentStyleData = StyleDatabase.GetStyle(newStyle);
-
         if (_behaviours.TryGetValue(newStyle, out var behaviour))
         {
             CurrentBehaviour = behaviour;
         }
 
-        // 重置特殊资源
         SpecialResource = 0;
-        OnSpecialResourceChanged?.Invoke(SpecialResource, CurrentStyleData.specialResourceMax);
-        OnStyleChanged?.Invoke(newStyle);
+        int max = CurrentStyleData != null ? CurrentStyleData.specialResourceMax : 0;
+        OnSpecialResourceChanged?.Invoke(SpecialResource, max);
+        if (notify)
+        {
+            OnStyleChanged?.Invoke(newStyle);
+        }
     }
 
     /// <summary>增加特殊资源</summary>
     public void AddSpecialResource(int amount)
     {
-        SpecialResource = Mathf.Min(CurrentStyleData.specialResourceMax, SpecialResource + amount);
+        if (CurrentStyleData == null)
+        {
+            ApplyStyle(CurrentStyleID, false);
+        }
+
+        if (CurrentStyleData == null || amount == 0)
+        {
+            return;
+        }
+
+        SpecialResource = Mathf.Clamp(SpecialResource + amount, 0, CurrentStyleData.specialResourceMax);
         OnSpecialResourceChanged?.Invoke(SpecialResource, CurrentStyleData.specialResourceMax);
     }
 
     /// <summary>尝试使用特殊技能</summary>
     public bool TryUseSpecial(GameObject player)
     {
-        // 简化：特殊技能消耗满资源
-        if (SpecialResource < CurrentStyleData.specialResourceMax) return false;
+        if (CurrentStyleData == null)
+        {
+            ApplyStyle(CurrentStyleID, false);
+        }
+
+        if (player == null || CurrentStyleData == null)
+        {
+            return false;
+        }
+
+        if (SpecialResource < CurrentStyleData.specialResourceMax)
+        {
+            return false;
+        }
 
         SpecialResource = 0;
         OnSpecialResourceChanged?.Invoke(SpecialResource, CurrentStyleData.specialResourceMax);
-
-        if (CurrentBehaviour != null)
-        {
-            CurrentBehaviour.ActivateSpecial(player);
-        }
+        CurrentBehaviour?.ActivateSpecial(player);
         return true;
     }
 }

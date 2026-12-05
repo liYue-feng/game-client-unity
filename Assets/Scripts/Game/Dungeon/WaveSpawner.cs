@@ -45,6 +45,8 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
     public event System.Action<int> OnWaveStart;
     public event System.Action<int, int> OnWaveStarted;
     public event System.Action<int> OnAliveEnemyCountChanged;
+    /// <summary>当前波敌人清空后、波间延迟之前。</summary>
+    public event System.Action<int> OnWaveCleared;
     public event System.Action<Boss> OnBossSpawned;
     public event System.Action<Boss> OnBossRemoved;
 
@@ -179,19 +181,25 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         PublishWaveStarted(waveIndex);
         var wave = waves[waveIndex];
 
-        foreach (var entry in wave.enemies)
+        if (wave != null && wave.enemies != null)
         {
-            for (int i = 0; i < entry.count; i++)
+            foreach (var entry in wave.enemies)
             {
-                if (_disposed) yield break;
-                SpawnEnemy(entry);
-                yield return new WaitForSeconds(wave.spawnDelay);
+                if (entry == null) continue;
+                for (int i = 0; i < entry.count; i++)
+                {
+                    if (_disposed) yield break;
+                    SpawnEnemy(entry);
+                    yield return new WaitForSeconds(wave.spawnDelay);
+                }
             }
         }
 
         // 等待当前波所有敌人死亡（或归还池）
         yield return new WaitUntil(() => _disposed || _aliveEnemies.Count == 0);
         if (_disposed) yield break;
+
+        OnWaveCleared?.Invoke(waveIndex);
 
         // 波间延迟
         yield return new WaitForSeconds(waveDelay);
@@ -375,6 +383,7 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         OnWaveStart = null;
         OnWaveStarted = null;
         OnAliveEnemyCountChanged = null;
+        OnWaveCleared = null;
         OnBossSpawned = null;
         OnBossRemoved = null;
 

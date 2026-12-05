@@ -42,7 +42,8 @@ public class InkBoltSpawner : AutoWeaponSpawner
         while (isActive && playerStats != null && !playerStats.IsDead)
         {
             int count = 2 + level / 2; // Lv1=2, Lv3=3, Lv5=4
-            float facingSign = playerStats.transform.localScale.x < 0 ? -1f : 1f;
+            var controller = playerStats.GetComponent<PlayerController>();
+            float facingSign = controller != null ? controller.FacingDirection : (playerStats.transform.localScale.x < 0 ? -1f : 1f);
 
             for (int i = 0; i < count; i++)
             {

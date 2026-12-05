@@ -96,6 +96,11 @@ namespace Game.Network
 
         public static bool Enqueue(Action action)
         {
+            if (action == null)
+            {
+                return false;
+            }
+
             lock (QueueLock)
             {
                 if (!_accepting)

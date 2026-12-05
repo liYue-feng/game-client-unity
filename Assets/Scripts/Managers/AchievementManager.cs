@@ -225,6 +225,7 @@ public class AchievementManager : MonoBehaviour, IGameService
     {
         var ach = AllAchievements.Find(a => a.id == achievementId);
         if (ach == null || !ach.isCompleted || ach.isClaimed) return false;
+        if (TalentManager.Instance == null) return false;
 
         ach.isClaimed = true;
         TalentManager.Instance.AddTalentPoints(ach.rewardTalentPoints);
@@ -236,6 +237,7 @@ public class AchievementManager : MonoBehaviour, IGameService
     /// <summary>战斗结算时汇报各项数据</summary>
     public void ReportBattleResult(CombatResultData data)
     {
+        if (data == null) return;
         // 累计击杀
         AddProgress("kill_100", data.killCount);
         AddProgress("kill_500", data.killCount);
@@ -283,10 +285,14 @@ public class AchievementManager : MonoBehaviour, IGameService
             SetProgress("style_5", data.styleSwitchCount);
         }
 
-        // 天赋花费（来自 TalentManager）
-        AddProgress("talent_10", TalentManager.Instance.TotalSpentPoints);
-        AddProgress("talent_30", TalentManager.Instance.TotalSpentPoints);
-        AddProgress("talent_50", TalentManager.Instance.TotalSpentPoints);
+        // 天赋花费（来自 TalentManager；TotalSpentPoints 为历史累计总量，使用 SetProgress 避免每局重复叠加）
+        if (TalentManager.Instance != null)
+        {
+            int totalSpent = TalentManager.Instance.TotalSpentPoints;
+            SetProgress("talent_10", totalSpent);
+            SetProgress("talent_30", totalSpent);
+            SetProgress("talent_50", totalSpent);
+        }
     }
 
     /// <summary>获取分类的成就列表</summary>

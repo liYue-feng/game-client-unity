@@ -160,6 +160,9 @@ public class LoadingScreen : MonoBehaviour, IGameService
     /// <summary>显示加载界面，自动在loadOp完成后隐藏</summary>
     public void Show(AsyncOperation loadOp = null)
     {
+        if (!_initialized || _canvas == null) return;
+        StopAllCoroutines();
+        ResetAlpha();
         _hintText.text = Hints[Random.Range(0, Hints.Length)];
         _canvas.enabled = true;
         StartCoroutine(LoadRoutine(loadOp));
@@ -168,6 +171,9 @@ public class LoadingScreen : MonoBehaviour, IGameService
     /// <summary>显示加载界面，手动控制隐藏</summary>
     public void ShowAndWait(float minDuration = 0.5f)
     {
+        if (!_initialized || _canvas == null) return;
+        StopAllCoroutines();
+        ResetAlpha();
         _hintText.text = Hints[Random.Range(0, Hints.Length)];
         _canvas.enabled = true;
 
@@ -180,7 +186,16 @@ public class LoadingScreen : MonoBehaviour, IGameService
     /// <summary>隐藏加载界面</summary>
     public void Hide()
     {
+        if (!_initialized || _canvas == null || !_canvas.enabled) return;
+        StopAllCoroutines();
         StartCoroutine(FadeOutRoutine());
+    }
+
+    private void ResetAlpha()
+    {
+        if (_overlay != null) _overlay.color = new Color(0.96f, 0.94f, 0.89f, 1f);
+        if (_titleText != null) _titleText.color = new Color(0.1f, 0.1f, 0.1f, 1f);
+        if (_hintText != null) _hintText.color = new Color(0.3f, 0.3f, 0.3f, 1f);
     }
 
     private IEnumerator LoadRoutine(AsyncOperation op)
@@ -200,7 +215,7 @@ public class LoadingScreen : MonoBehaviour, IGameService
 
     private IEnumerator AutoHideRoutine(float delay)
     {
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSecondsRealtime(delay);
         yield return FadeOutRoutine();
     }
 
@@ -211,14 +226,14 @@ public class LoadingScreen : MonoBehaviour, IGameService
 
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
-            float a = 1f - elapsed / duration;
-            _overlay.color = new Color(0.96f, 0.94f, 0.89f, a);
-            _titleText.color = new Color(0.1f, 0.1f, 0.1f, a);
-            _hintText.color = new Color(0.3f, 0.3f, 0.3f, a);
+            elapsed += Time.unscaledDeltaTime;
+            float a = Mathf.Clamp01(1f - elapsed / duration);
+            if (_overlay != null) _overlay.color = new Color(0.96f, 0.94f, 0.89f, a);
+            if (_titleText != null) _titleText.color = new Color(0.1f, 0.1f, 0.1f, a);
+            if (_hintText != null) _hintText.color = new Color(0.3f, 0.3f, 0.3f, a);
             yield return null;
         }
 
-        _canvas.enabled = false;
+        if (_canvas != null) _canvas.enabled = false;
     }
 }

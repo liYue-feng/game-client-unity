@@ -15,7 +15,7 @@ public class Elite : EnemyBase
     private int _currentCombo;
     private bool _isHeavyAttack;
 
-    protected override void Awake()
+    protected override void ApplyArchetypeStats()
     {
         hp = 80;
         maxHp = 80;
@@ -26,7 +26,6 @@ public class Elite : EnemyBase
         telegraphDuration = 0.5f;
         attackDuration = 0.3f;
         isCurrentAttackParryable = true;
-        base.Awake();
     }
 
     protected override void ResetSubclassState()

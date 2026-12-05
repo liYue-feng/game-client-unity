@@ -78,13 +78,13 @@ public class InkPanel : MonoBehaviour
                 {
                     var noise = Mathf.PerlinNoise(x * 0.25f, y * 0.25f);
                     var t = noise > 0.3f ? 1f : 0.3f;
-                    colors[idx] = Color32.Lerp(paper, inkBorder, (byte)(t * 255));
+                    colors[idx] = Color32.Lerp(paper, inkBorder, t);
                 }
                 else if (borderDist < borderSize + 20)
                 {
                     // 墨晕渐隐
                     var fade = 1f - (borderDist - borderSize) / 20f;
-                    colors[idx] = Color32.Lerp(paper, inkFade, (byte)(fade * 255));
+                    colors[idx] = Color32.Lerp(paper, inkFade, fade);
                 }
                 else
                 {

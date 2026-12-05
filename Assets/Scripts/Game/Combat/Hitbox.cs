@@ -18,7 +18,7 @@ public class Hitbox : MonoBehaviour
     [Tooltip("基础伤害值")]
     public int damage = 10;
     [Tooltip("击退力度")]
-    public float knockbackForce = 5f;
+    public float knockbackForce = 1.2f;
     [Tooltip("命中后自动关闭时间（秒），0=不自动关闭")]
     public float autoDisableTime = 0.2f;
 
@@ -43,14 +43,17 @@ public class Hitbox : MonoBehaviour
     private void Awake()
     {
         _collider = GetComponent<Collider2D>();
-        _collider.isTrigger = true;
-        _collider.enabled = false; // 默认关闭
+        if (_collider != null)
+        {
+            _collider.isTrigger = true;
+            _collider.enabled = false; // 默认关闭
+        }
     }
 
     /// <summary>启用 hitbox，开始检测命中</summary>
     public void EnableHitbox()
     {
-        if (IsActive) return;
+        if (_collider == null || IsActive) return;
 
         _hitTargets.Clear();
         _collider.enabled = true;
@@ -60,7 +63,7 @@ public class Hitbox : MonoBehaviour
     /// <summary>禁用 hitbox</summary>
     public void DisableHitbox()
     {
-        if (!IsActive) return;
+        if (_collider == null || !IsActive) return;
 
         _collider.enabled = false;
         _hitTargets.Clear();
@@ -69,7 +72,7 @@ public class Hitbox : MonoBehaviour
     private void Update()
     {
         // 自动关闭计时
-        if (_collider.enabled && autoDisableTime > 0)
+        if (_collider != null && _collider.enabled && autoDisableTime > 0)
         {
             _disableTimer -= Time.deltaTime;
             if (_disableTimer <= 0)
@@ -108,6 +111,7 @@ public class Hitbox : MonoBehaviour
         if (outcome.Result == CombatHitResult.Damaged)
         {
             owner?.GetComponent<PlayerStateMachine>()?.MarkHit();
+            owner?.GetComponent<CharacterStats>()?.ApplyLifesteal(outcome.AppliedDamage);
             ApplyElementalEffects(hurtbox.gameObject);
         }
     }
@@ -121,24 +125,35 @@ public class Hitbox : MonoBehaviour
         int attrAtk = sec.GetAtk(attackerStats.combatStyle);
 
         int attrDef = 0;
+        float targetDamageReduction = 0f;
+        int targetCritResistValue = 0;
         EnemyBase enemy = target.GetComponent<EnemyBase>();
         if (enemy != null)
+        {
             attrDef = enemy.GetDefense(attackerStats.combatStyle);
+            targetDamageReduction = enemy.damageReduction;
+            targetCritResistValue = PrimaryAttributeConverter.Convert(enemy.primary, 1).critResistValue;
+        }
         else
         {
             CharacterStats defStats = target.GetComponent<CharacterStats>();
             if (defStats != null)
+            {
                 attrDef = defStats.Secondary.GetDef(attackerStats.combatStyle);
+                targetDamageReduction = defStats.damageReduction;
+                targetCritResistValue = defStats.Secondary.critResistValue;
+            }
         }
 
-        return DamageCalculator.CalculateHpDamage(
+        int hpDamage = DamageCalculator.CalculateHpDamage(
             attrAtk, attrDef,
-            damageReduction: attackerStats.damageReduction,
+            damageReduction: targetDamageReduction,
             critValue: sec.critValue + attackerStats.extraCritValue,
-            critResistValue: sec.critResistValue,
+            critResistValue: targetCritResistValue,
             critDamageBonus: attackerStats.critDamageBonus,
             attackerLevel: attackerStats.level
         );
+        return BloodStyle.ApplyPlayerDamage(attackerStats, hpDamage);
     }
 
     /// <summary>根据攻击者背包中的元素升级施加效果</summary>

@@ -24,6 +24,7 @@ public class LevelUpUI : MonoBehaviour
     private CharacterStats _playerStats;
     private UpgradeManager _upgradeManager;
     private bool _isOpen;
+    private readonly Queue<List<ItemData>> _pendingOptions = new Queue<List<ItemData>>();
     private BattleTimeController _battleTimeController;
     private Game.Gameplay.TimeScaleRequestToken _levelUpToken;
 
@@ -43,19 +44,40 @@ public class LevelUpUI : MonoBehaviour
             _upgradeManager = FindObjectOfType<UpgradeManager>();
     }
 
-    /// <summary>显示升级选择界面</summary>
+    /// <summary>显示升级选择界面。已经打开时排队，选完再弹下一份。</summary>
     public void Show(List<ItemData> options)
     {
-        if (_isOpen) return;
+        if (_isOpen)
+        {
+            _pendingOptions.Enqueue(options ?? new List<ItemData>());
+            return;
+        }
 
+        Present(options);
+    }
+
+    private void Present(List<ItemData> options)
+    {
         _isOpen = true;
-        _currentOptions = options;
+        _currentOptions = options ?? new List<ItemData>();
 
         if (panel != null)
             panel.SetActive(true);
 
         RequestLevelUpPause();
         RefreshOptions();
+    }
+
+    /// <summary>自动游玩时选第一项，避免升级界面把时间停在 0。</summary>
+    public bool TrySelectFirstOption()
+    {
+        if (!_isOpen || _currentOptions == null || _currentOptions.Count == 0)
+        {
+            return false;
+        }
+
+        OnOptionSelected(_currentOptions[0]);
+        return true;
     }
 
     /// <summary>隐藏升级界面</summary>
@@ -72,6 +94,11 @@ public class LevelUpUI : MonoBehaviour
         ReleaseLevelUpPause();
         ClearOptions();
         _currentOptions = new List<ItemData>();
+
+        if (_pendingOptions.Count > 0 && isActiveAndEnabled)
+        {
+            Present(_pendingOptions.Dequeue());
+        }
     }
 
     public void ConfigureBattleTimeController(BattleTimeController controller)
@@ -111,11 +138,13 @@ public class LevelUpUI : MonoBehaviour
 
     private void OnDisable()
     {
+        _pendingOptions.Clear();
         Close();
     }
 
     private void OnDestroy()
     {
+        _pendingOptions.Clear();
         Close();
     }
 
@@ -136,7 +165,9 @@ public class LevelUpUI : MonoBehaviour
     {
         foreach (var obj in _optionObjects)
         {
-            if (obj != null) Destroy(obj);
+            if (obj == null) continue;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
         }
         _optionObjects.Clear();
     }
@@ -305,8 +336,10 @@ public class LevelUpUI : MonoBehaviour
     /// <summary>选项被选择 — 统一走 UpgradeManager.ApplyUpgrade</summary>
     private void OnOptionSelected(ItemData item)
     {
-        // 墨水扩散动画（选择反馈）
-        StartCoroutine(InkSelectionEffect(item));
+        if (Application.isPlaying)
+        {
+            StartCoroutine(InkSelectionEffect(item));
+        }
 
         // 统一走 UpgradeManager
         if (_upgradeManager != null)
