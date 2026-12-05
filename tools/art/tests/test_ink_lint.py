@@ -61,6 +61,19 @@ class InkLintTests(unittest.TestCase):
             self.assertIn(groups["Player"]["verdict"], ("通过", "警告", "不通过"))
             self.assertIsNotNone(groups["Player"]["metrics"]["line_width_cv"])
 
+    def test_full_frame_rgb_is_not_compared_as_a_sprite_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Player"
+            folder.mkdir()
+            _blob((*JIAO, 255)).save(folder / "Idle.png")
+            _blob((*JIAO, 255), radius=8).save(folder / "Run.png")
+            Image.new("RGB", (32, 32), (255, 0, 255)).save(folder / "Player.png")
+            report = lint_paths(sorted(folder.glob("*.png")), folder)
+            groups = {item["name"]: item for item in report["groups"]}
+            self.assertEqual(groups["Player"]["frames"], 2)
+            names = {Path(item["path"]).name: item["verdict"] for item in report["files"]}
+            self.assertIn("Player.png", names)
+
     def test_postprocess_brings_neon_back_into_palette(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

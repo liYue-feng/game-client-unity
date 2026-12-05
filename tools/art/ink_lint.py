@@ -296,7 +296,11 @@ def lint_paths(paths: list[Path], root: Path | None = None) -> dict:
                 report["verdict"] = VERDICT_LABEL[worst(list(report["levels"].values()))]
             files.append(report)
             group = character_group(path, root or path.parent)
-            if group is not None:
+            # 满幅底图（洋红键原图、标题插画，含没有 alpha 的 RGB）不是动作帧。
+            alpha = image.convert("RGBA").getchannel("A").tobytes()
+            sampled = alpha[::16]
+            clear = sum(1 for value in sampled if value < 12)
+            if group is not None and sampled and clear / len(sampled) > 0.05:
                 for sample in samples:
                     grouped.setdefault(group, []).append(sample)
     groups = [_group_report(name, samples) for name, samples in sorted(grouped.items()) if len(samples) >= 2]
