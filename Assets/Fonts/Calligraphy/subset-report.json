@@ -1,0 +1,62 @@
+{
+  "license": "SIL Open Font License 1.1",
+  "fallback_policy": "Missing punctuation (such as U+00B7 '·') falls back to Source Han Serif CN at runtime.",
+  "charset_stats": {
+    "scanned_project_chars": 928,
+    "curated_extra_chars": 214,
+    "ascii_chars": 95,
+    "merged_total_chars": 951
+  },
+  "fonts": [
+    {
+      "source_file": "ZhiMangXing-Regular.ttf",
+      "source_bytes": 4063532,
+      "source_sha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
+      "source_glyph_count": 7017,
+      "output_file": "ZhiMangXing-Regular.ttf",
+      "output_bytes": 458716,
+      "output_sha256": "315cbd0e0b0fd8db42913f6c4a6105bda92f55487b5b7c02270e468059688001",
+      "output_glyph_count": 942,
+      "size_reduction_percent": 88.71,
+      "covered_count": 940,
+      "missing_from_source": [
+        "U+00B7 (·)",
+        "U+2192 (→)",
+        "U+21BB (↻)",
+        "U+25CF (●)",
+        "U+25D0 (◐)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2713 (✓)",
+        "U+2715 (✕)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ]
+    },
+    {
+      "source_file": "MaShanZheng-Regular.ttf",
+      "source_bytes": 5857936,
+      "source_sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "source_glyph_count": 7017,
+      "output_file": "MaShanZheng-Regular.ttf",
+      "output_bytes": 641460,
+      "output_sha256": "39a0e2774ff5cd82390b3f3620ff1b9fa53378b944e541c1f81d59b8a4ee680e",
+      "output_glyph_count": 942,
+      "size_reduction_percent": 89.05,
+      "covered_count": 940,
+      "missing_from_source": [
+        "U+00B7 (·)",
+        "U+2192 (→)",
+        "U+21BB (↻)",
+        "U+25CF (●)",
+        "U+25D0 (◐)",
+        "U+2620 (☠)",
+        "U+26A1 (⚡)",
+        "U+2713 (✓)",
+        "U+2715 (✕)",
+        "U+2744 (❄)",
+        "U+1F525 (🔥)"
+      ]
+    }
+  ]
+}
