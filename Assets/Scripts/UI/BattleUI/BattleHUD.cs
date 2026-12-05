@@ -208,6 +208,11 @@ public class BattleHUD : MonoBehaviour
         rt.pivot = new Vector2(0f, 1f);
         rt.anchoredPosition = new Vector2(6f, -6f);
         rt.sizeDelta = new Vector2(64f, 64f);
+        var seal = avatarRoot.AddComponent<Image>();
+        var sealSprite = InkUiArtFactory.CreateSealSprite(96, ShuiMoPalette.Vermillion);
+        _ownedSprites.Add(sealSprite);
+        seal.sprite = sealSprite;
+        seal.raycastTarget = false;
 
         // 宣纸内底
         var portraitGo = new GameObject("PlayerAvatar");
@@ -709,6 +714,11 @@ public class BattleHUD : MonoBehaviour
             {
                 _statusPanelRect.anchoredPosition = new Vector2(10f, -12f);
                 _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
+                PlaceChild(_statusPanelRect, "AvatarCluster", 6f, -6f, 64f, 64f);
+                PlaceChild(_statusPanelRect, "HPBar", 102f, -13f, 164f, 18f);
+                PlaceChild(_statusPanelRect, "StaminaBar", 102f, -45f, 164f, 18f);
+                PlaceChild(_statusPanelRect, "HpLabel", 74f, -10f, 24f, 24f);
+                PlaceChild(_statusPanelRect, "StaminaLabel", 74f, -42f, 24f, 24f);
             }
 
             if (_pauseButtonRect != null)
@@ -736,12 +746,16 @@ public class BattleHUD : MonoBehaviour
             {
                 _expPanelRect.anchoredPosition = new Vector2(0f, 152f);
                 _expPanelRect.sizeDelta = new Vector2(360f, 52f);
+                PlaceChild(_expPanelRect, "LevelSeal", 8f, 0f, 40f, 40f);
+                PlaceChild(_expPanelRect, "ExpLabel", 54f, 0f, 46f, 28f);
+                PlaceChild(_expPanelRect, "ExpBar", 104f, 0f, 246f, 16f);
             }
 
             if (_virtualJoystick != null)
             {
                 var jrt = _virtualJoystick.GetComponent<RectTransform>();
                 jrt.anchoredPosition = new Vector2(20f, 24f);
+                ResizeJoystick(jrt, 104f);
             }
 
             if (_skillGroupRect != null)
@@ -752,10 +766,17 @@ public class BattleHUD : MonoBehaviour
         else
         {
             // 960x540 横屏标准排布（方案甲概念图）
+            var w = _lastCanvasSize.x / 960f;
+            var h = _lastCanvasSize.y / 540f;
             if (_statusPanelRect != null)
             {
-                _statusPanelRect.anchoredPosition = new Vector2(12f, -12f);
-                _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
+                _statusPanelRect.anchoredPosition = new Vector2(20f * w, -20f * h);
+                _statusPanelRect.sizeDelta = new Vector2(266f * w, 57f * h);
+                PlaceChild(_statusPanelRect, "AvatarCluster", 0f, 0f, 48f * w, 56f * h);
+                PlaceChild(_statusPanelRect, "HPBar", 54f * w, -4f * h, 210f * w, 23f * h);
+                PlaceChild(_statusPanelRect, "StaminaBar", 54f * w, -32f * h, 198f * w, 22f * h);
+                PlaceChild(_statusPanelRect, "HpLabel", 100f * w, 22f * h, 24f, 24f);
+                PlaceChild(_statusPanelRect, "StaminaLabel", 100f * w, -25f * h, 24f, 10f * h);
             }
 
             if (_pauseButtonRect != null)
@@ -765,8 +786,8 @@ public class BattleHUD : MonoBehaviour
 
             if (_waveObjectiveRect != null)
             {
-                _waveObjectiveRect.anchoredPosition = new Vector2(0f, -8f);
-                _waveObjectiveRect.sizeDelta = new Vector2(248f, 68f);
+                _waveObjectiveRect.anchoredPosition = new Vector2(0f, -18f * h);
+                _waveObjectiveRect.sizeDelta = new Vector2(255f * w, 52f * h);
             }
 
             if (_bossHpRect != null)
@@ -781,14 +802,18 @@ public class BattleHUD : MonoBehaviour
 
             if (_expPanelRect != null)
             {
-                _expPanelRect.anchoredPosition = new Vector2(0f, 12f);
-                _expPanelRect.sizeDelta = new Vector2(360f, 52f);
+                _expPanelRect.anchoredPosition = new Vector2(5f * w, 19f * h);
+                _expPanelRect.sizeDelta = new Vector2(438f * w, 44f * h);
+                PlaceChild(_expPanelRect, "LevelSeal", w, 0f, 34f * w, 36f * h);
+                PlaceChild(_expPanelRect, "ExpLabel", 43f * w, 20f * h, 46f, 20f);
+                PlaceChild(_expPanelRect, "ExpBar", 37f * w, 0f, 401f * w, 19f * h);
             }
 
             if (_virtualJoystick != null)
             {
                 var jrt = _virtualJoystick.GetComponent<RectTransform>();
-                jrt.anchoredPosition = new Vector2(20f, 16f);
+                jrt.anchoredPosition = new Vector2(24f * w, 28f * h);
+                ResizeJoystick(jrt, 144f * h);
             }
 
             if (_skillGroupRect != null)
@@ -796,6 +821,20 @@ public class BattleHUD : MonoBehaviour
                 _skillGroupRect.anchoredPosition = new Vector2(-16f, 28f);
             }
         }
+    }
+
+    private static void PlaceChild(RectTransform parent, string name, float x, float y, float width, float height)
+    {
+        if (parent.Find(name) is not RectTransform rect) return;
+        rect.anchoredPosition = new Vector2(x, y);
+        rect.sizeDelta = new Vector2(width, height);
+    }
+
+    private static void ResizeJoystick(RectTransform joystick, float diameter)
+    {
+        joystick.sizeDelta = Vector2.one * diameter;
+        if (joystick.Find("JoystickKnob") is RectTransform knob)
+            knob.sizeDelta = Vector2.one * (diameter * InkVirtualJoystick.DefaultKnobRatio);
     }
 
     private static Text CreateBattleLabel(

@@ -408,13 +408,80 @@ namespace Game.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator CaptureBothBattlePlatesWithPlayerOrdinaryEnemyAndBoss()
+        {
+            try
+            {
+                foreach (var level in new[] { 5, 10 })
+                {
+                    LevelRunContext.Select(level);
+                    yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                    yield return null;
+                    var player = GameObject.Find("Player");
+                    var spawner = FindComponent("WaveSpawner");
+                    ((MonoBehaviour)spawner).StopAllCoroutines();
+                    // 借用正式刷怪入口排出同一画面中的普通敌人和首领；不修改相机参数和渲染资源。
+                    var actorOffset = level == 5 ? 0.24f : 0f;
+                    foreach (var existing in GameObject.FindGameObjectsWithTag("Enemy")) existing.SetActive(false);
+                    foreach (var item in new[] { (level == 5 ? "archer" : "ink_monk", 1.65f), (level == 5 ? "boss" : "bell_soul", 3.55f) })
+                    {
+                        var entry = Activator.CreateInstance(FindType("EnemySpawnEntry"));
+                        entry.GetType().GetField("enemyType").SetValue(entry, item.Item1);
+                        Invoke(spawner, "SpawnEnemyAt", entry, new Vector3(item.Item2, actorOffset, 0f));
+                    }
+                    player.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+                    player.transform.position = new Vector3(0f, 0.24f, 0f);
+                    foreach (var enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+                    {
+                        var enemyType = FindType("EnemyBase");
+                        var enemyBrain = (MonoBehaviour)enemy.GetComponent(enemyType);
+                        enemyType.GetField("_player", InstanceFlags).SetValue(enemyBrain, player.transform);
+                        enemyType.GetMethod("FacePlayer", InstanceFlags).Invoke(enemyBrain, null);
+                        enemyBrain.enabled = false;
+                        var body = enemy.GetComponent<Rigidbody2D>();
+                        body.bodyType = RigidbodyType2D.Kinematic;
+                        body.velocity = Vector2.zero;
+                    }
+                    yield return null;
+                    var camera = Camera.main;
+                    var hud = FindComponent("BattleHUD");
+                    Assert.That(camera.WorldToViewportPoint(Vector3.zero).y, Is.EqualTo(0.274f).Within(0.002f));
+                    Assert.That(player.GetComponent<SpriteRenderer>().sprite.rect.height, Is.EqualTo(512));
+                    yield return CaptureCanvas(hud.GetComponent<Canvas>(), camera, $"battle-1to1-ch{(level == 5 ? 1 : 2)}-1920x1080.png", 1920, 1080,
+                        () => Invoke(hud, "RefreshLayoutNow"),
+                        () => WriteBattleFraming(level, camera, player));
+                }
+            }
+            finally
+            {
+                LevelRunContext.ResetSelection();
+            }
+        }
+
+        private static void WriteBattleFraming(int level, Camera camera, GameObject player)
+        {
+            var objects = new[] { player }.Concat(GameObject.FindGameObjectsWithTag("Enemy"));
+            var rows = objects.Select(actor =>
+            {
+                var renderer = actor.GetComponent<SpriteRenderer>();
+                var animator = actor.GetComponent(FindType("CombatSpriteFrameAnimator"));
+                var rect = renderer.sprite.rect;
+                var bottom = camera.WorldToViewportPoint(new Vector3(actor.transform.position.x, renderer.bounds.min.y)).y;
+                return FormattableString.Invariant($"{animator.GetType().GetField("roleName").GetValue(animator)},{GetProperty(animator, "CurrentAction")},{renderer.sprite.name},{rect.height},{renderer.sprite.pixelsPerUnit},{bottom},{2 * camera.orthographicSize}");
+            });
+            var dir = Path.Combine(Application.dataPath, "..", "Logs");
+            File.WriteAllLines(Path.Combine(dir, $"battle-framing-level{level}.csv"), rows);
+        }
+
         private static IEnumerator CaptureCanvas(
             Canvas canvas,
             Camera camera,
             string fileName,
             int width,
             int height,
-            Action onCanvasResized = null)
+            Action onCanvasResized = null,
+            Action onFrameRendered = null)
         {
             Assert.That(canvas, Is.Not.Null);
             var logsDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"));
@@ -444,6 +511,7 @@ namespace Game.Tests.PlayMode
 
                 RenderTexture.active = rt;
                 camera.Render();
+                onFrameRendered?.Invoke();
                 tex.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 tex.Apply(false, false);
 
