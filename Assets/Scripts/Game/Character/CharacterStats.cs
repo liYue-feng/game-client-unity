@@ -351,6 +351,7 @@ public class CharacterStats : MonoBehaviour
     {
         if (currentStamina < cost) return false;
         currentStamina -= cost;
+        _staminaRegenRemainder = 0f;
         _lastStaminaUseTime = Time.time;
         OnStaminaChanged?.Invoke(currentStamina, maxStamina);
         return true;
@@ -362,24 +363,27 @@ public class CharacterStats : MonoBehaviour
     public void ForceUseStamina(int cost)
     {
         currentStamina = Mathf.Max(0, currentStamina - cost);
+        _staminaRegenRemainder = 0f;
         _lastStaminaUseTime = Time.time;
         OnStaminaChanged?.Invoke(currentStamina, maxStamina);
     }
 
-    /// <summary>
-    /// 每帧回复耐力。仅在延迟时间过后才回复。
-    /// </summary>
+    private float _staminaRegenRemainder;
+
+    /// <summary>累积未满一点的回复量，避免高帧率下逐帧取整为零。</summary>
     public void RegenStamina()
     {
         if (IsDead) return;
         if (currentStamina >= maxStamina) return;
         if (Time.time - _lastStaminaUseTime < staminaRegenDelay) return;
 
-        int regenAmount = Mathf.RoundToInt(staminaRegenRate * Time.deltaTime);
+        _staminaRegenRemainder += Mathf.Max(0f, staminaRegenRate) * Time.deltaTime;
+        int regenAmount = Mathf.FloorToInt(_staminaRegenRemainder);
         if (regenAmount <= 0) return;
 
         int oldStamina = currentStamina;
         currentStamina = Mathf.Min(maxStamina, currentStamina + regenAmount);
+        _staminaRegenRemainder = currentStamina == maxStamina ? 0f : _staminaRegenRemainder - regenAmount;
         if (currentStamina != oldStamina)
         {
             OnStaminaChanged?.Invoke(currentStamina, maxStamina);

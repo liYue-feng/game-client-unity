@@ -148,8 +148,8 @@ public class RankPanelUI : MonoBehaviour
         var myRankBar = new GameObject("MyRankFixedRow");
         myRankBar.transform.SetParent(inner, false);
         var myBarRt = myRankBar.AddComponent<RectTransform>();
-        myBarRt.anchoredPosition = new Vector2(0f, -152f);
-        myBarRt.sizeDelta = new Vector2(_innerWidth, 34f);
+        myBarRt.anchoredPosition = new Vector2(-60f, -152f);
+        myBarRt.sizeDelta = new Vector2(_innerWidth - 120f, 34f);
         var myBarBg = myRankBar.AddComponent<Image>();
         myBarBg.color = new Color(ShuiMoPalette.InkPale.r, ShuiMoPalette.InkPale.g, ShuiMoPalette.InkPale.b, 0.28f);
         myBarBg.raycastTarget = false;
@@ -169,7 +169,7 @@ public class RankPanelUI : MonoBehaviour
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.InkBlack);
         var closeRt = closeBtn.GetComponent<RectTransform>();
-        closeRt.anchoredPosition = new Vector2(0f, -168f);
+        closeRt.anchoredPosition = new Vector2(_innerWidth * 0.5f - 56f, -152f);
 
         RequestRankData();
     }

@@ -275,7 +275,7 @@ namespace Game.Tests.PlayMode
             var resultPanel = FindDescendant(gameOver.transform, "ResultPanel");
             Assert.That(resultPanel, Is.Not.Null);
             Assert.That(FindDescendant(gameOver.transform, "Title"), Is.Not.Null);
-            var buttons = gameOver.GetComponentsInChildren<Button>(true);
+            var buttons = resultPanel.GetComponentsInChildren<Button>(true);
             Assert.That(buttons, Has.Length.EqualTo(4));
             Assert.That(buttons.Select(button => button.gameObject.name),
                 Is.EquivalentTo(new[] { "BtnNextStage", "BtnRestart", "BtnMainMenu", "BtnRetry" }));

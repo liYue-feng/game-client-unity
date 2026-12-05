@@ -70,6 +70,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
     public EnemyStatBaseline Baseline { get; private set; }
     public EnemyAttackPlan CurrentAttackPlan { get; private set; }
     public EnemyAttackPhase CurrentAttackPhase { get; private set; } = EnemyAttackPhase.Complete;
+    public float TelegraphTimeRemaining => CurrentAttackPhase == EnemyAttackPhase.Telegraph ? Mathf.Max(0f, _stateTimer) : 0f;
     public event Action<EnemyBase> OnDeath;
     public event Action<int, int> OnHealthChanged;
 

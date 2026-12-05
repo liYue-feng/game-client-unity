@@ -135,7 +135,8 @@ public sealed class InkParticlePool : MonoBehaviour
         particle.transform.SetParent(transform, false);
         var renderer = particle.AddComponent<SpriteRenderer>();
         renderer.sprite = _particleSprite;
-        renderer.sortingOrder = 10;
+        // 小墨滴在大墨痕之上，否则两者同点出现时墨滴会被整块遮住。
+        renderer.sortingOrder = 31;
         return particle;
     }
 

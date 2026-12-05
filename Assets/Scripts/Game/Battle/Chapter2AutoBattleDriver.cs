@@ -28,7 +28,7 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
     private CharacterStats _stats;
     private InputMediator _input;
     private PlayerStateMachine _state;
-    private Rigidbody2D _playerRb;
+
     private float _forcedInvulnUntil;
     private bool _holdingInvuln;
     private bool _fightBoss;
@@ -41,7 +41,9 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
     private float _startedAt;
     private float _lastProgressRealtime;
     private int _lastAlive = int.MinValue;
+    private int _lastTargetHp = int.MinValue;
     private readonly List<string> _errors = new List<string>();
+    private readonly Dictionary<string, int> _damageSources = new Dictionary<string, int>();
 
     public void Begin(bool fightBoss, float stallSeconds)
     {
@@ -61,7 +63,7 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         _stats = player.GetComponent<CharacterStats>();
         _input = player.GetComponent<InputMediator>();
         _state = player.GetComponent<PlayerStateMachine>();
-        _playerRb = player.GetComponent<Rigidbody2D>();
+
         _forcedInvulnUntil = 0f;
         _holdingInvuln = false;
         _fightBoss = fightBoss;
@@ -109,6 +111,7 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         }
 
         Application.logMessageReceived += HandleLog;
+        CombatEvents.OnHitResolved += TrackPlayerDamage;
         _startedAt = Time.realtimeSinceStartup;
         _lastProgressRealtime = _startedAt;
         _running = true;
@@ -147,9 +150,12 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         }
 
         var alive = CountLivingChapterEnemies();
-        if (alive != _lastAlive)
+        var target = FindNearestLivingEnemy();
+        var targetHp = target != null ? target.hp : 0;
+        if (alive != _lastAlive || targetHp != _lastTargetHp)
         {
             _lastAlive = alive;
+            _lastTargetHp = targetHp;
             _lastProgressRealtime = Time.realtimeSinceStartup;
         }
         else if (!_fightBoss
@@ -228,7 +234,12 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         if (enemy is InkMonk && enemy.CurrentAttackPhase == EnemyAttackPhase.Telegraph
             && enemy.CurrentAttackPlan.IsParryable && Mathf.Abs(delta.x) < 1.65f)
         {
-            input.Parry = true;
+            if (enemy.TelegraphTimeRemaining <= 0.19f && _stats.currentStamina >= 15)
+                input.Parry = true;
+            else if (_stats.currentStamina < 15)
+                input.Move = ClampMove(delta.x >= 0f ? -1f : 1f);
+            else if (Mathf.Abs(delta.x) > 0.62f)
+                input.Move = delta.x >= 0f ? 1f : -1f;
             return input;
         }
         var inRange = Mathf.Abs(delta.x) <= 0.72f && Mathf.Abs(delta.y) <= 0.8f;
@@ -316,12 +327,12 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         }
 
         var x = _stats.transform.position.x;
-        if (x > 7.5f && move > 0f)
+        if (x > 14f && move > 0f)
         {
             return -1f;
         }
 
-        if (x < -7.5f && move < 0f)
+        if (x < -14f && move < 0f)
         {
             return 1f;
         }
@@ -595,10 +606,9 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         Debug.Log(Report);
         try
         {
-            var directory = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "chapter2-evidence");
+            var directory = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "chapter2-evidence");
             Directory.CreateDirectory(directory);
-            var name = reason == "胜利" ? "autobattle-latest.txt" : "autobattle-latest.txt";
-            File.WriteAllText(Path.Combine(directory, name), Report);
+            File.WriteAllText(Path.Combine(directory, "autobattle-latest.txt"), Report);
         }
         catch (Exception exception)
         {
@@ -609,6 +619,7 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
     private void ShutdownHooks()
     {
         Application.logMessageReceived -= HandleLog;
+        CombatEvents.OnHitResolved -= TrackPlayerDamage;
         if (_stats != null)
         {
             _stats.OnDeath -= HandleDeath;
@@ -630,6 +641,8 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         builder.AppendLine("用时秒: " + ElapsedRealtime.ToString("0.00"));
         builder.AppendLine("玩家血量: " + EndHp + "/" + MaxHp + " 最低 " + MinHp + " 起始 " + StartHp);
         builder.AppendLine("错误数: " + ErrorCount);
+        foreach (var source in _damageSources)
+            builder.AppendLine($"受击来源 {source.Key}: {source.Value}");
         if (_errors.Count > 0)
         {
             builder.AppendLine("错误摘要:");
@@ -640,5 +653,13 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         }
 
         return builder.ToString();
+    }
+
+    private void TrackPlayerDamage(CombatFeedbackContext hit)
+    {
+        if (hit.TargetKind != CombatFeedbackTargetKind.Player || hit.AppliedDamage <= 0) return;
+        var source = hit.Source != null ? hit.Source.name : hit.SourceKind.ToString();
+        _damageSources.TryGetValue(source, out int damage);
+        _damageSources[source] = damage + hit.AppliedDamage;
     }
 }

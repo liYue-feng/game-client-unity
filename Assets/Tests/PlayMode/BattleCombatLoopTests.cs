@@ -14,6 +14,30 @@ namespace Game.Tests.PlayMode
 {
     public sealed class BattleCombatLoopTests
     {
+        [UnityTest]
+        public IEnumerator StaminaRegeneratesAtSmallFrameIntervals()
+        {
+            var oldDelta = Time.captureDeltaTime;
+            try
+            {
+                yield return LoadBattleScene();
+                var stats = FindActiveSceneComponent("CharacterStats");
+                var type = stats.GetType();
+                type.GetField("staminaRegenRate").SetValue(stats, 10f);
+                type.GetField("staminaRegenDelay").SetValue(stats, 0f);
+                Assert.That(type.GetMethod("TryUseStamina").Invoke(stats, new object[] { 20 }), Is.True);
+                var stamina = type.GetField("currentStamina");
+                int before = (int)stamina.GetValue(stats);
+                Time.captureDeltaTime = 0.01f;
+                for (int i = 0; i < 21; i++) yield return null;
+                Assert.That((int)stamina.GetValue(stats), Is.GreaterThanOrEqualTo(before + 1));
+            }
+            finally
+            {
+                Time.captureDeltaTime = oldDelta;
+            }
+        }
+
         private const BindingFlags InstanceFlags =
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
