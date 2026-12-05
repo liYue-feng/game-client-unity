@@ -985,5 +985,207 @@
       "input_references": [],
       "sha256": "d87aeadb0d5fbaee64587bda79c35133b05f362fbb0fa1de7db335133989abd1"
     }
+  ],
+  "uikit_assets": [
+    {
+      "asset_id": "btn-ink-a",
+      "path": "SourceArt/UIKit/buttons/btn-ink-a.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A single horizontal bold black brush stroke used as a button background, about 4:1 aspect, dense black body, flying-white dry brush at both ends.",
+      "sha256": "6e0a891d06231adcbdebd267282277356c1ec6ba11310a9a2c327676941c1f08",
+      "size": "1491x272"
+    },
+    {
+      "asset_id": "btn-ink-b",
+      "path": "SourceArt/UIKit/buttons/btn-ink-b.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A single horizontal bold black brush stroke, slightly tilted, about 4:1 aspect, wet heavy start and dry broken flying-white finish.",
+      "sha256": "f58d066e647d6b49c4cbe19e00d9e92942a636d7a8ccbc73a846d84ee7d7c04c",
+      "size": "1423x365"
+    },
+    {
+      "asset_id": "btn-vermilion",
+      "path": "SourceArt/UIKit/buttons/btn-vermilion.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: vermilion red ink with slight brush texture only. A single horizontal bold brush stroke used as the primary button, about 4:1 aspect, flying-white at both ends.",
+      "sha256": "343cf2b3b5489a9e69ef50fde4271f4402d69b88738b8f544182e9c06b2e2ca0",
+      "size": "1476x285"
+    },
+    {
+      "asset_id": "btn-sub-a",
+      "path": "SourceArt/UIKit/buttons/btn-sub-a.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A single thin pale grey ink underline stroke, gently curved, tapering ends, about 10:1 aspect.",
+      "sha256": "68cfb40b350306295aca55f2cace0fe1627cd3e5a06245af36b53cd7f248e542",
+      "size": "1461x90"
+    },
+    {
+      "asset_id": "btn-sub-b",
+      "path": "SourceArt/UIKit/buttons/btn-sub-b.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A single thin pale grey ink underline stroke with a small hooked end, about 10:1 aspect.",
+      "sha256": "2f870a2cd9b9e5f41c0dd18a5ab65b166a2cfc13c0d64bfe4b607572cb1f64e8",
+      "size": "1277x90"
+    },
+    {
+      "asset_id": "btn-press",
+      "path": "SourceArt/UIKit/buttons/btn-press.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A soft round light-grey ink-wash bloom spreading in rice paper, soft feathered edges.",
+      "sha256": "6ca70de41791fc67294572fc73c43904c62dc9bd294e71afe66091337356e990",
+      "size": "1372x719"
+    },
+    {
+      "asset_id": "bar-track",
+      "path": "SourceArt/UIKit/bars/bar-track.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A long thin horizontal pale grey brush stroke trough, even width in the middle, rough dry-brush ends, about 8:1 aspect.",
+      "sha256": "1f39412309150c6285516f2e3950a17bb9afc3ce65f48b0fefe7c086f052f485",
+      "size": "1496x103"
+    },
+    {
+      "asset_id": "bar-hp",
+      "path": "SourceArt/UIKit/bars/bar-hp.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: vermilion red ink with slight brush texture only. A long thin horizontal brush stroke, even width in the middle, rough dry-brush ends, about 8:1 aspect.",
+      "sha256": "09c1f18fa4b37c9d168121e2d774ad7d93068d996ae29a9705716d1acf3f41f8",
+      "size": "1486x80"
+    },
+    {
+      "asset_id": "bar-qi",
+      "path": "SourceArt/UIKit/bars/bar-qi.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A long thin horizontal dense black brush stroke, even width in the middle, rough dry-brush ends, about 8:1 aspect.",
+      "sha256": "71509a8cda12de0aa02ddfc671fd15b6be345127f5d4589b8d2f79dccbb58830",
+      "size": "1436x114"
+    },
+    {
+      "asset_id": "bar-exp",
+      "path": "SourceArt/UIKit/bars/bar-exp.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: warm ochre ink only. A very long thin horizontal brush stroke, about 12:1 aspect, dry-brush ends.",
+      "sha256": "4bcbeef2732ba787adcde4a704ed2d82aa5b770281c77299a0f7335155d899fb",
+      "size": "1512x75"
+    },
+    {
+      "asset_id": "scroll-h",
+      "path": "SourceArt/UIKit/panels/scroll-h.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: ink tones, warm rice paper, light grey silk and dark brown wood. A horizontal Chinese handscroll seen flat from the front: blank rice paper center, thin silk mounting borders, dark wooden rollers at the left and right ends.",
+      "sha256": "ae48448d07a38f3cfb501529173cd34f3b371dd7e02c543df56e35cea2e2475e",
+      "size": "1401x661"
+    },
+    {
+      "asset_id": "scroll-v",
+      "path": "SourceArt/UIKit/panels/scroll-v.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: ink tones, warm rice paper, light grey silk and dark brown wood. A vertical Chinese hanging scroll seen flat from the front: blank rice paper center, silk mounting borders, wooden rods at top and bottom, a short hanging cord at the top.",
+      "sha256": "3838fd7d182677253946921409c1dba9dfb1d5f880c8a04ffc3413fbcc7f3610",
+      "size": "536x948"
+    },
+    {
+      "asset_id": "panel-mounted",
+      "path": "SourceArt/UIKit/panels/panel-mounted.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: ink tones, warm rice paper and pale grey silk. A rectangular mounted painting panel: blank rice paper center with a pale grey silk brocade border, flat front view.",
+      "sha256": "6ce87e01f86e2fb5f1c656cf64ca3e7fcd199402ee33f9ecaedf43e8fbca923b",
+      "size": "1357x868"
+    },
+    {
+      "asset_id": "panel-torn",
+      "path": "SourceArt/UIKit/panels/panel-torn.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: ink tones and warm rice paper. A rectangular sheet of rice paper with irregular torn edges and faint ink stains in two corners, blank center, flat front view.",
+      "sha256": "d39e7e907d0158d63ee0805ede7f944b654c5f1bf6acde8d831b71316c7e2684",
+      "size": "1355x809"
+    },
+    {
+      "asset_id": "frame-title",
+      "path": "SourceArt/UIKit/frames/frame-title.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A horizontal title cartouche drawn with sweeping ink brush strokes around an empty center, curling brush ends on both sides, about 4:1 aspect.",
+      "sha256": "119035167cc1459391c96c2924c212e9a56e76b31b304cbb6c7b6193338d75ac",
+      "size": "1518x424"
+    },
+    {
+      "asset_id": "frame-wave",
+      "path": "SourceArt/UIKit/frames/frame-wave.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: ink tones, warm rice paper and dark brown wood. A small horizontal scroll cartouche with tiny wooden rollers at both ends and a blank paper center, about 4:1 aspect.",
+      "sha256": "a18d248b7e52f89f6a567c6540814b35fd253c8e4b227ed86886449a1439345b",
+      "size": "1312x493"
+    },
+    {
+      "asset_id": "seal-square",
+      "path": "SourceArt/UIKit/seals/seal-square.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: vermilion red ink with slight brush texture only. An empty square seal-stamp border with rough carved-stone edges, the inside completely blank.",
+      "sha256": "d3796bad250444674dac2f1779807da67c3f22445bb501acdd0f4ca84bf42339",
+      "size": "815x807"
+    },
+    {
+      "asset_id": "seal-round",
+      "path": "SourceArt/UIKit/seals/seal-round.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: vermilion red ink with slight brush texture only. An empty round seal-stamp border with rough carved-stone edges, the inside completely blank.",
+      "sha256": "72c6c964642a3ff46e1dc714a5229d619b544401160e6f85d1e05ee2ecf37a76",
+      "size": "863x854"
+    },
+    {
+      "asset_id": "seal-oval",
+      "path": "SourceArt/UIKit/seals/seal-oval.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: vermilion red ink with slight brush texture only. An empty oval seal-stamp border with rough carved-stone edges, the inside completely blank.",
+      "sha256": "7f6eb37be69cd9d956e7afdf5fdcebc37c7476d8687462983182cca2707a6761",
+      "size": "526x892"
+    },
+    {
+      "asset_id": "joy-base",
+      "path": "SourceArt/UIKit/hud/joy-base.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A large circle drawn in one continuous brush stroke with a small gap where the stroke starts and ends, a faint grey wash inside.",
+      "sha256": "194539127c27c5e534594650c60d50d40b0784090ac228b9440685abfbaad308",
+      "size": "933x857"
+    },
+    {
+      "asset_id": "joy-knob",
+      "path": "SourceArt/UIKit/hud/joy-knob.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A round dense black ink dot with soft bleeding edges.",
+      "sha256": "ee64cf72f8d67f15d8720786efd579b2faba8a890097254d8f87be2a34897af8",
+      "size": "805x770"
+    },
+    {
+      "asset_id": "avatar-frame",
+      "path": "SourceArt/UIKit/hud/avatar-frame.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A thin circular ink ring drawn in one brush stroke, empty white inside.",
+      "sha256": "01558993c10f27cc4e52a8d50279744c4b04bc9f98588b24be8831bf0ec5b670",
+      "size": "816x815"
+    },
+    {
+      "asset_id": "skill-slash",
+      "path": "SourceArt/UIKit/hud/skill-slash.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A circular button: an ink ring drawn in one stroke, and inside it a single brush painting of a sword slash arc.",
+      "sha256": "757054b5cb565582aaa3ed2b06de979704290b3041a7bb29f30ca94f7a8995de",
+      "size": "849x832"
+    },
+    {
+      "asset_id": "skill-swirl",
+      "path": "SourceArt/UIKit/hud/skill-swirl.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A circular button: an ink ring drawn in one stroke, and inside it a single brush painting of a swirling vortex.",
+      "sha256": "ef042e48b7fd1c2b313b4f634e4e1f45a2b752e547d734c815a74ac5aeec0656",
+      "size": "812x803"
+    },
+    {
+      "asset_id": "skill-dash",
+      "path": "SourceArt/UIKit/hud/skill-dash.png",
+      "model": "Max JOJO relay / gpt-image-2，由协调方生成",
+      "prompt": "Single isolated UI element for a Chinese ink-wash wuxia mobile game, painted with a real Chinese brush on a pure white background, centered with generous white margin, nothing else in the image. No text, no letters, no characters inside seals, no shadow, no glow, no 3D, no metallic shine, no Japanese elements. Palette: black ink in five tones only. A circular button: an ink ring drawn in one stroke, and inside it three fast horizontal brush streaks suggesting a dash.",
+      "sha256": "bdaa32b81dc3b5785906b679a74555abdd5f8fa2ec1d5c2b1d8e7dddeb205363",
+      "size": "729x726"
+    }
   ]
 }
