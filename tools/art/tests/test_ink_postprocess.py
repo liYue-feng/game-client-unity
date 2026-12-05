@@ -8,6 +8,15 @@ from PIL import Image, ImageDraw
 
 from tools.art.ink_postprocess import (
     CINNABAR,
+    DAN,
+    INDIGO,
+    JIAO,
+    NONG,
+    OCHRE,
+    OLD_PAPER,
+    PAPER,
+    QING,
+    ZHONG,
     generate_paper,
     luma,
     map_rgb,
@@ -33,6 +42,48 @@ class InkPostprocessTests(unittest.TestCase):
         self.assertLess(abs(center[3] - 127), 2)
         self.assertLess(center[0], 4)
         self.assertEqual(result.getpixel((4, 4)), (0, 0, 0, 255))
+
+    def test_warm_ink_noise_on_white_is_not_cinnabar_but_true_cinnabar_stays(self):
+        image = Image.new("RGB", (8, 8), (255, 255, 255))
+        image.putpixel((1, 1), (12, 8, 8))
+        image.putpixel((3, 3), (220, 200, 196))
+        image.putpixel((5, 5), (184, 50, 42))
+        result = process_image(
+            image,
+            matte="white",
+            palette_strength=1,
+            paper_strength=0,
+            edge_strength=0,
+            paper=_paper(),
+        )
+        near_black = result.getpixel((1, 1))
+        warm_wash = result.getpixel((3, 3))
+        vermilion = result.getpixel((5, 5))
+        self.assertGreater(near_black[3], 200)
+        self.assertLess(near_black[0] - max(near_black[1], near_black[2]), 30)
+        self.assertGreater(warm_wash[3], 20)
+        self.assertLess(warm_wash[0] - max(warm_wash[1], warm_wash[2]), 30)
+        self.assertGreater(vermilion[3], 200)
+        self.assertGreater(vermilion[0] - max(vermilion[1], vermilion[2]), 80)
+
+    def test_palette_matches_shuimo_palette_hex(self):
+        # ShuiMoPalette.cs：InkBlack, InkDeep, InkMedium, InkLight, InkPale,
+        # RicePaper, AgedPaper, Vermillion, BurntSienna, FlowerBlue.
+        self.assertEqual(
+            (JIAO, NONG, ZHONG, DAN, QING, PAPER, OLD_PAPER, CINNABAR, OCHRE, INDIGO),
+            (
+                (0x1A, 0x19, 0x17),
+                (0x2E, 0x2B, 0x28),
+                (0x4A, 0x46, 0x42),
+                (0x8A, 0x85, 0x7E),
+                (0xC9, 0xC3, 0xB8),
+                (0xF2, 0xEC, 0xE0),
+                (0xE6, 0xDD, 0xCB),
+                (0xB8, 0x32, 0x2A),
+                (0x9C, 0x6B, 0x3C),
+                (0x3D, 0x5A, 0x6C),
+            ),
+        )
 
     def test_palette_keeps_cinnabar_and_snaps_neon_without_posterizing(self):
         self.assertEqual(map_rgb(*CINNABAR, 1.0), CINNABAR)

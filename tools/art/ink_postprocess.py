@@ -44,6 +44,9 @@ CINNABAR = (0xB8, 0x32, 0x2A)
 OCHRE = (0x9C, 0x6B, 0x3C)
 INDIGO = (0x3D, 0x5A, 0x6C)
 
+# 与 Assets/Scripts/Game/Visual/ShuiMoPalette.cs 的规范色一一对应：
+# InkBlack / InkDeep / InkMedium / InkLight / InkPale / RicePaper / AgedPaper /
+# Vermillion / BurntSienna / FlowerBlue。花青在该文件里也叫 Indigo，色值相同。
 PALETTE = {
     "焦墨": JIAO,
     "浓墨": NONG,
@@ -56,6 +59,9 @@ PALETTE = {
     "赭石": OCHRE,
     "花青": INDIGO,
 }
+
+# 白底原图上红通道比绿、蓝高出这么多，才认作朱砂。不能用反推后的颜色比例。
+CINNABAR_SOURCE_DELTA = 50
 
 PRESETS = {
     "character": {"palette_strength": 1.0, "paper_strength": 0.18, "edge_strength": 0.16, "paper_cutoff": 16},
@@ -108,6 +114,11 @@ def shade_pigment(pigment: tuple[int, int, int], value: float) -> tuple[int, int
     span = light_l - pigment_l
     t = 0.0 if span <= 1e-8 else (value - pigment_l) / span
     return _mix(pigment, PAPER, t)
+
+
+def is_source_cinnabar(r: int, g: int, b: int) -> bool:
+    """白底合成前的绝对色差。反推会把轻微偏暖的墨放大成纯红。"""
+    return r - max(g, b) > CINNABAR_SOURCE_DELTA
 
 
 def classify_pigment(r: int, g: int, b: int) -> str:
@@ -303,19 +314,45 @@ def uncomposite_white(image: Image.Image, cutoff: int = 16) -> Image.Image:
     return Image.frombytes("RGBA", rgba.size, bytes(out))
 
 
-def apply_palette(image: Image.Image, strength: float) -> Image.Image:
+def _write_mapped(out: bytearray, index: int, color: tuple[int, int, int]) -> None:
+    out[index] = color[0]
+    out[index + 1] = color[1]
+    out[index + 2] = color[2]
+
+
+def apply_palette(image: Image.Image, strength: float, pigment_source: Image.Image | None = None) -> Image.Image:
+    """映射到色板。pigment_source 是白底原图时，朱砂只看原图的绝对色差。"""
     if strength <= 0:
         return image.convert("RGBA")
     rgba = image.convert("RGBA")
     src = rgba.tobytes()
+    source = None
+    if pigment_source is not None:
+        raw = pigment_source.convert("RGBA")
+        if raw.size != rgba.size:
+            raise ValueError("pigment source size must match the image")
+        source = raw.tobytes()
     out = bytearray(src)
     for i in range(0, len(src), 4):
         if src[i + 3] == 0:
             continue
-        r, g, b = map_rgb(src[i], src[i + 1], src[i + 2], strength)
-        out[i] = r
-        out[i + 1] = g
-        out[i + 2] = b
+        recovered = (src[i], src[i + 1], src[i + 2])
+        if source is None:
+            _write_mapped(out, i, map_rgb(*recovered, strength))
+            continue
+        if is_source_cinnabar(source[i], source[i + 1], source[i + 2]):
+            # 浓淡用原图明度。反推后的明度会把朱砂拉向焦墨，红差就不够了。
+            target = shade_pigment(CINNABAR, luma(source[i], source[i + 1], source[i + 2]))
+            color = target if strength >= 1 else _mix(recovered, target, strength)
+            _write_mapped(out, i, color)
+            continue
+        # 反推后的暖噪声会变成高饱和红。原图色差不够时，按墨色处理。
+        if classify_pigment(*recovered) == "cinnabar":
+            target = sample_ink_ramp(luma(*recovered))
+            color = target if strength >= 1 else _mix(recovered, target, strength)
+            _write_mapped(out, i, color)
+            continue
+        _write_mapped(out, i, map_rgb(*recovered, strength))
     return Image.frombytes("RGBA", rgba.size, bytes(out))
 
 
@@ -483,13 +520,15 @@ def process_image(
     mode = detect_matte(image) if matte == "auto" else matte
     if mode == "white":
         current = uncomposite_white(image, paper_cutoff)
+        current = apply_palette(current, palette_strength, pigment_source=image)
     elif mode == "magenta":
         current = remove_magenta_chroma(image)
+        current = apply_palette(current, palette_strength)
     elif mode == "none":
         current = image.convert("RGBA")
+        current = apply_palette(current, palette_strength)
     else:
         raise ValueError(f"unknown matte: {matte}")
-    current = apply_palette(current, palette_strength)
     current = apply_edge(current, edge_strength, seed)
     current = apply_paper(current, paper if paper is not None else generate_paper(seed=seed), paper_strength, paper_scale)
     return current
