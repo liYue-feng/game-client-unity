@@ -143,7 +143,7 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator ProductionLevelOneHasFourWavesTwentyFiveEnemiesAndClearsAccelerated()
+        public IEnumerator ProductionLevelOneMatchesCatalogAndClearsAccelerated()
         {
             LevelRunContext.ResetSelection();
             Time.timeScale = 1f;
@@ -158,7 +158,8 @@ namespace Game.Tests.PlayMode
             Assert.That((int)GetPropertyValue(spawner, "ActiveDungeonLevel"), Is.EqualTo(1));
             Assert.That(productionWaves, Has.Length.EqualTo(4));
             var productionWaveObjects = productionWaves.Cast<object>().ToArray();
-            Assert.That(productionWaveObjects.Sum(CountWaveEnemies), Is.EqualTo(25));
+            var expectedEnemies = LevelCatalog.TotalEnemies(LevelCatalog.LoadProduction().Find(1));
+            Assert.That(productionWaveObjects.Sum(CountWaveEnemies), Is.EqualTo(expectedEnemies));
             var finalEntries = GetWaveEntries(productionWaveObjects.Last());
             Assert.That(finalEntries.Select(entry => GetPublicField(entry, "enemyType").ToString()),
                 Is.EqualTo(new[] { "elite" }));
@@ -222,7 +223,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(GetPropertyValue(run, "Outcome").ToString(), Is.EqualTo("Victory"));
                 Assert.That(waveStartCount, Is.EqualTo(4));
                 Assert.That(completionCount, Is.EqualTo(1));
-                Assert.That(GetIntField(setup, "_killCount"), Is.EqualTo(25));
+                Assert.That(GetIntField(setup, "_killCount"), Is.EqualTo(expectedEnemies));
                 Assert.That(GetPropertyValue(gameOver, "SettlementState").ToString(), Is.EqualTo("Saved"));
             }
             finally

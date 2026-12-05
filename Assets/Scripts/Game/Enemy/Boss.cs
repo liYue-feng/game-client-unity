@@ -18,6 +18,9 @@ public class Boss : EnemyBase
     private bool _isEnraged;
     private int _attackPattern;
 
+    /// <summary>关卡表的攻击节奏。1 为原型速度，大于 1 缩短前摇。</summary>
+    public float attackTempo = 1f;
+
     public int CurrentPhase { get; private set; } = 1;
     public event System.Action<int> OnPhaseChanged;
 
@@ -95,6 +98,12 @@ public class Boss : EnemyBase
         }
     }
 
+    private float Tempo(float seconds)
+    {
+        var tempo = attackTempo > 0.05f ? attackTempo : 1f;
+        return seconds / tempo;
+    }
+
     private void ChooseAttackPattern()
     {
         var roll = Random.value;
@@ -116,7 +125,7 @@ public class Boss : EnemyBase
             case 1:
                 return EnemyAttackPlan.Box(
                     "boss_charge",
-                    0.8f * durationMultiplier,
+                    Tempo(0.8f * durationMultiplier),
                     0.5f,
                     0.25f,
                     true,
@@ -131,7 +140,7 @@ public class Boss : EnemyBase
             case 2:
                 return EnemyAttackPlan.Circle(
                     "boss_slam",
-                    1f * durationMultiplier,
+                    Tempo(1f * durationMultiplier),
                     0.5f,
                     0.3f,
                     true,
@@ -146,7 +155,7 @@ public class Boss : EnemyBase
             case 3:
                 return EnemyAttackPlan.Circle(
                     "boss_aoe",
-                    0.6f * durationMultiplier,
+                    Tempo(0.6f * durationMultiplier),
                     0.5f,
                     0.35f,
                     false,
@@ -161,7 +170,7 @@ public class Boss : EnemyBase
             default:
                 return EnemyAttackPlan.Box(
                     "boss_slash",
-                    0.5f * durationMultiplier,
+                    Tempo(0.5f * durationMultiplier),
                     0.6f,
                     0.2f,
                     true,

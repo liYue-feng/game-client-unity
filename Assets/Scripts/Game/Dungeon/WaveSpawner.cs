@@ -31,6 +31,9 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
     public float levelHpScale = 1f;
     public float levelDamageScale = 1f;
     public float levelSpeedScale = 1f;
+    public float attackTempo = 1f;
+    public float expScale = 1f;
+    public float finisherDamage = 1f;
 
     /// <summary>当前战局对应的全局关卡号，也是上报服务器的 dungeon_level。</summary>
     public int ActiveDungeonLevel { get; private set; } = 1;
@@ -191,6 +194,10 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         levelHpScale = LevelCatalog.Positive(scale.hp);
         levelDamageScale = LevelCatalog.Positive(scale.damage);
         levelSpeedScale = LevelCatalog.Positive(scale.speed);
+        attackTempo = LevelCatalog.Positive(scale.attackTempo);
+        expScale = LevelCatalog.Positive(scale.expScale);
+        finisherDamage = LevelCatalog.Positive(scale.finisherDamage);
+
         enemyHpMultiplier = LevelCatalog.Positive(scale.hpGrowth);
         enemyDamageMultiplier = LevelCatalog.Positive(scale.damageGrowth);
         enemySpeedMultiplier = LevelCatalog.Positive(scale.speedGrowth);
@@ -285,6 +292,38 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         StartCoroutine(SpawnWaveCoroutine(_currentWave));
     }
 
+    /// <summary>
+    /// 节奏和经验每次出生都按关卡表重写，避免对象池把上一次的倍率叠上去。
+    /// 精英重击和 Boss 的砸地、范围伤害不走 Baseline.damage，这里单独乘关卡伤害。
+    /// </summary>
+    private void ApplyTempoAndReward(EnemyBase enemyBase)
+    {
+        var tempo = attackTempo > 0.05f ? attackTempo : 1f;
+        enemyBase.telegraphDuration /= tempo;
+        if (enemyBase is Archer archer)
+        {
+            archer.shootCooldown = 2f / tempo;
+        }
+
+        if (enemyBase is Elite elite)
+        {
+            elite.heavyTelegraphDuration = 1f / tempo;
+            elite.damage = Mathf.Max(1, Mathf.RoundToInt(elite.damage * finisherDamage));
+            elite.heavyDamage = Mathf.Max(1, Mathf.RoundToInt(25f * levelDamageScale * finisherDamage));
+        }
+
+        if (enemyBase is Boss boss)
+        {
+            boss.attackTempo = tempo;
+            boss.damage = Mathf.Max(1, Mathf.RoundToInt(boss.damage * finisherDamage));
+            boss.slamDamage = Mathf.Max(1, Mathf.RoundToInt(30f * levelDamageScale * finisherDamage));
+            boss.aoeDamage = Mathf.Max(1, Mathf.RoundToInt(20f * levelDamageScale * finisherDamage));
+        }
+
+        var baseExp = enemyBase is Archer ? 2 : enemyBase is Elite ? 5 : enemyBase is Boss ? 20 : 1;
+        enemyBase.expValue = Mathf.Max(1, Mathf.RoundToInt(baseExp * expScale));
+    }
+
     /// <summary>从对象池取出一个敌人</summary>
     private void SpawnEnemy(EnemySpawnEntry entry)
     {
@@ -311,6 +350,7 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
                     enemyDamageMultiplier,
                     enemySpeedMultiplier));
             enemyBase.PrepareForSpawn(waveStats);
+            ApplyTempoAndReward(enemyBase);
 
             // Spawn entry 只表达侧别，最终位置由战场世界坐标权威统一规划。
             var cameraHalfWidth = _camera.orthographicSize * _camera.aspect;

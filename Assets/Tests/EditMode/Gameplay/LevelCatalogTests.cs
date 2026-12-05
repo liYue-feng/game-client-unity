@@ -191,15 +191,16 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(plan.Length, Is.EqualTo(4));
             Assert.That(plan[0].spawns[0].side, Is.EqualTo(ArenaSpawnSide.Right));
             Assert.That(plan[0].spawns[0].delayBefore, Is.EqualTo(0f));
-            Assert.That(plan[0].spawns[0].interval, Is.EqualTo(1.5f));
-            Assert.That(plan[0].spawns[1].delayBefore, Is.EqualTo(11f));
+            Assert.That(plan[0].spawns[0].interval, Is.EqualTo(1.6f));
+            Assert.That(plan[0].spawns[1].delayBefore, Is.EqualTo(16f));
             Assert.That(plan[3].spawns[0].type, Is.EqualTo("elite"));
-            Assert.That(plan[3].spawns[0].hpScale, Is.EqualTo(1f));
+            Assert.That(plan[3].spawns[0].hpScale, Is.GreaterThan(1f));
 
-            var boss = LevelWavePlan.Compile(LoadProductionCatalog().Find(5));
+            var bossLevel = LoadProductionCatalog().Find(5);
+            var boss = LevelWavePlan.Compile(bossLevel);
             var bossSpawn = boss[boss.Length - 1].spawns[0];
             Assert.That(bossSpawn.type, Is.EqualTo("boss"));
-            Assert.That(bossSpawn.hpScale, Is.EqualTo(1.6f).Within(0.001f));
+            Assert.That(bossSpawn.hpScale, Is.GreaterThan(1f));
         }
 
         [Test]

@@ -57,6 +57,12 @@ namespace Game.Gameplay
         public float hpGrowth = 1f;
         public float damageGrowth = 1f;
         public float speedGrowth = 1f;
+        /// <summary>攻击节奏。大于 1 缩短前摇和远程冷却，小于 1 放慢。缺省按 1。</summary>
+        public float attackTempo = 1f;
+        /// <summary>经验掉落倍率，用来把升级摊在这一关的三到四分钟里。缺省按 1。</summary>
+        public float expScale = 1f;
+        /// <summary>精英和 Boss 的招式伤害倍率，不影响小怪。缺省按 1。</summary>
+        public float finisherDamage = 1f;
     }
 
     [Serializable]

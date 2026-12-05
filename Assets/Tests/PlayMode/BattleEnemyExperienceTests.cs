@@ -1957,7 +1957,10 @@ namespace Game.Tests.PlayMode
 
                 var baseline = (EnemyStatBaseline)GetProperty(firstBoss, "Baseline");
                 var expected = EnemyWaveScaling.Calculate(
-                    baseline,
+                    EnemyLevelScaling.Scale(baseline,
+                        (float)GetField(spawner, "levelHpScale"),
+                        (float)GetField(spawner, "levelDamageScale"),
+                        (float)GetField(spawner, "levelSpeedScale")),
                     2,
                     new EnemyWaveMultipliers(
                         (float)GetField(spawner, "enemyHpMultiplier"),
