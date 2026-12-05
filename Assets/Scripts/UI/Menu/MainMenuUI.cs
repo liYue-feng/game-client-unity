@@ -1,37 +1,31 @@
 using Game.Online;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 主菜单水墨界面（方案甲 · 泼墨强对比，960x540 参考分辨率，支持微信横屏与 540x960 竖屏自适应）：
-/// - 宣纸底 + 远山/淡朱砂日/中景竹瀑/前景礁石四层山水构图；
-/// - 左侧水墨大侠立绘（支持通过 SetKeyArt 或替换 Resources/Sprites/UI/MainMenu_KeyArt.png 直接换图）；
-/// - 右上墨笔题字框（frame-title）+ 志莽行书大题字“剑” + 朱砂方印“墨剑”；
-/// - 右侧朱砂重笔主按钮“开始战斗” + 淡墨飞白次按钮列（选关/天赋/成就/排行榜/设置/退出）。
+/// 主菜单水墨界面（1:1 还原概念稿 A-splash_1-menu，规格见 F:\ui-concepts\spec-1to1.md 第 1 节）：
+/// - 全屏铺去 UI 概念底图 plate-menu-v2（内含小剑客、红日、中式牌坊与山峦，不再叠加角色立绘）；
+/// - 按屏幕百分比坐标放置：标题云墨框（内写志莽行书“剑”与副标题）、竖向朱砂印“墨剑”、
+///   朱砂主按钮“开始战斗”、4 个浓墨笔刷+左墨圈次按钮（选关、天赋、成就、排行榜）；
+/// - 流派、设置与退出收拢至右下角小角标，不增加次按钮行；竖屏保留自适应排布。
 /// </summary>
 public sealed class MainMenuUI : MonoBehaviour
 {
     private const string MenuCanvasName = "MenuCanvas";
-    public const string DefaultKeyArtResourcePath = "Sprites/UI/MainMenu_KeyArt";
+    public const string DefaultKeyArtResourcePath = "UIKit/plates/plate-menu-v2";
 
-    [Tooltip("可选：直接覆盖主视觉插画；留空则自动加载 Resources/Sprites/UI/MainMenu_KeyArt")]
+    [Tooltip("可选：直接覆盖主菜单全屏底图；留空则自动加载 plate-menu-v2")]
     public Sprite keyArtOverride;
 
     private OnlineSessionHost _onlineSession;
     private RectTransform _canvasRect;
-    private Image _bgFarImage;
-    private Image _bgMidImage;
-    private Image _bgNearImage;
-    private Image _inkSunImage;
-    private RectTransform _inkSunRect;
     private Image _keyArtImage;
     private RectTransform _keyArtRect;
     private RectTransform _titleFrameRect;
     private RectTransform _titleRect;
-    private RectTransform _sealRect;
     private RectTransform _subtitleRect;
+    private RectTransform _sealRect;
     private RectTransform _sessionStripRect;
     private Text _nicknameText;
     private Text _statusText;
@@ -40,20 +34,14 @@ public sealed class MainMenuUI : MonoBehaviour
     private Button _talentButton;
     private Button _achievementButton;
     private Button _rankButton;
+    private Button _stylesButton;
     private Button _settingsButton;
     private Button _retryButton;
     private Button _quitButton;
-    private InkButton _stageSelectInkButton;
-    private InkButton _talentInkButton;
-    private InkButton _achievementInkButton;
-    private InkButton _rankInkButton;
-    private InkButton _settingsInkButton;
-    private InkButton _quitInkButton;
 
     private Texture2D _paperTexture;
-    private Texture2D _paperVeilTexture;
-    private Texture2D _sessionStripTexture;
-    private Sprite _sunSprite;
+    private Texture2D _titleInnerPaperTexture;
+    private Texture2D _titleInkCloudTexture;
     private Vector2 _lastCanvasSize;
 
     private void Awake()
@@ -95,20 +83,15 @@ public sealed class MainMenuUI : MonoBehaviour
         if (_stageSelectButton != null) _stageSelectButton.onClick.RemoveListener(OpenStageSelect);
         if (_talentButton != null) _talentButton.onClick.RemoveListener(OpenTalent);
         if (_achievementButton != null) _achievementButton.onClick.RemoveListener(OpenAchievement);
-        if (_settingsButton != null) _settingsButton.onClick.RemoveListener(OpenSettings);
         if (_rankButton != null) _rankButton.onClick.RemoveListener(OpenRank);
+        if (_stylesButton != null) _stylesButton.onClick.RemoveListener(OpenStyles);
+        if (_settingsButton != null) _settingsButton.onClick.RemoveListener(OpenSettings);
         if (_retryButton != null) _retryButton.onClick.RemoveListener(RetrySession);
         if (_quitButton != null) _quitButton.onClick.RemoveListener(QuitGame);
 
         if (_paperTexture != null) { Destroy(_paperTexture); _paperTexture = null; }
-        if (_paperVeilTexture != null) { Destroy(_paperVeilTexture); _paperVeilTexture = null; }
-        if (_sessionStripTexture != null) { Destroy(_sessionStripTexture); _sessionStripTexture = null; }
-        if (_sunSprite != null)
-        {
-            if (_sunSprite.texture != null) Destroy(_sunSprite.texture);
-            Destroy(_sunSprite);
-            _sunSprite = null;
-        }
+        if (_titleInnerPaperTexture != null) { Destroy(_titleInnerPaperTexture); _titleInnerPaperTexture = null; }
+        if (_titleInkCloudTexture != null) { Destroy(_titleInkCloudTexture); _titleInkCloudTexture = null; }
     }
 
     /// <summary>供测试或外部调用强制刷新当前画布方向对应的响应式排布</summary>
@@ -117,7 +100,7 @@ public sealed class MainMenuUI : MonoBehaviour
         ApplyResponsiveLayout();
     }
 
-    /// <summary>运行时替换主菜单左侧主视觉水墨立绘</summary>
+    /// <summary>运行时替换主菜单主视觉底图</summary>
     public void SetKeyArt(Sprite sprite)
     {
         keyArtOverride = sprite;
@@ -130,7 +113,10 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private static Sprite LoadDefaultKeyArt()
     {
-        return Resources.Load<Sprite>(DefaultKeyArtResourcePath) ?? InkUiKitAssets.HeroStanding;
+        return InkUiKitAssets.PlateMenu
+            ?? Resources.Load<Sprite>(DefaultKeyArtResourcePath)
+            ?? Resources.Load<Sprite>("Sprites/UI/MainMenu_KeyArt")
+            ?? InkUiKitAssets.HeroStanding;
     }
 
     private void BuildUi()
@@ -150,7 +136,7 @@ public sealed class MainMenuUI : MonoBehaviour
         canvasObject.AddComponent<GraphicRaycaster>();
         _canvasRect = canvasObject.GetComponent<RectTransform>();
 
-        // 1. 宣纸底色
+        // 1. 宣纸底色（仅作非 16:9 极端比例或底图缺失兜底）
         var background = CreateRawImage(canvasObject.transform, "PaperBackground");
         _paperTexture = InkUiArtFactory.CreateRicePaperTexture(256, 256);
         background.texture = _paperTexture;
@@ -158,268 +144,235 @@ public sealed class MainMenuUI : MonoBehaviour
         background.raycastTarget = false;
         Stretch(background.rectTransform);
 
-        // 2. 分层山水背景（远山 -> 朱砂淡日 -> 竹林瀑布中景 -> 近景石竹）
-        BuildScenicBackgroundLayers(canvasObject.transform);
-
-        // 3. 左侧水墨大侠立绘
+        // 2. 全屏铺 plate-menu-v2 概念底图（内含小剑客、红日、中式牌坊、山峦，不叠加额外立绘）
         var keyArtObj = new GameObject("MainMenuKeyArt");
         keyArtObj.transform.SetParent(canvasObject.transform, false);
         _keyArtRect = keyArtObj.AddComponent<RectTransform>();
+        Stretch(_keyArtRect);
         _keyArtImage = keyArtObj.AddComponent<Image>();
         _keyArtImage.sprite = keyArtOverride != null ? keyArtOverride : LoadDefaultKeyArt();
-        _keyArtImage.preserveAspect = true;
+        _keyArtImage.preserveAspect = false;
         _keyArtImage.color = Color.white;
         _keyArtImage.raycastTarget = false;
         _keyArtImage.enabled = _keyArtImage.sprite != null;
 
-        // 4. 墨笔题字框（frame-title）+ 志莽行书“剑” + 朱砂方印“墨剑”
+        // 3. 标题云墨框（41.7, 0, 95.8, 40.0）+ 泼墨云底 + 宣纸云心 + 志莽行书“剑” + 副标题
         var titleFrameObj = new GameObject("TitleCartouche");
         titleFrameObj.transform.SetParent(canvasObject.transform, false);
         _titleFrameRect = titleFrameObj.AddComponent<RectTransform>();
-        var titleFrameImg = titleFrameObj.AddComponent<Image>();
+
+        // 泼墨浓墨云晕衬底（1:1 还原 A-splash_1-menu 上方泼墨强对比，保持 37.7% 墨色基准）
+        var inkCloudObj = new GameObject("TitleInkSplashBackdrop");
+        inkCloudObj.transform.SetParent(titleFrameObj.transform, false);
+        Stretch(inkCloudObj.AddComponent<RectTransform>());
+        var inkCloudImg = inkCloudObj.AddComponent<RawImage>();
+        _titleInkCloudTexture = CreateInkCloudSplashTexture(220, 110, ShuiMoPalette.InkBlack, 0.94f);
+        inkCloudImg.texture = _titleInkCloudTexture;
+        inkCloudImg.color = Color.white;
+        inkCloudImg.raycastTarget = false;
+
+        var innerPaperObj = new GameObject("TitleInnerPaper");
+        innerPaperObj.transform.SetParent(titleFrameObj.transform, false);
+        var innerPaperRt = innerPaperObj.AddComponent<RectTransform>();
+        innerPaperRt.anchorMin = new Vector2(0.08f, 0.18f);
+        innerPaperRt.anchorMax = new Vector2(0.92f, 0.84f);
+        innerPaperRt.offsetMin = Vector2.zero;
+        innerPaperRt.offsetMax = Vector2.zero;
+        var innerPaperImg = innerPaperObj.AddComponent<RawImage>();
+        _titleInnerPaperTexture = CreateSoftCloudPaperTexture(180, 90, new Color32(0xF6, 0xF0, 0xE2, 0xFF), 1.0f);
+        innerPaperImg.texture = _titleInnerPaperTexture;
+        innerPaperImg.color = Color.white;
+        innerPaperImg.raycastTarget = false;
+
+        var frameBorderObj = new GameObject("TitleFrameBorder");
+        frameBorderObj.transform.SetParent(titleFrameObj.transform, false);
+        Stretch(frameBorderObj.AddComponent<RectTransform>());
+        var titleFrameImg = frameBorderObj.AddComponent<Image>();
         titleFrameImg.sprite = InkUiKitAssets.FrameTitle;
-        titleFrameImg.color = new Color(1f, 1f, 1f, 0.72f);
+        titleFrameImg.color = Color.white;
         titleFrameImg.preserveAspect = false;
         titleFrameImg.raycastTarget = false;
         titleFrameImg.enabled = titleFrameImg.sprite != null;
 
         var title = CreateText(
-            canvasObject.transform,
+            titleFrameObj.transform,
             "Title",
             "剑",
-            72,
+            102,
             TextAnchor.MiddleCenter,
             UiFontRole.HeroTitle);
         title.color = ShuiMoPalette.InkBlack;
         title.raycastTarget = false;
         _titleRect = title.rectTransform;
-
-        var sealBadge = SealBadge.Create(
-            canvasObject.transform,
-            "TitleSeal",
-            "墨\n剑",
-            SealShape.Square,
-            new Vector2(44f, 44f),
-            CombatUiFontProvider.FontSizeBody,
-            solidFill: true,
-            sealColor: ShuiMoPalette.Vermillion,
-            fontRole: UiFontRole.Calligraphy);
-        _sealRect = sealBadge.GetComponent<RectTransform>();
+        _titleRect.anchorMin = new Vector2(0.15f, 0.36f);
+        _titleRect.anchorMax = new Vector2(0.85f, 0.82f);
+        _titleRect.offsetMin = Vector2.zero;
+        _titleRect.offsetMax = Vector2.zero;
 
         var subtitle = CreateText(
-            canvasObject.transform,
+            titleFrameObj.transform,
             "Subtitle",
             "水墨武侠 · 行于无尽",
-            CombatUiFontProvider.FontSizeBody,
+            18,
             TextAnchor.MiddleCenter,
             UiFontRole.Body);
         subtitle.color = ShuiMoPalette.InkDeep;
         subtitle.raycastTarget = false;
         _subtitleRect = subtitle.rectTransform;
+        _subtitleRect.anchorMin = new Vector2(0.16f, 0.22f);
+        _subtitleRect.anchorMax = new Vector2(0.84f, 0.36f);
+        _subtitleRect.offsetMin = Vector2.zero;
+        _subtitleRect.offsetMax = Vector2.zero;
 
-        // 5. 侠客名与联网状态（柔边渐变宣纸底衬，无硬方框感）
-        var sessionStrip = new GameObject("SessionStrip");
-        sessionStrip.transform.SetParent(canvasObject.transform, false);
-        _sessionStripRect = sessionStrip.AddComponent<RectTransform>();
-        var stripImg = sessionStrip.AddComponent<RawImage>();
-        _sessionStripTexture = CreateHorizontalFeatheredStripTexture(128, 16, ShuiMoPalette.RicePaper, 0.78f);
-        stripImg.texture = _sessionStripTexture;
-        stripImg.color = Color.white;
-        stripImg.raycastTarget = false;
+        // 4. 竖向朱砂印（93.8, 5.9, 97.5, 19.3）
+        var sealBadge = SealBadge.Create(
+            canvasObject.transform,
+            "TitleSeal",
+            "墨\n剑",
+            SealShape.Vertical,
+            new Vector2(36f, 72f),
+            18,
+            solidFill: false,
+            sealColor: ShuiMoPalette.Vermillion,
+            fontRole: UiFontRole.Calligraphy);
+        _sealRect = sealBadge.GetComponent<RectTransform>();
 
-        _nicknameText = CreateText(
-            sessionStrip.transform,
-            "Nickname",
-            "游侠",
-            CombatUiFontProvider.FontSizeLabel,
-            TextAnchor.MiddleCenter,
-            UiFontRole.Calligraphy);
-        _nicknameText.color = ShuiMoPalette.InkBlack;
-        _nicknameText.raycastTarget = false;
-
-        _statusText = CreateText(
-            sessionStrip.transform,
-            "Status",
-            "离线游玩",
-            CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter,
-            UiFontRole.Body);
-        _statusText.color = ShuiMoPalette.InkDeep;
-        _statusText.raycastTarget = false;
-
-        // 6. 右侧主次按钮区（朱砂毛笔主按钮“开始战斗” + 淡墨飞白次按钮）
+        // 5. 朱砂主按钮“开始战斗”（57.5, 42.2, 89.2, 55.6）
         _startButton = InkButton.Create(
             canvasObject.transform,
             "BtnStart",
             "开始战斗",
             InkButtonStyle.PrimaryVermilion,
-            new Vector2(248f, 56f),
+            new Vector2(304f, 72f),
             null,
-            CombatUiFontProvider.FontSizeSubTitle,
+            28,
             ShuiMoPalette.RicePaper);
         _startButton.onClick.AddListener(StartGame);
 
+        // 6. 4 个浓墨笔刷 + 左小墨圈次按钮（规格 64.8..81.3）
         _stageSelectButton = InkButton.Create(
             canvasObject.transform,
             "BtnStageSelect",
             "选  关",
-            InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            InkButtonStyle.MenuSubInk,
+            new Vector2(158f, 28f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack);
-        _stageSelectInkButton = _stageSelectButton.GetComponent<InkButton>();
-        _stageSelectInkButton.ConfigureStyle(
-            InkButtonStyle.Secondary, "选  关", CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
+            ShuiMoPalette.RicePaper);
         _stageSelectButton.onClick.AddListener(OpenStageSelect);
 
         _talentButton = InkButton.Create(
             canvasObject.transform,
             "BtnTalent",
             "天  赋",
-            InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            InkButtonStyle.MenuSubInk,
+            new Vector2(158f, 28f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack);
-        _talentInkButton = _talentButton.GetComponent<InkButton>();
-        _talentInkButton.ConfigureStyle(
-            InkButtonStyle.Secondary, "天  赋", CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
+            ShuiMoPalette.RicePaper);
         _talentButton.onClick.AddListener(OpenTalent);
 
         _achievementButton = InkButton.Create(
             canvasObject.transform,
             "BtnAchievement",
             "成  就",
-            InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            InkButtonStyle.MenuSubInk,
+            new Vector2(158f, 28f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack);
-        _achievementInkButton = _achievementButton.GetComponent<InkButton>();
-        _achievementInkButton.ConfigureStyle(
-            InkButtonStyle.Secondary, "成  就", CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
+            ShuiMoPalette.RicePaper);
         _achievementButton.onClick.AddListener(OpenAchievement);
 
         _rankButton = InkButton.Create(
             canvasObject.transform,
             "BtnRank",
             "排行榜",
-            InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            InkButtonStyle.MenuSubInk,
+            new Vector2(158f, 28f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkDeep);
-        _rankInkButton = _rankButton.GetComponent<InkButton>();
+            ShuiMoPalette.RicePaper);
         _rankButton.onClick.AddListener(OpenRank);
+
+        // 7. 右下角小角标：流派、设置、退出（不增加次按钮行，不侵入主视觉构图）
+        _stylesButton = InkButton.Create(
+            canvasObject.transform,
+            "BtnStyles",
+            "流派",
+            InkButtonStyle.Secondary,
+            new Vector2(72f, 30f),
+            null,
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        _stylesButton.onClick.AddListener(OpenStyles);
 
         _settingsButton = InkButton.Create(
             canvasObject.transform,
             "BtnSettings",
-            "设  置",
+            "设置",
             InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            new Vector2(72f, 30f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkDeep);
-        _settingsInkButton = _settingsButton.GetComponent<InkButton>();
+            ShuiMoPalette.InkBlack);
         _settingsButton.onClick.AddListener(OpenSettings);
 
         _quitButton = InkButton.Create(
             canvasObject.transform,
             "BtnQuit",
-            "退出游戏",
+            "退出",
             InkButtonStyle.Secondary,
-            new Vector2(116f, 40f),
+            new Vector2(72f, 30f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkMedium);
-        _quitInkButton = _quitButton.GetComponent<InkButton>();
+            ShuiMoPalette.InkDeep);
         _quitButton.onClick.AddListener(QuitGame);
 
+        // 8. 失败重连按钮（离线/正常就绪时隐藏）
         _retryButton = InkButton.Create(
             canvasObject.transform,
             "BtnRetry",
             "重试连接",
             InkButtonStyle.Seal,
-            new Vector2(184f, 40f),
+            new Vector2(136f, 36f),
             null,
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.RicePaper);
         _retryButton.onClick.AddListener(RetrySession);
         _retryButton.gameObject.SetActive(false);
 
+        // 9. 左下角极简侠客名与状态（无亮色底条，顺应左下深墨岩石）
+        var sessionStrip = new GameObject("SessionStrip");
+        sessionStrip.transform.SetParent(canvasObject.transform, false);
+        _sessionStripRect = sessionStrip.AddComponent<RectTransform>();
+
+        _nicknameText = CreateText(
+            sessionStrip.transform,
+            "Nickname",
+            "游侠",
+            CombatUiFontProvider.FontSizeBody,
+            TextAnchor.MiddleLeft,
+            UiFontRole.Calligraphy);
+        _nicknameText.color = ShuiMoPalette.RicePaper;
+        _nicknameText.raycastTarget = false;
+        var nickShadow = _nicknameText.gameObject.AddComponent<Shadow>();
+        nickShadow.effectColor = new Color(0.08f, 0.07f, 0.06f, 0.85f);
+        nickShadow.effectDistance = new Vector2(1f, -1f);
+
+        _statusText = CreateText(
+            sessionStrip.transform,
+            "Status",
+            "离线游玩",
+            CombatUiFontProvider.FontSizeBody,
+            TextAnchor.MiddleLeft,
+            UiFontRole.Body);
+        _statusText.color = ShuiMoPalette.AgedPaper;
+        _statusText.raycastTarget = false;
+        var statusShadow = _statusText.gameObject.AddComponent<Shadow>();
+        statusShadow.effectColor = new Color(0.08f, 0.07f, 0.06f, 0.85f);
+        statusShadow.effectDistance = new Vector2(1f, -1f);
+
         ApplyResponsiveLayout();
-    }
-
-    private void BuildScenicBackgroundLayers(Transform parent)
-    {
-        // 远景山水
-        var farObj = new GameObject("BgFarMountain");
-        farObj.transform.SetParent(parent, false);
-        var farRt = farObj.AddComponent<RectTransform>();
-        Stretch(farRt);
-        _bgFarImage = farObj.AddComponent<Image>();
-        _bgFarImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "far");
-        _bgFarImage.color = new Color(1f, 1f, 1f, 0.72f);
-        _bgFarImage.preserveAspect = false;
-        _bgFarImage.raycastTarget = false;
-        _bgFarImage.enabled = _bgFarImage.sprite != null;
-
-        // 左上淡朱砂旭日（呼应方案甲主菜单概念图点睛朱砂红日）
-        var sunObj = new GameObject("InkSun");
-        sunObj.transform.SetParent(parent, false);
-        _inkSunRect = sunObj.AddComponent<RectTransform>();
-        _inkSunImage = sunObj.AddComponent<Image>();
-        _sunSprite = InkUiArtFactory.CreateInkSunSprite(128);
-        _inkSunImage.sprite = _sunSprite;
-        _inkSunImage.color = new Color(1f, 1f, 1f, 0.82f);
-        _inkSunImage.preserveAspect = true;
-        _inkSunImage.raycastTarget = false;
-
-        // 中景竹林瀑布
-        var midObj = new GameObject("BgMidBamboo");
-        midObj.transform.SetParent(parent, false);
-        var midRt = midObj.AddComponent<RectTransform>();
-        Stretch(midRt);
-        _bgMidImage = midObj.AddComponent<Image>();
-        _bgMidImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "mid");
-        _bgMidImage.color = new Color(1f, 1f, 1f, 0.56f);
-        _bgMidImage.preserveAspect = false;
-        _bgMidImage.raycastTarget = false;
-        _bgMidImage.enabled = _bgMidImage.sprite != null;
-
-        // 近景山石竹枝（贴底压住大侠脚下地面感）
-        var nearObj = new GameObject("BgNearForeground");
-        nearObj.transform.SetParent(parent, false);
-        var nearRt = nearObj.AddComponent<RectTransform>();
-        nearRt.anchorMin = new Vector2(0f, 0f);
-        nearRt.anchorMax = new Vector2(1f, 0.52f);
-        nearRt.offsetMin = Vector2.zero;
-        nearRt.offsetMax = Vector2.zero;
-        _bgNearImage = nearObj.AddComponent<Image>();
-        _bgNearImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "near");
-        _bgNearImage.color = new Color(1f, 1f, 1f, 0.68f);
-        _bgNearImage.preserveAspect = false;
-        _bgNearImage.raycastTarget = false;
-        _bgNearImage.enabled = _bgNearImage.sprite != null;
-
-        // 右侧平滑宣纸留白渐变衬底（左缘 0% 渐变至右侧 54%，彻底消除垂直硬接缝）
-        var rightVeilObj = new GameObject("MenuPaperVeil");
-        rightVeilObj.transform.SetParent(parent, false);
-        var veilRt = rightVeilObj.AddComponent<RectTransform>();
-        veilRt.anchorMin = new Vector2(0.32f, 0f);
-        veilRt.anchorMax = new Vector2(1f, 1f);
-        veilRt.offsetMin = Vector2.zero;
-        veilRt.offsetMax = Vector2.zero;
-        var veilImg = rightVeilObj.AddComponent<RawImage>();
-        _paperVeilTexture = CreateRightFadePaperTexture(128, 4, ShuiMoPalette.RicePaper, 0.54f);
-        veilImg.texture = _paperVeilTexture;
-        veilImg.color = Color.white;
-        veilImg.raycastTarget = false;
     }
 
     private void ApplyResponsiveLayout()
@@ -434,61 +387,50 @@ public sealed class MainMenuUI : MonoBehaviour
 
         if (portrait)
         {
-            // 竖屏布局（540x960，逻辑画布 540x960，全部 8px 网格）
-            PlaceCenterOffset(_inkSunRect, new Vector2(-152f, 360f), new Vector2(112f, 112f));
-            PlaceCenterOffset(_titleFrameRect, new Vector2(0f, 352f), new Vector2(272f, 112f));
-            PlaceCenterOffset(_titleRect, new Vector2(-24f, 356f), new Vector2(112f, 96f));
-            PlaceCenterOffset(_sealRect, new Vector2(48f, 352f), new Vector2(44f, 44f));
-            PlaceCenterOffset(_subtitleRect, new Vector2(0f, 280f), new Vector2(360f, 28f));
+            // 竖屏自适应（540x960）
+            Stretch(_keyArtRect);
+            InkUiLayout.ApplyScreenPercentRect(_titleFrameRect, 8f, 4f, 84f, 22f);
+            InkUiLayout.ApplyScreenPercentRect(_sealRect, 86f, 6f, 95f, 18f);
 
-            PlaceCenterOffset(_keyArtRect, new Vector2(0f, 88f), new Vector2(328f, 328f));
+            InkUiLayout.ApplyScreenPercentRect(_startButton.GetComponent<RectTransform>(), 16f, 52f, 84f, 61f);
+            InkUiLayout.ApplyScreenPercentRect(_stageSelectButton.GetComponent<RectTransform>(), 24f, 63f, 76f, 69f);
+            InkUiLayout.ApplyScreenPercentRect(_talentButton.GetComponent<RectTransform>(), 24f, 70.5f, 76f, 76.5f);
+            InkUiLayout.ApplyScreenPercentRect(_achievementButton.GetComponent<RectTransform>(), 24f, 78f, 76f, 84f);
+            InkUiLayout.ApplyScreenPercentRect(_rankButton.GetComponent<RectTransform>(), 24f, 85.5f, 76f, 91.5f);
 
-            PlaceCenterOffset(_sessionStripRect, new Vector2(0f, -96f), new Vector2(320f, 40f));
-            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(-72f, 0f), new Vector2(140f, 32f));
-            PlaceCenterOffset(_statusText.rectTransform, new Vector2(72f, 0f), new Vector2(160f, 28f));
+            InkUiLayout.ApplyScreenPercentRect(_stylesButton.GetComponent<RectTransform>(), 14f, 93f, 36f, 98f);
+            InkUiLayout.ApplyScreenPercentRect(_settingsButton.GetComponent<RectTransform>(), 39f, 93f, 61f, 98f);
+            InkUiLayout.ApplyScreenPercentRect(_quitButton.GetComponent<RectTransform>(), 64f, 93f, 86f, 98f);
+            InkUiLayout.ApplyScreenPercentRect(_retryButton.GetComponent<RectTransform>(), 30f, 45f, 70f, 50f);
 
-            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(0f, -160f), new Vector2(264f, 56f));
-            PlaceCenterOffset(_stageSelectButton.GetComponent<RectTransform>(), new Vector2(-72f, -232f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(72f, -232f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(-72f, -292f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(72f, -292f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(-72f, -352f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(72f, -352f), new Vector2(128f, 44f));
-            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(0f, -416f), new Vector2(200f, 40f));
+            InkUiLayout.ApplyScreenPercentRect(_sessionStripRect, 4f, 23f, 56f, 28f);
+            PlaceSubRect(_nicknameText.rectTransform, 0f, 0f, 0.42f, 1f);
+            PlaceSubRect(_statusText.rectTransform, 0.44f, 0f, 1f, 1f);
         }
         else
         {
-            // 横屏布局（960x540，方案甲左侠右题与右侧朱砂主按钮构图，全部 8px 网格）
-            const float leftHeroX = -224f;
-            const float rightAxisX = 216f;
+            // 横屏 16:9：严格 1:1 对齐 F:\ui-concepts\spec-1to1.md 第 1 节坐标
+            Stretch(_keyArtRect);
 
-            // 左上红日 + 左侧大侠立绘
-            PlaceCenterOffset(_inkSunRect, new Vector2(-328f, 152f), new Vector2(120f, 120f));
-            PlaceCenterOffset(_keyArtRect, new Vector2(leftHeroX, -24f), new Vector2(344f, 368f));
+            InkUiLayout.ApplyScreenPercentRect(_titleFrameRect, 41.7f, 0.0f, 95.8f, 40.0f);
+            InkUiLayout.ApplyScreenPercentRect(_sealRect, 93.8f, 5.9f, 97.5f, 19.3f);
 
-            // 左下角侠客名与联网状态条
-            PlaceCenterOffset(_sessionStripRect, new Vector2(leftHeroX, -232f), new Vector2(304f, 36f));
-            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(-72f, 0f), new Vector2(136f, 28f));
-            PlaceCenterOffset(_statusText.rectTransform, new Vector2(68f, 0f), new Vector2(156f, 24f));
+            InkUiLayout.ApplyScreenPercentRect(_startButton.GetComponent<RectTransform>(), 57.5f, 42.2f, 89.2f, 55.6f);
+            InkUiLayout.ApplyScreenPercentRect(_stageSelectButton.GetComponent<RectTransform>(), 64.8f, 58.5f, 81.3f, 63.7f);
+            InkUiLayout.ApplyScreenPercentRect(_talentButton.GetComponent<RectTransform>(), 64.8f, 65.9f, 81.3f, 71.1f);
+            InkUiLayout.ApplyScreenPercentRect(_achievementButton.GetComponent<RectTransform>(), 64.8f, 73.6f, 81.3f, 78.8f);
+            InkUiLayout.ApplyScreenPercentRect(_rankButton.GetComponent<RectTransform>(), 64.8f, 81.0f, 81.3f, 86.2f);
 
-            // 右上大题字“剑” + 墨笔云纹框 + 朱砂方印
-            PlaceCenterOffset(_titleFrameRect, new Vector2(rightAxisX, 168f), new Vector2(288f, 108f));
-            PlaceCenterOffset(_titleRect, new Vector2(rightAxisX - 24f, 172f), new Vector2(112f, 96f));
-            PlaceCenterOffset(_sealRect, new Vector2(rightAxisX + 48f, 168f), new Vector2(44f, 44f));
-            PlaceCenterOffset(_subtitleRect, new Vector2(rightAxisX, 104f), new Vector2(304f, 24f));
+            // 右下留白处小角标（流派 / 设置 / 退出），不增加次按钮行且在浅宣纸底上高对比可读
+            InkUiLayout.ApplyScreenPercentRect(_stylesButton.GetComponent<RectTransform>(), 59.0f, 90.5f, 66.5f, 96.5f);
+            InkUiLayout.ApplyScreenPercentRect(_settingsButton.GetComponent<RectTransform>(), 68.0f, 90.5f, 75.5f, 96.5f);
+            InkUiLayout.ApplyScreenPercentRect(_quitButton.GetComponent<RectTransform>(), 77.0f, 90.5f, 84.5f, 96.5f);
 
-            // 右侧朱砂重笔主按钮“开始战斗” + 3 行清爽次按钮
-            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, 44f), new Vector2(256f, 56f));
-            PlaceCenterOffset(_stageSelectButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -24f), new Vector2(120f, 40f));
-            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -24f), new Vector2(120f, 40f));
+            InkUiLayout.ApplyScreenPercentRect(_retryButton.GetComponent<RectTransform>(), 64.8f, 88.0f, 81.3f, 94.0f);
 
-            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -80f), new Vector2(120f, 40f));
-            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -80f), new Vector2(120f, 40f));
-
-            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -136f), new Vector2(120f, 40f));
-            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -136f), new Vector2(120f, 40f));
-
-            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -196f), new Vector2(184f, 40f));
+            InkUiLayout.ApplyScreenPercentRect(_sessionStripRect, 1.8f, 93.0f, 24.0f, 98.2f);
+            PlaceSubRect(_nicknameText.rectTransform, 0f, 0f, 0.38f, 1f);
+            PlaceSubRect(_statusText.rectTransform, 0.40f, 0f, 1f, 1f);
         }
     }
 
@@ -560,6 +502,12 @@ public sealed class MainMenuUI : MonoBehaviour
         AchievementUI.Show();
     }
 
+    private void OpenStyles()
+    {
+        AudioManager.Instance?.PlaySFX("ui_click");
+        StyleScrollUI.Show();
+    }
+
     private void OpenSettings()
     {
         AudioManager.Instance?.PlaySFX("ui_click");
@@ -614,14 +562,13 @@ public sealed class MainMenuUI : MonoBehaviour
         return imageObject.AddComponent<RawImage>();
     }
 
-    private static void PlaceCenterOffset(RectTransform rectTransform, Vector2 centerOffset, Vector2 size)
+    private static void PlaceSubRect(RectTransform rt, float minX, float minY, float maxX, float maxY)
     {
-        if (rectTransform == null) return;
-        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        rectTransform.anchoredPosition = centerOffset;
-        rectTransform.sizeDelta = size;
+        if (rt == null) return;
+        rt.anchorMin = new Vector2(minX, minY);
+        rt.anchorMax = new Vector2(maxX, maxY);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
     }
 
     private static void Stretch(RectTransform rectTransform)
@@ -693,28 +640,7 @@ public sealed class MainMenuUI : MonoBehaviour
         eventSystemObject.AddComponent<StandaloneInputModule>();
     }
 
-    private static Texture2D CreateRightFadePaperTexture(int width, int height, Color paperColor, float maxAlpha)
-    {
-        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        var pixels = new Color[width * height];
-        for (int x = 0; x < width; x++)
-        {
-            float t = width <= 1 ? 1f : (float)x / (width - 1);
-            float smooth = t * t * (3f - 2f * t);
-            Color c = new Color(paperColor.r, paperColor.g, paperColor.b, smooth * maxAlpha);
-            for (int y = 0; y < height; y++)
-            {
-                pixels[y * width + x] = c;
-            }
-        }
-        tex.SetPixels(pixels);
-        tex.Apply(false, false);
-        return tex;
-    }
-
-    private static Texture2D CreateHorizontalFeatheredStripTexture(int width, int height, Color color, float maxAlpha)
+    private static Texture2D CreateSoftCloudPaperTexture(int width, int height, Color paperColor, float maxAlpha)
     {
         var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
@@ -722,15 +648,45 @@ public sealed class MainMenuUI : MonoBehaviour
         var pixels = new Color[width * height];
         for (int y = 0; y < height; y++)
         {
-            float vy = height <= 1 ? 0.5f : (float)y / (height - 1);
-            float edgeY = Mathf.Clamp01(Mathf.Min(vy, 1f - vy) / 0.20f);
-            float smoothY = edgeY * edgeY * (3f - 2f * edgeY);
+            float cy = ((float)y / (height - 1) - 0.5f) * 2f;
             for (int x = 0; x < width; x++)
             {
-                float vx = width <= 1 ? 0.5f : (float)x / (width - 1);
-                float edgeX = Mathf.Clamp01(Mathf.Min(vx, 1f - vx) / 0.14f);
-                float smoothX = edgeX * edgeX * (3f - 2f * edgeX);
-                pixels[y * width + x] = new Color(color.r, color.g, color.b, smoothX * smoothY * maxAlpha);
+                float cx = ((float)x / (width - 1) - 0.5f) * 2f;
+                float edge = Mathf.Sqrt(cx * cx * 0.82f + cy * cy * 1.05f);
+                float wobble = (Mathf.PerlinNoise(cx * 2.5f + 3.1f, cy * 2.5f + 5.7f) - 0.5f) * 0.14f;
+                float d = 1.02f + wobble - edge;
+                float alpha = Mathf.Clamp01(d / 0.14f) * maxAlpha;
+                pixels[y * width + x] = new Color(paperColor.r, paperColor.g, paperColor.b, alpha);
+            }
+        }
+        tex.SetPixels(pixels);
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    private static Texture2D CreateInkCloudSplashTexture(int width, int height, Color inkColor, float maxAlpha)
+    {
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var pixels = new Color[width * height];
+        for (int y = 0; y < height; y++)
+        {
+            float ny = (float)y / (height - 1);
+            float cy = (ny - 0.52f) * 2f;
+            for (int x = 0; x < width; x++)
+            {
+                float nx = (float)x / (width - 1);
+                float cx = (nx - 0.50f) * 2f;
+                // 上沿浓墨泼墨向右上飞扫，贴合 A-splash_1-menu 标题云墨造型
+                float radial = Mathf.Sqrt(cx * cx * 0.94f + cy * cy * 1.18f);
+                float n1 = Mathf.PerlinNoise(nx * 4.2f + 1.8f, ny * 4.6f + 3.2f);
+                float n2 = Mathf.PerlinNoise(nx * 11.0f + 7.4f, ny * 11.0f + 2.1f);
+                float topSweep = ny > 0.62f ? (ny - 0.62f) * 0.72f * (1f - Mathf.Abs(cx) * 0.72f) : 0f;
+                float edge = 0.90f + (n1 - 0.5f) * 0.26f + (n2 - 0.5f) * 0.10f + topSweep;
+                float d = edge - radial;
+                float alpha = Mathf.Clamp01(d / 0.18f) * (0.82f + n2 * 0.18f) * maxAlpha;
+                pixels[y * width + x] = new Color(inkColor.r, inkColor.g, inkColor.b, Mathf.Clamp01(alpha));
             }
         }
         tex.SetPixels(pixels);

@@ -18,6 +18,7 @@ public class TalentTreeUI : MonoBehaviour
     private RectTransform _topBar;
     private RectTransform _closeBtnRect;
     private RectTransform _resetBtnRect;
+    private RectTransform _stylesBtnRect;
     private RectTransform _titleScrollRect;
     private RectTransform _pointsRect;
     private RectTransform _spentRect;
@@ -259,6 +260,13 @@ public class TalentTreeUI : MonoBehaviour
             RefreshNodes();
         }, CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkMedium);
         _resetBtnRect = resetBtn.GetComponent<RectTransform>();
+
+        var stylesBtn = InkButton.Create(barGo.transform, "BtnOpenStyles", "流派", InkButtonStyle.Secondary, new Vector2(76f, 36f), () =>
+        {
+            AudioManager.Instance?.PlaySFX("ui_click");
+            StyleScrollUI.Show();
+        }, CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.Vermillion);
+        _stylesBtnRect = stylesBtn.GetComponent<RectTransform>();
 
         // 顶部小横卷题眉
         var titleScroll = ScrollPanel.Create(barGo.transform, "TitleScroll", ScrollPanelStyle.WaveFrame, new Vector2(240f, 60f));
@@ -578,6 +586,7 @@ public class TalentTreeUI : MonoBehaviour
 
             AnchorTopLeft(_closeBtnRect, new Vector2(12f, -12f), new Vector2(104f, 38f));
             AnchorTopLeft(_resetBtnRect, new Vector2(124f, -12f), new Vector2(72f, 36f));
+            AnchorTopLeft(_stylesBtnRect, new Vector2(204f, -12f), new Vector2(72f, 36f));
             AnchorTopRight(_pointsRect, new Vector2(-16f, -12f), new Vector2(240f, 30f));
 
             AnchorTopCenter(_titleScrollRect, new Vector2(0f, -48f), new Vector2(240f, 56f));
@@ -598,6 +607,7 @@ public class TalentTreeUI : MonoBehaviour
 
             AnchorTopLeft(_closeBtnRect, new Vector2(16f, -14f), new Vector2(108f, 38f));
             AnchorTopLeft(_resetBtnRect, new Vector2(132f, -15f), new Vector2(76f, 36f));
+            AnchorTopLeft(_stylesBtnRect, new Vector2(216f, -15f), new Vector2(76f, 36f));
             AnchorTopCenter(_titleScrollRect, new Vector2(-40f, -4f), new Vector2(244f, 60f));
             AnchorTopRight(_pointsRect, new Vector2(-16f, -8f), new Vector2(240f, 28f));
             AnchorTopRight(_spentRect, new Vector2(-16f, -38f), new Vector2(240f, 22f));

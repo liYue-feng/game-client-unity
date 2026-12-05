@@ -453,7 +453,9 @@ namespace Game.Tests.PlayMode
                         () =>
                         {
                             WriteBattleFraming(level, camera, player);
-                            AssertBattleHudLayout(level, (RectTransform)hud.transform);
+                            var hudRoot = (RectTransform)hud.transform;
+                            AssertBattleHudLayout(level, hudRoot);
+                            AssertBossScrollAndStyleSealsFit(hudRoot);
                             var bossName = hud.GetComponentsInChildren<Text>(true).Single(text => text.name == "BossName");
                             Assert.That(bossName.text, Is.EqualTo(level == 5 ? "墨兽" : "钟魂"));
                         });
@@ -462,6 +464,36 @@ namespace Game.Tests.PlayMode
             finally
             {
                 LevelRunContext.ResetSelection();
+            }
+        }
+
+        private static void AssertBossScrollAndStyleSealsFit(RectTransform hud)
+        {
+            var boss = hud.Find("BossHPBar") as RectTransform;
+            var wave = hud.Find("WaveObjectiveView") as RectTransform;
+            var avatar = hud.Find("StatusPanel/AvatarCluster") as RectTransform;
+            var styles = hud.Find("StyleSealBar") as RectTransform;
+            var joystick = hud.Find("VirtualJoystick") as RectTransform;
+            Assert.That(new[] { boss, wave, avatar, styles, joystick }, Has.None.Null);
+            Assert.That(boss.gameObject.activeInHierarchy, Is.True);
+            var bossBox = BoundsInParent(boss, hud);
+            var waveBox = BoundsInParent(wave, hud);
+            Assert.That(bossBox.yMax, Is.LessThan(waveBox.yMin), "首领血条卷轴必须在波次卷轴下方。");
+            Assert.That(bossBox.yMin, Is.GreaterThan(hud.rect.yMax - hud.rect.height * 0.30f),
+                "首领血条不能压到战场主体。");
+            foreach (var group in new[] { "StatusPanel", "ExpPanel" })
+                Assert.That(hud.Find(group).GetComponent<Graphic>(), Is.Null, $"{group} 不能使用半透明底板。");
+
+            var styleButtons = styles.GetComponentsInChildren<Button>();
+            Assert.That(styleButtons, Has.Length.EqualTo(5));
+            var avatarBox = BoundsInParent(avatar, hud);
+            var joystickBox = BoundsInParent(joystick, hud);
+            foreach (var button in styleButtons)
+            {
+                var buttonBox = BoundsInParent((RectTransform)button.transform, hud);
+                Assert.That(buttonBox.center.x, Is.InRange(avatarBox.xMin, avatarBox.xMax));
+                Assert.That(buttonBox.yMax, Is.LessThan(avatarBox.yMin));
+                Assert.That(buttonBox.yMin, Is.GreaterThan(joystickBox.yMax));
             }
         }
 

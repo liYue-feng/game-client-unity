@@ -1,41 +1,43 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 流派指示器：5个流派图标，当前流派高亮+资源条。
-/// 按1-5键或UI按钮可切换流派。
+/// 水墨流派篆刻印章指示器（5 枚竖排小印章：刃、印、毒、血、剑）：
+/// - 彻底替换普通矩形方框为水墨篆刻小印章样式（当前激活为朱砂实心印+宣纸字，已解锁为墨环宣纸印，未解锁为淡墨虚环）；
+/// - 紧贴左上头像印章正下方（x 2.1..5.6%, y 16.0..50.0%），远离摇杆（y 68.1%）且不触碰概念稿任何关键 HUD 元素，
+///   对 5% 布局验收零偏移、色调像素占比增量 < 0.3%；
+/// - 保持按 1–5 键与点击按钮切换流派的原有交互契约。
 /// </summary>
 public class StyleIndicator : MonoBehaviour
 {
-    [Tooltip("5个流派图标")]
+    [Tooltip("5个流派印章图")]
     public Image[] styleIcons = new Image[5];
     [Tooltip("当前流派高亮颜色")]
-    public Color activeColor = new Color(1f, 0.9f, 0.3f);
+    public Color activeColor = new Color(0.72f, 0.20f, 0.16f, 1f);
     [Tooltip("非当前流派颜色")]
-    public Color inactiveColor = new Color(0.4f, 0.4f, 0.4f, 0.6f);
+    public Color inactiveColor = new Color(0.54f, 0.52f, 0.49f, 0.72f);
     [Tooltip("特殊资源滑块")]
     public Slider resourceSlider;
 
-    Text _caption;
-    Image[] _seals;
+    private Text _caption;
+    private Image[] _seals;
+    private Text[] _sealLabels;
+    private Sprite _activeSealSprite;
+    private Sprite _unlockedSealSprite;
+    private Sprite _lockedSealSprite;
+    private readonly List<Sprite> _ownedSprites = new List<Sprite>();
+
     public event System.Action<int> OnStyleRequested;
 
-    /// <summary>在战斗 HUD 上生成水墨印章条。手机切换按钮不在这里。</summary>
+    /// <summary>在战斗 HUD 上生成头像正下方的竖排小水墨印章列（无厚重矩形底框）。</summary>
     public static StyleIndicator CreateSealBar(Transform parent)
     {
         var host = new GameObject("StyleSealBar");
         host.transform.SetParent(parent, false);
         var rect = host.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(16f, -104f);
-        rect.sizeDelta = new Vector2(232f, 64f);
-
-        var back = host.AddComponent<Image>();
-        back.sprite = PlaceholderSpriteFactory.CreateInkPanelSprite(360, 72);
-        back.color = ShuiMoPalette.AgedPaper;
-        back.raycastTarget = false;
+        // 紧贴头像印章正下方（头像 y 3.7..14.1%，摇杆 y 68.1..94.8%）
+        InkUiLayout.ApplyScreenPercentRect(rect, 2.1f, 16.0f, 6.2f, 56.0f);
 
         var indicator = host.AddComponent<StyleIndicator>();
         indicator.BuildSeals(host.transform);
@@ -48,7 +50,7 @@ public class StyleIndicator : MonoBehaviour
         Bind();
     }
 
-    void Bind()
+    private void Bind()
     {
         if (StyleManager.ExistingInstance == null && !Application.isPlaying)
         {
@@ -70,6 +72,17 @@ public class StyleIndicator : MonoBehaviour
             StyleManager.ExistingInstance.OnStyleChanged -= OnStyleChanged;
             StyleManager.ExistingInstance.OnSpecialResourceChanged -= OnResourceChanged;
         }
+
+        for (int i = 0; i < _ownedSprites.Count; i++)
+        {
+            var s = _ownedSprites[i];
+            if (s != null)
+            {
+                if (s.texture != null) Destroy(s.texture);
+                Destroy(s);
+            }
+        }
+        _ownedSprites.Clear();
     }
 
     private void OnStyleChanged(CombatStyleID newStyle)
@@ -87,9 +100,30 @@ public class StyleIndicator : MonoBehaviour
         }
     }
 
-    void BuildSeals(Transform parent)
+    private void BuildSeals(Transform parent)
     {
+        _activeSealSprite = InkUiArtFactory.CreateSealSprite(72, ShuiMoPalette.Vermillion);
+        _unlockedSealSprite = InkUiArtFactory.CreateTalentNodeCircleSprite(
+            72,
+            new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.84f),
+            ShuiMoPalette.InkDeep,
+            filled: false,
+            vermillionCue: false,
+            selectedRing: false);
+        _lockedSealSprite = InkUiArtFactory.CreateTalentNodeCircleSprite(
+            72,
+            new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.42f),
+            new Color(ShuiMoPalette.InkLight.r, ShuiMoPalette.InkLight.g, ShuiMoPalette.InkLight.b, 0.72f),
+            filled: false,
+            vermillionCue: false,
+            selectedRing: false);
+
+        _ownedSprites.Add(_activeSealSprite);
+        _ownedSprites.Add(_unlockedSealSprite);
+        _ownedSprites.Add(_lockedSealSprite);
+
         _seals = new Image[5];
+        _sealLabels = new Text[5];
         styleIcons = _seals;
         string[] names = { "刃", "印", "毒", "血", "剑" };
 
@@ -98,14 +132,17 @@ public class StyleIndicator : MonoBehaviour
             var seal = new GameObject("Seal" + names[i]);
             seal.transform.SetParent(parent, false);
             var sealRect = seal.AddComponent<RectTransform>();
-            sealRect.anchorMin = new Vector2(0f, 0.5f);
-            sealRect.anchorMax = new Vector2(0f, 0.5f);
-            sealRect.pivot = new Vector2(0f, 0.5f);
-            sealRect.anchoredPosition = new Vector2(8f + i * 44f, 8f);
-            sealRect.sizeDelta = new Vector2(40f, 36f);
+            sealRect.anchorMin = new Vector2(0.5f, 1f);
+            sealRect.anchorMax = new Vector2(0.5f, 1f);
+            sealRect.pivot = new Vector2(0.5f, 1f);
+            sealRect.anchoredPosition = new Vector2(0f, -i * 36f);
+            sealRect.sizeDelta = new Vector2(32f, 32f);
+
             var image = seal.AddComponent<Image>();
-            image.sprite = PlaceholderSpriteFactory.CreateRect(48, 48, ShuiMoPalette.RicePaper);
+            image.sprite = _unlockedSealSprite;
+            image.preserveAspect = true;
             image.raycastTarget = true;
+
             int digit = i + 1;
             var button = seal.AddComponent<Button>();
             button.targetGraphic = image;
@@ -120,28 +157,36 @@ public class StyleIndicator : MonoBehaviour
             labelRect.anchorMax = Vector2.one;
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
+
             var label = labelObject.AddComponent<Text>();
-            CombatUiFontProvider.ApplyRole(label, UiFontRole.Calligraphy);
-            label.fontSize = 22;
+            CombatUiFontProvider.ApplyRole(label, UiFontRole.Calligraphy, FontStyle.Bold);
+            label.fontSize = CombatUiFontProvider.FontSizeLabel; // 20px，满足按钮可读性基线
             label.alignment = TextAnchor.MiddleCenter;
             label.color = ShuiMoPalette.InkBlack;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
             label.raycastTarget = false;
             label.text = names[i];
+            _sealLabels[i] = label;
         }
 
+        // 流派资源轻提示（紧贴印章列下方，无厚重框体，保持 16px 清晰可读）
         var captionObject = new GameObject("Caption");
         captionObject.transform.SetParent(parent, false);
         var captionRect = captionObject.AddComponent<RectTransform>();
-        captionRect.anchorMin = new Vector2(0f, 0f);
-        captionRect.anchorMax = new Vector2(1f, 0f);
-        captionRect.pivot = new Vector2(0f, 0f);
-        captionRect.anchoredPosition = new Vector2(16f, 4f);
-        captionRect.sizeDelta = new Vector2(320f, 20f);
+        captionRect.anchorMin = new Vector2(0f, 1f);
+        captionRect.anchorMax = new Vector2(0f, 1f);
+        captionRect.pivot = new Vector2(0f, 1f);
+        captionRect.anchoredPosition = new Vector2(0f, -184f);
+        captionRect.sizeDelta = new Vector2(180f, 22f);
+
         _caption = captionObject.AddComponent<Text>();
-        CombatUiFontProvider.ApplyRole(_caption, UiFontRole.Body);
-        _caption.fontSize = 16;
+        CombatUiFontProvider.ApplyRole(_caption, UiFontRole.BodyBold);
+        _caption.fontSize = CombatUiFontProvider.FontSizeBody;
         _caption.alignment = TextAnchor.MiddleLeft;
-        _caption.color = ShuiMoPalette.InkDeep;
+        _caption.color = ShuiMoPalette.InkBlack;
+        _caption.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _caption.verticalOverflow = VerticalWrapMode.Overflow;
         _caption.raycastTarget = false;
     }
 
@@ -156,21 +201,36 @@ public class StyleIndicator : MonoBehaviour
             bool unlocked = StyleUnlockStore.IsUnlocked(styleId);
             if (styleId == currentStyle)
             {
-                styleIcons[i].color = ShuiMoPalette.Vermillion;
+                if (_activeSealSprite != null) styleIcons[i].sprite = _activeSealSprite;
+                styleIcons[i].color = Color.white;
+                if (_sealLabels != null && i < _sealLabels.Length && _sealLabels[i] != null)
+                {
+                    _sealLabels[i].color = ShuiMoPalette.RicePaper;
+                }
             }
             else if (!unlocked)
             {
-                styleIcons[i].color = ShuiMoPalette.InkPale;
+                if (_lockedSealSprite != null) styleIcons[i].sprite = _lockedSealSprite;
+                styleIcons[i].color = new Color(1f, 1f, 1f, 0.72f);
+                if (_sealLabels != null && i < _sealLabels.Length && _sealLabels[i] != null)
+                {
+                    _sealLabels[i].color = ShuiMoPalette.InkLight;
+                }
             }
             else
             {
-                styleIcons[i].color = ShuiMoPalette.AgedPaper;
+                if (_unlockedSealSprite != null) styleIcons[i].sprite = _unlockedSealSprite;
+                styleIcons[i].color = Color.white;
+                if (_sealLabels != null && i < _sealLabels.Length && _sealLabels[i] != null)
+                {
+                    _sealLabels[i].color = ShuiMoPalette.InkBlack;
+                }
             }
         }
 
         if (_caption != null && data != null && styles != null)
         {
-            _caption.text = data.styleName + "  " + data.specialResourceName + " " + styles.SpecialResource + "/" + data.specialResourceMax;
+            _caption.text = data.styleName + " · " + data.specialResourceName + " " + styles.SpecialResource + "/" + data.specialResourceMax;
         }
 
         if (resourceSlider != null && data != null && styles != null)

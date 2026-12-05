@@ -282,7 +282,13 @@ namespace Game.Tests.PlayMode
             Assert.That(FindDescendant(gameOver.transform, "BtnNextStage").activeSelf, Is.False,
                 "战败结算不得显示“下一关”按钮。");
             var panelRect = resultPanel.GetComponent<RectTransform>();
-            Assert.That(panelRect.rect.size, Is.EqualTo(new Vector2(600f, 500f)));
+            // 1:1 概念稿规格第 4 节：撕边宣纸面板位于屏幕 40.8..98.3% 宽、31.9..94.8% 高（原点左上）
+            Assert.That(panelRect.anchorMin.x, Is.EqualTo(0.408f).Within(0.01f));
+            Assert.That(panelRect.anchorMax.x, Is.EqualTo(0.983f).Within(0.01f));
+            Assert.That(panelRect.anchorMin.y, Is.EqualTo(0.052f).Within(0.01f));
+            Assert.That(panelRect.anchorMax.y, Is.EqualTo(0.681f).Within(0.01f));
+            Assert.That(panelRect.rect.width, Is.GreaterThanOrEqualTo(320f));
+            Assert.That(panelRect.rect.height, Is.GreaterThanOrEqualTo(280f));
             var panelImage = resultPanel.GetComponents<RawImage>().Single();
             Assert.That(panelImage.texture, Is.Not.Null);
             Assert.That(panelImage.texture.width, Is.GreaterThanOrEqualTo(500));
