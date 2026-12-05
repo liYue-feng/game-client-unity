@@ -96,6 +96,9 @@ public class Hitbox : MonoBehaviour
 
         int finalDamage = CalculateDamage(hurtbox.gameObject);
         var source = owner != null ? owner.GetComponent<IParryResponder>() : null;
+        var attackerState = owner != null ? owner.GetComponent<PlayerStateMachine>() : null;
+        var isHeavy = attackerState != null &&
+            attackerState.CurrentState == PlayerState.HeavyAttack;
         var outcome = CombatHitResolver.ResolveAndPublish(
             hurtbox,
             new CombatHit(
@@ -103,7 +106,8 @@ public class Hitbox : MonoBehaviour
             knockbackDir.x,
             knockbackForce,
             isParryable,
-            source),
+            source,
+            isHeavy),
             owner,
             CombatFeedbackSourceKind.PlayerMelee,
             CombatFeedbackStrength.Light,

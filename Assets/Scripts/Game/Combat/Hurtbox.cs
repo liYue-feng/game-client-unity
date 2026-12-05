@@ -59,6 +59,13 @@ public class Hurtbox : MonoBehaviour
             return new CombatHitOutcome(CombatHitResult.Ignored, 0);
         }
 
+        if (enemy != null &&
+            enemy.EvaluateIncomingHit(hit) == EnemyIncomingHitAction.Negate)
+        {
+            enemy.OnIncomingHitNegated(hit);
+            return new CombatHitOutcome(CombatHitResult.Ignored, 0);
+        }
+
         var hpBefore = stats != null ? stats.currentHp : enemy.hp;
         if (stats != null)
         {
