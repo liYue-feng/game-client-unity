@@ -255,7 +255,9 @@ public class BattleSceneSetup : MonoBehaviour
         rb.gravityScale = 3f;
 
         var col = _player.AddComponent<BoxCollider2D>();
-        col.size = new Vector2(0.32f, 0.48f);
+        // 保留脚底相对根节点的高度，让出怪、AI、跌落检测不受高个角色影响。
+        col.size = new Vector2(0.38f, 1.02f);
+        col.offset = new Vector2(0f, 0.27f);
 
         // 战斗组件
         _player.AddComponent<CharacterStats>();
@@ -276,20 +278,22 @@ public class BattleSceneSetup : MonoBehaviour
         // 攻击 Hitbox（子物体）
         var hitboxObj = new GameObject("AttackHitbox");
         hitboxObj.transform.SetParent(_player.transform);
-        hitboxObj.transform.localPosition = new Vector3(0.5f, 0.2f, 0f);
+        hitboxObj.transform.localPosition = new Vector3(0.58f, 0.24f, 0f);
         var hitboxCol = hitboxObj.AddComponent<BoxCollider2D>();
         var hitbox = hitboxObj.AddComponent<Hitbox>();
         hitbox.damage = 10;
-        hitbox.knockbackForce = 1.2f;
+        hitbox.knockbackForce = 1.35f;
         hitbox.owner = _player;
         hitbox.autoDisableTime = 0f;
         hitboxCol.isTrigger = true;
-        hitboxCol.size = new Vector2(0.6f, 0.4f);
+        hitboxCol.size = new Vector2(0.72f, 0.60f);
         hitboxCol.offset = Vector2.zero;
         stateMachine.ConfigureAttackHitbox(hitbox);
 
         // 受击闪白效果
         _player.AddComponent<HitEffectPlayer>();
+        _player.AddComponent<CombatSpriteFrameAnimator>().ConfigureForPlayer();
+        sr.sortingOrder = 6;
 
         // 挥砍墨线
         var slashObj = new GameObject("InkSlash");

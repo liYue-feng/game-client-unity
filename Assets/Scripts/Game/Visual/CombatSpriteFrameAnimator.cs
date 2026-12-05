@@ -1,285 +1,203 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 逐帧精灵图集播放器：按当前战斗状态从 Resources/CombatArt/ 播放水墨逐帧动画。
-/// 只写入 SpriteRenderer.sprite，不改变 Transform、Collider、Hitbox 或战斗状态真值；
-/// 资源缺失时自动保持现有 Sprite（由 AiSpriteLoader/PlaceholderSpriteFactory 提供回退）。
-/// 帧像素和 PPU 在 CombatArtMetrics。这里不写死 64 或 96，只按切片顺序播放。
-/// 世界尺寸保持 1，精英和 Boss 为 1.5，因为像素和 PPU 一起乘 4。
-/// </summary>
+/// <summary>按战斗状态播放新帧；缺稿的动作逐项回退到 CombatArt，不改变物理坐标。</summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class CombatSpriteFrameAnimator : MonoBehaviour
 {
     public string roleName;
     public float defaultFps = 8f;
-
+    private static readonly Dictionary<(Sprite, float, float), Sprite> AlignedFrames = new();
+    private readonly Dictionary<string, Sprite[]> _clips = new();
+    private readonly HashSet<string> _newClips = new();
     private SpriteRenderer _renderer;
-    private PlayerStateMachine _playerStateMachine;
-    private EnemyBase _enemyBase;
-    private readonly Dictionary<string, Sprite[]> _clips = new Dictionary<string, Sprite[]>();
-    private string _currentAction;
-    private Sprite[] _currentFrames;
-    private bool _currentLoop = true;
-    private float _currentFps = 8f;
+    private PlayerStateMachine _player;
+    private CharacterStats _stats;
+    private EnemyBase _enemy;
+    private Rigidbody2D _body;
+    private PlayerState? _previousPlayerState;
+    private EnemyState? _previousEnemyState;
+    private int _blocks;
+    private float _blockUntil;
+    private Sprite[] _frames;
+    private bool _loop;
+    private float _fps;
     private float _elapsed;
-    private int _frameIndex;
 
-    public string CurrentAction => _currentAction;
-    public int CurrentFrameIndex => _frameIndex;
+    public string CurrentAction { get; private set; }
+    public int CurrentFrameIndex { get; private set; }
     public int LoadedClipCount => _clips.Count;
-
-    /// <summary>普通角色一帧的目标边长。播放时不读取这个值。</summary>
     public static int PlayerCellPixels => CombatArtMetrics.NormalCell;
-
-    /// <summary>精英和 Boss 一帧的目标边长。播放时不读取这个值。</summary>
     public static int LargeCellPixels => CombatArtMetrics.LargeCell;
 
     public void ConfigureForPlayer()
     {
         roleName = "Player";
-        EnsureComponents();
-        _playerStateMachine = GetComponent<PlayerStateMachine>();
-        _enemyBase = null;
-        LoadClips(new[]
-        {
-            "Idle", "Run", "Attack", "HeavyAttack", "Dash",
-            "Hurt", "Die", "Parry", "ParrySuccess"
-        });
-        SyncToCurrentState(true);
+        _player = GetComponent<PlayerStateMachine>();
+        _stats = GetComponent<CharacterStats>();
+        LoadClips("Idle", "Run", "Attack", "HeavyAttack", "Dash", "Hurt", "Die", "Parry", "ParrySuccess");
     }
 
     public void ConfigureForEnemy(string enemyRole)
     {
-        roleName = NormalizeEnemyRole(enemyRole);
-        EnsureComponents();
-        _enemyBase = GetComponent<EnemyBase>();
-        _playerStateMachine = null;
-        if (roleName == "Grunt")
+        roleName = (enemyRole ?? "").Trim().ToLowerInvariant() switch
         {
-            LoadClips(new[] { "Idle", "Walk", "Attack", "Hurt", "Die" });
-        }
-        else
+            "archer" => "Archer", "elite" => "Elite", "boss" => "Boss",
+            "paper_doll" or "paper" => "Paper", "ink_monk" or "monk" => "Monk", "bell_soul" or "bell" => "Bell",
+            _ => "Grunt"
+        };
+        _enemy = GetComponent<EnemyBase>();
+        switch (roleName)
         {
-            LoadClips(new[] { "Idle", "Attack", "Hurt", "Die" });
+            case "Grunt": LoadClips("Idle", "Walk", "Attack", "Hurt", "Die"); break;
+            case "Paper": LoadClips("Idle", "Walk", "Attack", "Die"); break;
+            case "Monk": LoadClips("Idle", "Attack", "Block", "Hurt", "Die"); break;
+            case "Bell": LoadClips("Idle", "Charge", "Ring", "Hurt", "Die"); break;
+            default: LoadClips("Idle", "Attack", "Hurt", "Die"); break;
         }
-
-        SyncToCurrentState(true);
     }
 
     public void ResetPlayback()
     {
-        _currentAction = null;
-        _elapsed = 0f;
-        _frameIndex = 0;
-        SyncToCurrentState(true);
-    }
-
-    private void Awake()
-    {
-        EnsureComponents();
+        CurrentAction = null;
+        _blocks = 0;
+        _blockUntil = 0f;
+        SyncState();
     }
 
     private void OnEnable()
     {
-        if (_clips.Count == 0 && !string.IsNullOrEmpty(roleName))
-        {
-            if (roleName == "Player")
-            {
-                ConfigureForPlayer();
-            }
-            else
-            {
-                ConfigureForEnemy(roleName);
-            }
-        }
-        else
-        {
-            ResetPlayback();
-        }
+        if (_clips.Count > 0) ResetPlayback();
+        else if (roleName == "Player") ConfigureForPlayer();
+        else if (!string.IsNullOrEmpty(roleName)) ConfigureForEnemy(roleName);
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (_clips.Count == 0 || _renderer == null)
+        if (_clips.Count == 0) return;
+        SyncState();
+        if (_frames == null) return;
+        if (_enemy != null)
         {
-            return;
+            int direction = _enemy.FacingDirection;
+            if ((_enemy.CurrentState == EnemyState.Patrol || _enemy.CurrentState == EnemyState.Chase)
+                && _body != null && Mathf.Abs(_body.velocity.x) > 0.02f)
+                direction = _body.velocity.x > 0f ? 1 : -1;
+            _renderer.flipX = _newClips.Contains(CurrentAction) ? direction > 0 : direction < 0;
         }
-
-        SyncToCurrentState(false);
-        if (_currentFrames == null || _currentFrames.Length == 0)
-        {
-            return;
-        }
-
-        _elapsed += Time.deltaTime;
-        int nextIndex = Mathf.FloorToInt(Mathf.Max(0f, _elapsed) * _currentFps);
-        if (_currentLoop)
-        {
-            nextIndex %= _currentFrames.Length;
-        }
-        else
-        {
-            nextIndex = Mathf.Min(nextIndex, _currentFrames.Length - 1);
-        }
-
-        if (nextIndex != _frameIndex || _renderer.sprite != _currentFrames[nextIndex])
-        {
-            _frameIndex = nextIndex;
-            _renderer.sprite = _currentFrames[_frameIndex];
-        }
+        _elapsed += CurrentAction == "Die" && _player != null ? Time.unscaledDeltaTime : Time.deltaTime;
+        int next = Mathf.FloorToInt(_elapsed * _fps);
+        CurrentFrameIndex = _loop ? next % _frames.Length : Mathf.Min(next, _frames.Length - 1);
+        if (_renderer.sprite != _frames[CurrentFrameIndex]) _renderer.sprite = _frames[CurrentFrameIndex];
     }
 
-    private void EnsureComponents()
+    private void LoadClips(params string[] actions)
     {
-        if (_renderer == null)
-        {
-            _renderer = GetComponent<SpriteRenderer>();
-        }
-    }
-
-    private void LoadClips(string[] actions)
-    {
+        _renderer = GetComponent<SpriteRenderer>();
+        _body = GetComponent<Rigidbody2D>();
         _clips.Clear();
-        string basePath = roleName == "Player"
-            ? "CombatArt/Player"
-            : $"CombatArt/Enemies/{roleName}";
-
+        _newClips.Clear();
+        var rolePath = roleName == "Player" ? "Player" : $"Enemies/{roleName}";
+        var box = GetComponent<BoxCollider2D>();
+        float offset = box == null ? 0f : Mathf.Min(0f, box.offset.y - box.size.y * 0.5f);
         foreach (var action in actions)
         {
-            var frames = AiSpriteLoader.LoadAnimationFrames($"{basePath}/{action}");
-            if (frames != null && frames.Length > 0)
+            var frames = AiSpriteLoader.LoadAnimationFrames($"BattleAnimation/{rolePath}/{action}");
+            bool isNew = frames != null && frames.Length > 0;
+            if (isNew) _newClips.Add(action);
+            else frames = AiSpriteLoader.LoadAnimationFrames($"CombatArt/{rolePath}/{action}");
+            if (frames == null || frames.Length == 0) continue;
+            var placed = new Sprite[frames.Length];
+            for (int i = 0; i < frames.Length; i++)
             {
-                _clips[action] = frames;
+                float ppu = frames[i].pixelsPerUnit / (!isNew && roleName == "Grunt" ? 0.84f : 1f);
+                placed[i] = PlaceAtFeet(frames[i], offset, ppu);
             }
+            _clips[action] = placed;
         }
+        ResetPlayback();
     }
 
-    private void SyncToCurrentState(bool force)
+    // 资产保留脚底 Pivot；运行时 SpriteRenderer 仍在原有物理根上，避免移动技能、AI 和特效坐标。
+    private static Sprite PlaceAtFeet(Sprite source, float offset, float ppu)
     {
-        string targetAction = ResolveAction(out bool loop, out float fps);
-        if (string.IsNullOrEmpty(targetAction))
-        {
-            return;
-        }
+        if (Mathf.Approximately(offset, 0f) && Mathf.Approximately(ppu, source.pixelsPerUnit)) return source;
+        var key = (source, offset, ppu);
+        if (AlignedFrames.TryGetValue(key, out var cached) && cached != null) return cached;
+        var pivot = new Vector2(source.pivot.x / source.rect.width, (source.pivot.y - offset * ppu) / source.rect.height);
+        var sprite = Sprite.Create(source.texture, source.rect, pivot, ppu, 0, SpriteMeshType.FullRect);
+        sprite.name = source.name;
+        AlignedFrames[key] = sprite;
+        return sprite;
+    }
 
-        if (!force && targetAction == _currentAction)
+    private void SyncState()
+    {
+        var (action, rate, loop) = ResolveAction();
+        if (!_clips.TryGetValue(action, out var frames))
         {
-            return;
+            action = "Idle";
+            rate = 6f;
+            loop = true;
+            if (!_clips.TryGetValue(action, out frames)) return;
         }
-
-        if (!_clips.TryGetValue(targetAction, out var frames) || frames.Length == 0)
-        {
-            if (!_clips.TryGetValue("Idle", out frames) || frames.Length == 0)
-            {
-                return;
-            }
-        }
-
-        _currentAction = targetAction;
-        _currentFrames = frames;
-        _currentLoop = loop;
-        _currentFps = fps;
+        var playerState = _player?.CurrentState;
+        var enemyState = _enemy?.CurrentState;
+        if (CurrentAction == action && _previousPlayerState == playerState && _previousEnemyState == enemyState) return;
+        _previousPlayerState = playerState;
+        _previousEnemyState = enemyState;
+        CurrentAction = action;
+        _frames = frames;
+        _fps = rate;
+        _loop = loop;
         _elapsed = 0f;
-        _frameIndex = 0;
-        if (_renderer != null)
-        {
-            _renderer.sprite = _currentFrames[0];
-        }
+        CurrentFrameIndex = 0;
+        _renderer.sprite = _frames[0];
     }
 
-    private string ResolveAction(out bool loop, out float fps)
+    private (string, float, bool) ResolveAction()
     {
-        loop = true;
-        fps = defaultFps;
-
-        if (_playerStateMachine != null)
+        if (_player != null)
         {
-            switch (_playerStateMachine.CurrentState)
+            return _player.CurrentState switch
             {
-                case PlayerState.Idle:
-                    fps = 6f;
-                    return "Idle";
-                case PlayerState.Run:
-                    fps = 10f;
-                    return "Run";
-                case PlayerState.Attack1:
-                case PlayerState.Attack2:
-                case PlayerState.Attack3:
-                    loop = false;
-                    fps = 14f;
-                    return "Attack";
-                case PlayerState.HeavyAttack:
-                    loop = false;
-                    fps = 10f;
-                    return "HeavyAttack";
-                case PlayerState.Dash:
-                    loop = false;
-                    fps = 16f;
-                    return "Dash";
-                case PlayerState.Parry:
-                    loop = false;
-                    fps = 12f;
-                    return "Parry";
-                case PlayerState.ParrySuccess:
-                    loop = false;
-                    fps = 12f;
-                    return "ParrySuccess";
-                case PlayerState.Hurt:
-                    loop = false;
-                    fps = 10f;
-                    return "Hurt";
-                case PlayerState.Die:
-                    loop = false;
-                    fps = 10f;
-                    return "Die";
-                default:
-                    return "Idle";
-            }
+                PlayerState.Run => ("Run", 10f, true),
+                PlayerState.Attack1 => Timed("Attack", _player.attackDurations[0]),
+                PlayerState.Attack2 => Timed("Attack", _player.attackDurations[1]),
+                PlayerState.Attack3 => Timed("Attack", _player.attackDurations[2]),
+                PlayerState.HeavyAttack => Timed("HeavyAttack", _player.attackDurations[3]),
+                PlayerState.Dash => Timed("Dash", _stats != null ? _stats.dashDuration : 0.2f),
+                PlayerState.Parry => Timed("Parry", _player.parryWindowDuration),
+                PlayerState.ParrySuccess => ("ParrySuccess", 12f, false),
+                PlayerState.Hurt => Timed("Hurt", _player.hurtDuration),
+                PlayerState.Die => ("Die", 11f, false),
+                _ => ("Idle", 6f, true)
+            };
         }
-
-        if (_enemyBase != null)
+        if (_enemy is InkMonk monk && monk.BlockFeedbackCount != _blocks)
         {
-            switch (_enemyBase.CurrentState)
-            {
-                case EnemyState.Idle:
-                    fps = 6f;
-                    return "Idle";
-                case EnemyState.Patrol:
-                case EnemyState.Chase:
-                    fps = 8f;
-                    return _clips.ContainsKey("Walk") ? "Walk" : "Idle";
-                case EnemyState.Telegraph:
-                case EnemyState.Attack:
-                    loop = false;
-                    fps = 10f;
-                    return "Attack";
-                case EnemyState.Hurt:
-                case EnemyState.Stunned:
-                    loop = false;
-                    fps = 8f;
-                    return "Hurt";
-                case EnemyState.Die:
-                    loop = false;
-                    fps = 10f;
-                    return "Die";
-                default:
-                    return "Idle";
-            }
+            _blocks = monk.BlockFeedbackCount;
+            if (_blocks > 0) _blockUntil = Time.time + 0.19f;
         }
-
-        return "Idle";
+        if (_enemy != null)
+        {
+            if (Time.time < _blockUntil && !_enemy.IsDead && _enemy.CurrentState != EnemyState.Stunned)
+                return ("Block", 12f, false);
+            var plan = _enemy.CurrentAttackPlan;
+            var attack = roleName != "Bell" ? "Attack" : plan.AttackId == "bell_charge" ? "Charge" : "Ring";
+            return _enemy.CurrentState switch
+            {
+                EnemyState.Patrol or EnemyState.Chase when _clips.ContainsKey("Walk") => ("Walk", 8f, true),
+                EnemyState.Telegraph => (attack, 0f, false),
+                EnemyState.Attack => Timed(attack, plan.CommitDuration + plan.RecoveryDuration),
+                EnemyState.Hurt or EnemyState.Stunned => ("Hurt", 8f, false),
+                EnemyState.Die => Timed("Die", 0.5f),
+                _ => ("Idle", 6f, true)
+            };
+        }
+        return ("Idle", defaultFps, true);
     }
 
-    private static string NormalizeEnemyRole(string enemyType)
-    {
-        if (string.IsNullOrEmpty(enemyType)) return "Grunt";
-        switch (enemyType.Trim().ToLowerInvariant())
-        {
-            case "archer": return "Archer";
-            case "elite": return "Elite";
-            case "boss": return "Boss";
-            default: return "Grunt";
-        }
-    }
+    private (string, float, bool) Timed(string action, float duration)
+        => (action, duration > 0.01f && _clips.TryGetValue(action, out var frames) ? frames.Length / duration : 10f, false);
 }

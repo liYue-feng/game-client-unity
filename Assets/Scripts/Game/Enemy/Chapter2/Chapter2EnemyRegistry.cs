@@ -97,32 +97,31 @@ public static class Chapter2EnemyRegistry
         {
             case Chapter2EnemyBalance.PaperDollId:
                 AssignSprite(renderer, Chapter2PlaceholderSprites.PaperDollBody());
-                Fit(collider, new Vector2(0.24f, 0.4f));
-                Chapter2PlaceholderSprites.AddSeal(enemyObject, new Vector3(0.02f, 0.66f, 0f), 3);
+                Fit(collider, new Vector2(0.29f, 0.70f));
                 var doll = enemyObject.AddComponent<PaperDoll>();
                 doll.expValue = Chapter2EnemyBalance.PaperDollExp;
                 enemyObject.AddComponent<Chapter2TelegraphTint>();
                 enemyObject.AddComponent<Chapter2DashPassage>();
+                enemyObject.AddComponent<CombatSpriteFrameAnimator>().ConfigureForEnemy(enemyType);
                 return true;
             case Chapter2EnemyBalance.InkMonkId:
                 AssignSprite(renderer, Chapter2PlaceholderSprites.InkMonkBody());
-                Fit(collider, new Vector2(0.36f, 0.56f));
-                Chapter2PlaceholderSprites.AddStaff(enemyObject);
-                Chapter2PlaceholderSprites.AddSeal(enemyObject, new Vector3(-0.04f, 0.78f, 0f), 4);
+                Fit(collider, new Vector2(0.39f, 0.92f));
                 var monk = enemyObject.AddComponent<InkMonk>();
                 monk.expValue = Chapter2EnemyBalance.InkMonkExp;
                 enemyObject.AddComponent<Chapter2TelegraphTint>();
                 enemyObject.AddComponent<Chapter2DashPassage>();
+                enemyObject.AddComponent<CombatSpriteFrameAnimator>().ConfigureForEnemy(enemyType);
                 return true;
             case Chapter2EnemyBalance.BellSoulId:
                 AssignSprite(renderer, Chapter2PlaceholderSprites.BellSoulBody());
-                Fit(collider, new Vector2(0.72f, 0.9f));
-                Chapter2PlaceholderSprites.AddSeal(enemyObject, new Vector3(0.08f, 0.92f, 0f), 5);
+                Fit(collider, new Vector2(0.80f, 1.50f));
                 Chapter2PlaceholderSprites.AddPhaseMark(enemyObject);
                 var bell = enemyObject.AddComponent<BellSoul>();
                 bell.expValue = Chapter2EnemyBalance.BellSoulExp;
                 enemyObject.AddComponent<Chapter2TelegraphTint>();
                 enemyObject.AddComponent<Chapter2DashPassage>();
+                enemyObject.AddComponent<CombatSpriteFrameAnimator>().ConfigureForEnemy(enemyType);
                 return true;
             default:
                 return false;

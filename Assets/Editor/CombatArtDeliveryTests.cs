@@ -110,6 +110,7 @@ namespace Game.Editor
                 Assert.That(pAnim.LoadedClipCount, Is.EqualTo(9));
                 Assert.That(pAnim.CurrentAction, Is.EqualTo("Idle"));
                 Assert.That(playerGo.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+                Assert.That(playerGo.GetComponent<SpriteRenderer>().sprite.rect.height, Is.EqualTo(512));
 
                 bossGo.AddComponent<SpriteRenderer>();
                 bossGo.AddComponent<Rigidbody2D>();
@@ -119,6 +120,7 @@ namespace Game.Editor
                 Assert.That(bAnim.LoadedClipCount, Is.EqualTo(4));
                 Assert.That(bAnim.CurrentAction, Is.EqualTo("Idle"));
                 Assert.That(bossGo.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+                Assert.That(bossGo.GetComponent<SpriteRenderer>().sprite.rect.height, Is.EqualTo(768));
             }
             finally
             {

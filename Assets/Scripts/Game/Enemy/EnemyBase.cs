@@ -67,6 +67,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
 
     public EnemyState CurrentState { get; protected set; } = EnemyState.Idle;
     public bool IsDead { get; protected set; }
+    public int FacingDirection => _facingDirection;
     public EnemyStatBaseline Baseline { get; private set; }
     public EnemyAttackPlan CurrentAttackPlan { get; private set; }
     public EnemyAttackPhase CurrentAttackPhase { get; private set; } = EnemyAttackPhase.Complete;

@@ -130,7 +130,16 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
         var col = obj.AddComponent<BoxCollider2D>();
-        col.size = new Vector2(0.32f, 0.48f);
+        var size = enemyType switch
+        {
+            "boss" => new Vector2(0.90f, 1.55f),
+            "elite" => new Vector2(0.47f, 0.90f),
+            "archer" => new Vector2(0.34f, 0.80f),
+            _ => new Vector2(0.32f, 0.48f)
+        };
+        col.size = size;
+        col.offset = new Vector2(0f, size.y * 0.5f - 0.24f);
+        sr.sortingOrder = 5;
 
         obj.AddComponent<HitEffectPlayer>();
         obj.tag = "Enemy";
@@ -172,6 +181,8 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
                 break;
         }
 
+        if (obj.GetComponent<CombatSpriteFrameAnimator>() == null)
+            obj.AddComponent<CombatSpriteFrameAnimator>().ConfigureForEnemy(enemyType);
         enemyBase.InitializeCombatBaseline();
 
         return obj;
@@ -386,7 +397,7 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
                 _player.position.x,
                 entry.preferredSide,
                 cameraHalfWidth,
-                0.5f,
+                0.65f,
                 horizontalChaseRange);
             enemyObj.transform.SetPositionAndRotation(
                 spawnPosition ?? new Vector3(spawnX, transform.position.y, 0f),
