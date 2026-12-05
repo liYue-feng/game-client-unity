@@ -22,7 +22,7 @@ def main() -> int:
         image = Image.open(path).convert("RGBA")
         if image.width < 8 or image.height < 8:
             failures.append(f"尺寸过小 {asset['path']}")
-        if not asset["asset_id"].startswith(("bg", "map", "vig")) and image.getchannel("A").getextrema()[0] == 255:
+        if asset["asset_id"] not in ("map1", "map2") and image.getchannel("A").getextrema()[0] == 255:
             failures.append(f"缺少透明背景 {asset['path']}")
     if failures:
         print("\n".join(failures))

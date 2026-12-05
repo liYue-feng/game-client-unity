@@ -6,8 +6,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from collections import Counter
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,40 +17,73 @@ PALETTE = [(26, 25, 23), (46, 43, 40), (74, 70, 66), (138, 133, 126), (201, 195,
 VERMILION = (184, 50, 42)
 OCHRE = (156, 107, 60)
 AZURE = (61, 90, 108)
-PAPER_TEX = Image.open(ROOT / "SourceArt" / "Generated" / "paper-texture.png").convert("RGB") if (ROOT / "SourceArt" / "Generated" / "paper-texture.png").exists() else None
+SCENES = {f"bg{chapter}-{layer}" for chapter in (1, 2) for layer in ("far", "mid", "near")}
+MAPS = {"map1", "map2"}
+SOFT_TRANSPARENT = {name for name in ("vig1-1", "vig1-2", "vig1-3", "vig1-4", "vig1-5", "vig2-1", "vig2-2", "vig2-3", "vig2-4", "vig2-5", "char-2b-elite", "char-3b-paper")}
 
 
-def process(source: Path, target: Path, asset_id: str, texture: bool = False) -> None:
-    """对白底原图执行反乘去背、色板映射，并可选叠加宣纸纹理。"""
-    image = Image.open(source).convert("RGB")
-    data = np.asarray(image, dtype=np.int16)
-    is_red = asset_id in {"btn-vermilion", "bar-hp", "seal-square", "seal-round", "seal-oval"}
-    is_scene = asset_id.startswith(("bg", "vig"))
-    r, g, b = data[..., 0], data[..., 1], data[..., 2]
-    white_distance = np.maximum.reduce((255-r, 255-g, 255-b))
-    red_mask = (r-g > 24) & (r > g * 1.28) if is_red else np.zeros(r.shape, dtype=bool)
-    strength = np.clip(np.rint(np.where(red_mask, (r-np.maximum(g,b))*2, (white_distance-6)*2.0)), 0, 255).astype(np.uint8)
-    colors = np.stack((r,g,b), axis=-1)
-    palette = np.asarray(PALETTE, dtype=np.int16)
-    distances = ((colors[..., None, :] - palette[None,None,:,:]) ** 2).sum(axis=-1)
-    mapped = palette[distances.argmin(axis=-1)]
-    if is_scene:
-        warm = (r > g * 1.22) & (r-g > 16)
-        mapped[warm] = OCHRE
-    mapped[red_mask] = VERMILION
-    rgba = np.dstack((mapped.astype(np.uint8), strength))
-    image = Image.fromarray(rgba, "RGBA")
-    if texture:
-        if PAPER_TEX:
-            paper = PAPER_TEX.resize(image.size)
-        else:
-            paper = Image.new("RGB", image.size, PAPER)
-        image.alpha_composite(paper.convert("RGBA"))
+def unpremultiply_white(source: Image.Image) -> Image.Image:
+    """用白底反乘公式提取连续 alpha，并还原透明像素颜色。"""
+    data = np.asarray(source.convert("RGB"), dtype=np.float32)
+    alpha = 1.0 - np.min(data, axis=2) / 255.0
+    alpha = np.clip(alpha, 0.0, 1.0)
+    denominator = np.maximum(alpha[..., None], 1.0 / 255.0)
+    color = np.clip(np.rint((data - 255.0 * (1.0 - alpha[..., None])) / denominator), 0, 255).astype(np.uint8)
+    rgba = np.dstack((color, np.rint(alpha * 255.0).astype(np.uint8)))
+    return Image.fromarray(rgba, "RGBA")
+
+
+def process(source: Path, target: Path, asset_id: str) -> None:
+    """按 UI、场景、地图或透明小景的用途执行对应后处理。"""
+    original = Image.open(source).convert("RGB")
+    image = unpremultiply_white(original)
+    if asset_id in MAPS:
+        paper = Image.new("RGBA", image.size, (*PAPER, 255))
+        paper.alpha_composite(image)
+        image = paper
+    elif asset_id in SCENES or asset_id in SOFT_TRANSPARENT:
+        pass
+    else:
+        data = np.asarray(image, dtype=np.uint8).copy()
+        alpha = data[..., 3]
+        opaque = alpha > 0
+        is_red = asset_id in {"btn-vermilion", "bar-hp", "seal-square", "seal-round", "seal-oval"}
+        colors = np.asarray(original, dtype=np.uint8).astype(np.int16)
+        red_mask = (colors[..., 0] - np.max(colors[..., 1:], axis=2) > 18) if is_red else np.zeros(alpha.shape, dtype=bool)
+        opaque &= (255 - np.max(colors, axis=2)) > 4
+        palette = np.asarray(PALETTE, dtype=np.int16)
+        distances = ((colors[..., None, :] - palette[None, None, :, :]) ** 2).sum(axis=-1)
+        mapped = palette[distances.argmin(axis=-1)].astype(np.uint8)
+        mapped[red_mask] = VERMILION
+        mapped[~opaque] = 0
+        data[..., :3] = mapped
+        image = Image.fromarray(data, "RGBA")
     bbox = image.getchannel("A").getbbox()
     if bbox:
         image = image.crop(bbox)
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target)
+
+
+def color_lint(image_path: Path) -> float:
+    """返回非 UI 图像中不属于指定色板的非透明像素比例。"""
+    image = np.asarray(Image.open(image_path).convert("RGBA"))
+    visible = image[..., 3] > 0
+    if not np.any(visible):
+        return 0.0
+    colors = image[..., :3][visible].astype(np.int16)[::16]
+    palette = np.asarray(PALETTE + [PAPER, (230, 221, 203), VERMILION, OCHRE, AZURE], dtype=np.int16)
+    distances = ((colors[:, None, :] - palette[None, :, :]) ** 2).sum(axis=2)
+    return float(np.mean(np.min(distances, axis=1) > 18 * 18))
+
+
+def create_paper_tile(target: Path, size: int = 512) -> None:
+    """生成可平铺的不透明宣纸底图，颜色接近规范宣纸色。"""
+    rng = np.random.default_rng(20261205)
+    grain = rng.normal(0.0, 1.1, (size, size, 1))
+    base = np.asarray(PAPER, dtype=np.float32).reshape(1, 1, 3)
+    pixels = np.clip(np.rint(base + grain), 0, 255).astype(np.uint8)
+    Image.fromarray(pixels, "RGB").save(target)
 
 
 def main() -> None:
@@ -60,24 +94,35 @@ def main() -> None:
     manifest_path = ROOT / "SourceArt" / "Generated" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     source_root = ROOT / "SourceArt"
+    raw_root = Path(r"F:\ui-concepts\uikit-raw")
+    raw_root = Path(r"F:\ui-concepts\uikit-raw")
     catalog_path = ROOT / "SourceArt" / "Generated" / "prompt-catalog.json"
     jobs_path = Path(r"F:\ui-concepts\uikit-jobs.json")
     jobs = json.loads(jobs_path.read_text(encoding="utf-8"))
     priority = ("buttons", "bars", "panels", "seals", "hud", "frames")
+    old_by_id = {item["asset_id"]: item for item in manifest.get("uikit_assets", [])}
+    borders = {"btn-ink-a": [192,192,48,48], "btn-ink-b": [192,192,48,48], "btn-vermilion": [192,192,48,48], "btn-sub-a": [192,192,8,8], "btn-sub-b": [192,192,8,8], "bar-track": [64,64,8,8], "bar-hp": [64,64,8,8], "bar-qi": [64,64,8,8], "bar-exp": [64,64,6,6], "scroll-h": [96,96,64,64], "scroll-v": [64,64,96,96], "panel-mounted": [96,96,96,96], "panel-torn": [48,48,48,48], "frame-title": [96,96,32,32], "frame-wave": [96,96,32,32]}
     entries = []
     for name, job in jobs.items():
-        src = next(source_root.glob(f"**/{name}.png"))
+        src = raw_root / f"{name}.png"
         group = "buttons" if name.startswith("btn-") else "bars" if name.startswith("bar-") else "panels" if name.startswith(("scroll-", "panel-")) else "frames" if name.startswith("frame-") else "seals" if name.startswith("seal-") else "hud" if name in ("joy-base", "joy-knob", "avatar-frame") or name.startswith("skill-") else "nav" if name in ("lock-seal", "back-stroke", "select-glow") else "backgrounds" if name.startswith("bg") else "maps" if name.startswith("map") else "vignettes" if name.startswith("vig") else "characters"
         if args.category == "priority" and group not in priority:
             continue
-        out = src.with_name(name + ".png")
-        process(src, out, name, group in ("backgrounds", "maps", "vignettes"))
-        entries.append({"asset_id": name, "path": out.relative_to(ROOT).as_posix(), "model": "Max JOJO relay / gpt-image-2，由协调方生成", "prompt": job["prompt"], "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "size": f"{Image.open(out).width}x{Image.open(out).height}"})
+        out_dir = source_root / ("Backgrounds/ch1" if name.startswith("bg1-") else "Backgrounds/ch2" if name.startswith("bg2-") else "Maps/vignettes" if group == "vignettes" else "Maps" if group == "maps" else "Generated/Characters" if group == "characters" else "UIKit/" + group)
+        out = out_dir / (name + ".png")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        process(src, out, name)
+        width, height = Image.open(out).size
+        entry = {"asset_id": name, "path": out.relative_to(ROOT).as_posix(), "model": "Max JOJO relay / gpt-image-2，由协调方生成", "prompt": job["prompt"], "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "size": f"{width}x{height}", "border_lrtb": borders.get(name, [0,0,0,0])}
+        if name not in SCENES and name not in (MAPS | SOFT_TRANSPARENT):
+            entry["color_lint_ratio"] = round(color_lint(out), 5)
+        entries.append(entry)
     manifest["uikit_assets"] = entries
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    catalog["uikit_assets"] = [{"asset_id": e["asset_id"], "prompt": e["prompt"], "model": e["model"]} for e in entries]
+    catalog["uikit_assets"] = [{"asset_id": e["asset_id"], "prompt": e["prompt"], "model": e["model"], "path": e["path"], "sha256": e["sha256"], "size": e["size"], "border_lrtb": e["border_lrtb"]} for e in entries]
     catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    create_paper_tile(source_root / "Backgrounds" / "paper-tile.png")
 
 
 if __name__ == "__main__":

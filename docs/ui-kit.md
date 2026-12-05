@@ -1,6 +1,6 @@
 # UI 素材包导入说明
 
-本包图片以协调方提供的 48 张 Max JOJO relay / gpt-image-2 原图为来源。处理脚本 `tools/art/process_uikit.py` 对白底执行反乘式去背和规范色板映射。背景与面板叠加统一宣纸底色，背景层保留透明区域以支持视差。原始图和提示词清单位于 `F:\ui-concepts\uikit-raw\` 与 `F:\ui-concepts\uikit-jobs.json`。
+本包图片以协调方提供的 48 张 Max JOJO relay / gpt-image-2 原图为来源。处理脚本以 `F:\ui-concepts\uikit-raw\` 为唯一输入，避免把已处理图误当原图。处理脚本 `tools/art/process_uikit.py` 对白底执行反乘式去背和规范色板映射。背景分层与小景使用白底反乘透明通道，不做色板硬映射；地图与透明墨层合成到不透明宣纸底图。宣纸平铺素材为 `SourceArt/Backgrounds/paper-tile.png`。UI 素材仅对非透明像素映射固定色板。原始图和提示词清单位于 `F:\ui-concepts\uikit-raw\` 与 `F:\ui-concepts\uikit-jobs.json`。
 
 ## Unity 通用导入
 
@@ -8,13 +8,13 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 ## UI 素材
 
-按钮对应 sheet-A 的主菜单和 HUD。浓墨主按钮两变体、朱砂主按钮、淡墨下划线两变体、按下墨晕分别为 `btn-ink-a/b`、`btn-vermilion`、`btn-sub-a/b`、`btn-press`，位于 `SourceArt/UIKit/buttons/`。按钮建议尺寸 768×192，九宫格边界 L/R/T/B 为 192/192/48/48。
+按钮对应 sheet-A 的主菜单和 HUD。浓墨主按钮两变体、朱砂主按钮、淡墨下划线两变体、按下墨晕分别为 `btn-ink-a/b`、`btn-vermilion`、`btn-sub-a/b`、`btn-press`，位于 `SourceArt/UIKit/buttons/`。按钮最终尺寸见 manifest。按钮的九宫格边界 L/R/T/B 逐项登记在 manifest 与 prompt-catalog 的 `border_lrtb` 字段。
 
-血条和气条位于 bars，分别用于战斗 HUD 的槽、生命、气与经验显示。四张建议显示高度 32 px，边界 64/64/8/8。
+血条和气条位于 bars，分别用于战斗 HUD 的槽、生命、气与经验显示。四张最终尺寸见 manifest，九宫格边界逐项登记在 `border_lrtb`。
 
-卷轴与面板位于 panels。横卷轴用于选关标题和章节标题，木轴端保留区按 96 px 设置，边界 96/96/0/0。竖挂轴建议边界 0/0/96/96。装裱面板与撕边纸面板用于 sheet-B 翻阅型界面，边界分别为 96/96/96/96 与 48/48/48/48。
+卷轴与面板位于 panels。横卷轴用于选关标题和章节标题，木轴端保留区、竖挂轴、装裱面板与撕边纸面板的边界逐项登记在 `border_lrtb`，横轴端头按 96 px 保留。
 
-标题框与波次框位于 frames，边界 96/96/32/32。空白方、圆、椭圆印底位于 seals，用作等级、通关与结算印记，保持比例显示，禁止将文字烘焙进图。
+标题框与波次框位于 frames，边界逐项登记在 `border_lrtb`。空白方、圆、椭圆印底位于 seals，用作等级、通关与结算印记，保持比例显示，禁止将文字烘焙进图。
 
 虚拟摇杆底与摇杆头、角色头像墨圈和三种技能墨圈位于 hud。对应技能依次为刀光、旋涡、身法。暂停与状态图样根据 sheet-A 的印章式 HUD 组合排布。
 
@@ -24,7 +24,7 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 六张背景分别位于 `SourceArt/Backgrounds/ch1/` 和 `ch2/`，far、mid、near 三层独立透明 PNG，按照远中近顺序叠放并以不同速度横向滚动。第 1 章为竹林瀑布，第 2 章为雨夜古寺。地图长卷位于 `SourceArt/Maps/`，十张节点小景位于 `vignettes/`。敌人重画素材位于 `SourceArt/Generated/Characters/`。
 
-背景层处理后尺寸沿用各自内容包围框，透明区域保留。小景和场景中的赭石、朱砂少量点缀按色板保留。地图节点留白区域叠加 Unity 节点组件。
+背景层、小景和敌人重画图通过连续 alpha 保留柔和透明边缘，地图长卷将同一透明墨层合成在纸色底上。背景远景、近景的 alpha 作为视差叠加通道。地图节点留白区域叠加 Unity 节点组件。色板 lint 比例写入 manifest，非 UI 色差仅作为警告。
 
 ## 字体
 
