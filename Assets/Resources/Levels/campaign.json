@@ -83,7 +83,7 @@
               { "type": "archer", "count": 4, "side": "left", "delayBefore": 13 },
               { "type": "grunt", "count": 5, "side": "right", "delayBefore": 13 } ] },
             { "label": "精英", "spawnDelay": 1.3, "enemies": [
-              { "type": "elite", "count": 1, "side": "right", "delayBefore": 3, "hpScale": 7.2 } ] }
+              { "type": "elite", "count": 1, "side": "right", "delayBefore": 3, "hpScale": 6.6 } ] }
           ]
         },
         {
