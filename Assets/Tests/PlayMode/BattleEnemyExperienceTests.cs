@@ -1792,6 +1792,11 @@ namespace Game.Tests.PlayMode
                 var secondEnemy = second.GetComponents<Component>()
                     .Single(component => component.GetType().Name == "Grunt");
                 Invoke(secondEnemy, "PrepareForSpawn", new EnemyWaveStats(120, 12, 2.2f));
+                // 不让正常攻击与本用例的旧毒层命中事件混在一起。
+                SetField(secondEnemy, "attackRange", 0f);
+                second.transform.position = new Vector3(12f, 0.6f, 0f);
+                foreach (var other in GameObject.FindGameObjectsWithTag("Enemy"))
+                    if (other != second) other.SetActive(false);
 
                 _resolvedHitCount = 0;
                 _lastResolvedHit = null;

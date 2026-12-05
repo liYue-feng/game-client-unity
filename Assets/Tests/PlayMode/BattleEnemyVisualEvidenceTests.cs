@@ -227,6 +227,13 @@ namespace Game.Tests.PlayMode
             Component telegraph = null;
             yield return WaitForVisibleTelegraph(boss, "Circle", found => telegraph = found, 180);
 
+            // 全轮廓探针另用宽镜头；正式角色取景不保证半径 4 的危险区总在视野内。
+            var originalZoom = camera.orthographicSize;
+            var originalCameraPosition = camera.transform.position;
+            var rig = camera.transform.parent.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "BattleCameraRig");
+            Invoke(rig, "SetFollowEnabled", false);
+            camera.orthographicSize = Mathf.Max(originalZoom, ((EnemyAttackPlan)GetPropertyValue(boss, "CurrentAttackPlan")).Radius + 1.5f);
+            camera.transform.position = new Vector3(boss.transform.position.x, boss.transform.position.y, originalCameraPosition.z);
             CapturedFrame frame = default;
             CapturedFrame withoutTelegraph = default;
             var captureState = ConfigureBattleHudCanvasForCapture(camera);
@@ -257,6 +264,9 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
+                camera.orthographicSize = originalZoom;
+                camera.transform.position = originalCameraPosition;
+                Invoke(rig, "SetFollowEnabled", true);
                 RestoreBattleHudCanvas(captureState);
             }
 

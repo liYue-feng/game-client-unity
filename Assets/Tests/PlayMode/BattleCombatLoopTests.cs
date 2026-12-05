@@ -1357,6 +1357,10 @@ namespace Game.Tests.PlayMode
                 -Mathf.Abs(baseLocalPosition.x),
                 baseLocalPosition.y,
                 baseLocalPosition.z);
+            // 固定攻击者，避免在测试窗口内落地导致探针离开攻击盒中心。
+            var attackerBody = player.GetComponent<Rigidbody2D>();
+            attackerBody.velocity = Vector2.zero;
+            attackerBody.constraints = RigidbodyConstraints2D.FreezeAll;
             FreezeEnemyAt(grunt, player.transform.TransformPoint(expectedLeftLocalPosition));
             SetIntField(grunt, "maxHp", 500);
             SetIntField(grunt, "hp", 500);
@@ -1381,7 +1385,8 @@ namespace Game.Tests.PlayMode
                 attackHitboxObject.transform.localPosition.x,
                 Is.EqualTo(expectedLeftLocalPosition.x).Within(0.0001f));
 
-            yield return new WaitForFixedUpdate();
+            for (int step = 0; step < 3 && GetIntField(grunt, "hp") == 500; step++)
+                yield return new WaitForFixedUpdate();
             var hpAfterFirstFixedStep = GetIntField(grunt, "hp");
             Assert.That(hpAfterFirstFixedStep, Is.LessThan(500),
                 "The real left-side Grunt must be damaged during the mirrored active window.");

@@ -775,7 +775,7 @@ public class BattleHUD : MonoBehaviour
                 PlaceChild(_statusPanelRect, "AvatarCluster", 0f, 0f, 48f * w, 56f * h);
                 PlaceChild(_statusPanelRect, "HPBar", 54f * w, -4f * h, 210f * w, 23f * h);
                 PlaceChild(_statusPanelRect, "StaminaBar", 54f * w, -32f * h, 198f * w, 22f * h);
-                PlaceChild(_statusPanelRect, "HpLabel", 100f * w, 22f * h, 24f, 24f);
+                PlaceChild(_statusPanelRect, "HpLabel", 100f * w, 20f * h, 24f, 24f);
                 PlaceChild(_statusPanelRect, "StaminaLabel", 100f * w, -25f * h, 24f, 10f * h);
             }
 
