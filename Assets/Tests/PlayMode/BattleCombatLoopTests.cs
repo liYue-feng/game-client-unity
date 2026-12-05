@@ -1698,7 +1698,9 @@ namespace Game.Tests.PlayMode
 
                 yield return new WaitForSecondsRealtime(0.8f);
 
-                Assert.That(GetIntField(stats, "currentHp"), Is.EqualTo(hpBeforeParry),
+                // 场景会先开波。升级只抬最大生命、不补当前生命，灵力回复会在这 0.8 秒里把血加上去。
+                // 被取消的连击如果打中，血量会下降。
+                Assert.That(GetIntField(stats, "currentHp"), Is.GreaterThanOrEqualTo(hpBeforeParry),
                     "Queued Elite combo strikes must not execute after the source accepts parry.");
                 Assert.That(damageCallbacks, Is.Zero,
                     "Cancelled combo strikes must not emit later player-damage callbacks.");
