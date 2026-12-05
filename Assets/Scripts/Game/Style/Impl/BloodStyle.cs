@@ -33,7 +33,7 @@ public class BloodStyle : IStyleBehaviour
         if (stats == null) return;
 
         int hpCost = Mathf.RoundToInt(stats.currentHp * 0.2f);
-        stats.TakeDamage(hpCost);
+        stats.PayHealth(hpCost);
 
         // 3秒3x伤害buff
         var buff = player.AddComponent<BloodPriceBuff>();

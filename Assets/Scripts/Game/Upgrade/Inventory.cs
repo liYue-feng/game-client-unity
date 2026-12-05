@@ -57,6 +57,9 @@ public class PassiveItem
 public class Inventory : MonoBehaviour
 {
     private static Inventory _instance;
+
+    public static Inventory ExistingInstance => _instance;
+
     public static Inventory Instance
     {
         get

@@ -78,7 +78,14 @@ public class CharacterStats : MonoBehaviour
     /// <summary>升级时触发，参数为 (newLevel)</summary>
     public event Action<int> OnLevelUp;
 
+    public const float HurtInvulnerabilitySeconds = 0.5f;
+
     private float _lastStaminaUseTime;
+    private float _hpRegenAccumulator;
+    private float _hurtInvulnerableUntil;
+    private bool _dashInvulnerable;
+
+    public bool IsInvulnerable => _dashInvulnerable || Time.time < _hurtInvulnerableUntil;
 
     /// <summary>是否已死亡</summary>
     public bool IsDead => currentHp <= 0;
@@ -88,10 +95,27 @@ public class CharacterStats : MonoBehaviour
 
     private void Awake()
     {
-        currentHp = maxHp;
-        currentStamina = maxStamina;
         currentExp = 0;
         RecalculateSecondaryStats();
+        currentHp = maxHp;
+        currentStamina = maxStamina;
+        OnHpChanged?.Invoke(currentHp, maxHp);
+        OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+    }
+
+    public void SetDashInvulnerable(bool value)
+    {
+        _dashInvulnerable = value;
+    }
+
+    public void GrantInvulnerability(float seconds)
+    {
+        if (seconds <= 0f)
+        {
+            return;
+        }
+
+        _hurtInvulnerableUntil = Mathf.Max(_hurtInvulnerableUntil, Time.time + seconds);
     }
 
     /// <summary>
@@ -143,6 +167,7 @@ public class CharacterStats : MonoBehaviour
     public void TakeDamage(int amount)
     {
         if (IsDead) return;
+        if (amount > 0 && IsInvulnerable) return;
 
         currentHp = Mathf.Max(0, currentHp - amount);
         OnHpChanged?.Invoke(currentHp, maxHp);
@@ -178,10 +203,65 @@ public class CharacterStats : MonoBehaviour
     /// <summary>
     /// 恢复生命值。不会超过 maxHp。
     /// </summary>
+    public void PayHealth(int amount)
+    {
+        if (IsDead || amount <= 0) return;
+
+        currentHp = Mathf.Max(0, currentHp - amount);
+        OnHpChanged?.Invoke(currentHp, maxHp);
+        if (currentHp <= 0)
+        {
+            OnDeath?.Invoke();
+        }
+    }
+
     public void Heal(int amount)
     {
+        if (IsDead || amount <= 0) return;
+
         currentHp = Mathf.Min(maxHp, currentHp + amount);
         OnHpChanged?.Invoke(currentHp, maxHp);
+    }
+
+    public void TickHpRegen(float deltaTime)
+    {
+        if (IsDead || deltaTime <= 0f || currentHp >= maxHp) return;
+
+        float rate = Secondary.hpRegen;
+        if (rate <= 0f) return;
+
+        _hpRegenAccumulator += rate * deltaTime;
+        int whole = Mathf.FloorToInt(_hpRegenAccumulator);
+        if (whole <= 0) return;
+
+        _hpRegenAccumulator -= whole;
+        Heal(whole);
+    }
+
+    public void ApplyLifesteal(int damageDealt)
+    {
+        if (IsDead || damageDealt <= 0) return;
+
+        float percent = 0f;
+        var inventory = Inventory.ExistingInstance;
+        if (inventory != null)
+        {
+            percent += inventory.TotalLifestealBonus;
+        }
+
+        var talents = TalentManager.ExistingInstance;
+        if (talents != null)
+        {
+            percent += talents.TotalLifestealPercent;
+        }
+
+        if (percent <= 0f) return;
+
+        int amount = Mathf.RoundToInt(damageDealt * percent / 100f);
+        if (amount > 0)
+        {
+            Heal(amount);
+        }
     }
 
     /// <summary>

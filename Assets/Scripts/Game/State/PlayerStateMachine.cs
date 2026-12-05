@@ -204,6 +204,11 @@ public class PlayerStateMachine : MonoBehaviour
     private void LateUpdate()
     {
         // 冲刺和重击消耗耐力时暂停回复，其余状态都回复
+        if (_stats != null && !_stats.IsDead)
+        {
+            _stats.TickHpRegen(Time.deltaTime);
+        }
+
         if (CurrentState != PlayerState.Dash && CurrentState != PlayerState.Die)
         {
             _stats.RegenStamina();
@@ -454,6 +459,7 @@ public class PlayerStateMachine : MonoBehaviour
                 break;
             case PlayerState.Dash:
                 _dashCooldownTimer = _stats.dashCooldown;
+                _stats.SetDashInvulnerable(true);
                 break;
         }
     }
@@ -469,6 +475,9 @@ public class PlayerStateMachine : MonoBehaviour
         {
             case PlayerState.Parry:
                 _isInParryWindow = false;
+                break;
+            case PlayerState.Dash:
+                _stats.SetDashInvulnerable(false);
                 break;
         }
     }

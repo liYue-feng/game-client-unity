@@ -55,6 +55,9 @@ public class TalentNode
 public class TalentManager : MonoBehaviour
 {
     private static TalentManager _instance;
+
+    public static TalentManager ExistingInstance => _instance;
+
     public static TalentManager Instance
     {
         get
@@ -76,6 +79,23 @@ public class TalentManager : MonoBehaviour
 
     /// <summary>已花费天赋点总数</summary>
     public int TotalSpentPoints { get; private set; }
+
+    public float TotalLifestealPercent
+    {
+        get
+        {
+            float sum = 0f;
+            foreach (var node in AllTalents)
+            {
+                if (node != null && node.IsUnlocked)
+                {
+                    sum += node.TotalLifesteal;
+                }
+            }
+
+            return sum;
+        }
+    }
 
     public event Action OnTalentChanged;
 

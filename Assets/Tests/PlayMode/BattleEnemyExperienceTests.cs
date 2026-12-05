@@ -1443,6 +1443,8 @@ namespace Game.Tests.PlayMode
                     SetField(elite, "comboInterval", 0.08f);
                     Invoke(elite, "FacePlayer");
                     Physics2D.SyncTransforms();
+                    SetField(stats, "_hurtInvulnerableUntil", 0f);
+                    SetField(stats, "_dashInvulnerable", false);
                     var hpBefore = (int)GetField(stats, "currentHp");
                     Assert.That((bool)Invoke(elite, "TryStartPreparedAttack"), Is.True);
                     yield return WaitForAttackPhase(elite, "Commit", 120);
@@ -1474,7 +1476,7 @@ namespace Game.Tests.PlayMode
                     Assert.That(GetField(elite, "_attackRoutine"), Is.Null);
                     Assert.That(GetProperty(GetField(elite, "_telegraphView"), "IsVisible"), Is.False);
                     yield return new WaitForSeconds(0.25f);
-                    Assert.That((int)GetField(stats, "currentHp"), Is.EqualTo(hpAfterCancellation),
+                    Assert.That((int)GetField(stats, "currentHp"), Is.GreaterThanOrEqualTo(hpAfterCancellation),
                         $"{interruptionName} must prevent every queued combo hit.");
                 }
                 finally
