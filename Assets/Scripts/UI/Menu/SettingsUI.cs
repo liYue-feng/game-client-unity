@@ -59,8 +59,8 @@ public class SettingsUI : MonoBehaviour
         canvasGo.AddComponent<GraphicRaycaster>();
         var canvasRect = canvasGo.GetComponent<RectTransform>();
 
-        int panelW = InkUiLayout.ClampPanelWidth(528, canvasRect, 20f);
-        const int panelH = 464;
+        int panelW = InkUiLayout.ClampPanelWidth(560, canvasRect, 20f);
+        const int panelH = 496;
         _panel = ScrollPanel.Create(canvasGo.transform, "SettingsPanel", ScrollPanelStyle.MountedPanel, new Vector2(panelW, panelH));
         _root = _panel.gameObject;
         _root.transform.localPosition = Vector3.zero;
@@ -71,27 +71,27 @@ public class SettingsUI : MonoBehaviour
         // 志莽行书标题
         var title = CreateText(inner, "Title", "设  置", CombatUiFontProvider.FontSizeTitle, TextAnchor.MiddleCenter, UiFontRole.HeroTitle);
         title.color = ShuiMoPalette.InkBlack;
-        title.rectTransform.anchoredPosition = new Vector2(0f, 162f);
-        title.rectTransform.sizeDelta = new Vector2(240f, 44f);
+        title.rectTransform.anchoredPosition = new Vector2(0f, 176f);
+        title.rectTransform.sizeDelta = new Vector2(240f, 40f);
 
         // 音量
         var audioTitle = CreateText(inner, "AudioLabel", "— 音量 —", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontRole.Calligraphy);
         audioTitle.color = ShuiMoPalette.InkMedium;
-        audioTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
-        audioTitle.rectTransform.sizeDelta = new Vector2(200f, 30f);
+        audioTitle.rectTransform.anchoredPosition = new Vector2(0f, 138f);
+        audioTitle.rectTransform.sizeDelta = new Vector2(200f, 26f);
 
-        _masterVolumeLabel = CreateVolumeRow(inner, "主音量", _masterVolume, new Vector2(0f, 88f),
+        _masterVolumeLabel = CreateVolumeRow(inner, "主音量", _masterVolume, new Vector2(0f, 104f),
             v => { _masterVolume = v; PlayerPrefs.SetFloat(AudioManager.MasterVolumePrefKey, v); AudioManager.SetMasterVolumeIfReady(v); });
-        CreateVolumeRow(inner, "音乐", _bgmVolume, new Vector2(0f, 56f),
+        CreateVolumeRow(inner, "音乐", _bgmVolume, new Vector2(0f, 70f),
             v => { _bgmVolume = v; PlayerPrefs.SetFloat(AudioManager.BgmVolumePrefKey, v); AudioManager.SetBgmVolumeIfReady(v); });
-        _sfxVolumeLabel = CreateVolumeRow(inner, "音效", _sfxVolume, new Vector2(0f, 24f),
+        _sfxVolumeLabel = CreateVolumeRow(inner, "音效", _sfxVolume, new Vector2(0f, 36f),
             v => { _sfxVolume = v; PlayerPrefs.SetFloat(AudioManager.SfxVolumePrefKey, v); AudioManager.SetSfxVolumeIfReady(v); });
 
         // 画质
         var gfxTitle = CreateText(inner, "GfxLabel", "— 画质 —", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontRole.Calligraphy);
         gfxTitle.color = ShuiMoPalette.InkMedium;
-        gfxTitle.rectTransform.anchoredPosition = new Vector2(0f, -8f);
-        gfxTitle.rectTransform.sizeDelta = new Vector2(200f, 30f);
+        gfxTitle.rectTransform.anchoredPosition = new Vector2(0f, 2f);
+        gfxTitle.rectTransform.sizeDelta = new Vector2(200f, 26f);
 
         CreatePresetButtons(inner, "QualityBtns", _qualityNames, _currentQuality,
             idx =>
@@ -100,25 +100,26 @@ public class SettingsUI : MonoBehaviour
                 QualitySettings.SetQualityLevel(idx);
                 PlayerPrefs.SetInt("graphics_quality", idx);
                 RefreshQualityHighlight();
-            }, new Vector2(0f, -44f));
+            }, new Vector2(0f, -32f));
 
-        // 操作说明
+        // 操作说明（标题与三行正文、底部按钮均留足垂直间距，彻底杜绝文字重叠）
         var ctrlTitle = CreateText(inner, "CtrlLabel", "— 操作说明 —", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontRole.Calligraphy);
         ctrlTitle.color = ShuiMoPalette.InkMedium;
-        ctrlTitle.rectTransform.anchoredPosition = new Vector2(0f, -84f);
-        ctrlTitle.rectTransform.sizeDelta = new Vector2(200f, 28f);
+        ctrlTitle.rectTransform.anchoredPosition = new Vector2(0f, -66f);
+        ctrlTitle.rectTransform.sizeDelta = new Vector2(200f, 26f);
 
-        var guideText = CreateText(inner, "Guide", "移动：WASD / 摇杆   攻击：J   弹反：K\n冲刺：L   重击：I   暂停：ESC\n右侧轻点攻击，上划重击，横划冲刺，长按弹反", CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter, UiFontRole.Body);
+        var guideText = CreateText(inner, "Guide", "移动：WASD / 摇杆   攻击：J   弹反：K\n冲刺：L   重击：I   暂停：ESC\n右侧轻点攻击，上划重击，横划冲刺，长按弹反", CombatUiFontProvider.FontSizeBody, TextAnchor.UpperCenter, UiFontRole.Body);
         guideText.color = ShuiMoPalette.InkDeep;
-        guideText.lineSpacing = 1.2f;
-        guideText.rectTransform.anchoredPosition = new Vector2(0f, -122f);
-        guideText.rectTransform.sizeDelta = new Vector2(panelW - 96f, 64f);
+        guideText.lineSpacing = 1.18f;
+        guideText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        guideText.rectTransform.anchoredPosition = new Vector2(0f, -118f);
+        guideText.rectTransform.sizeDelta = new Vector2(panelW - 88f, 66f);
 
-        // 关闭按钮
+        // 底部按钮
         var closeBtn = InkButton.Create(inner, "BtnClose", "关闭", InkButtonStyle.Secondary, new Vector2(144f, 40f), Close, CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkBlack);
-        closeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(88f, -174f);
-        var tutorial = InkButton.Create(inner, "BtnResetTutorial", "重看初阵指引", InkButtonStyle.Secondary, new Vector2(144f, 40f), LevelProgressStore.ResetTutorial, CombatUiFontProvider.FontSizeLabel);
-        tutorial.GetComponent<RectTransform>().anchoredPosition = new Vector2(-88f, -174f);
+        closeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(96f, -186f);
+        var tutorial = InkButton.Create(inner, "BtnResetTutorial", "重看初阵指引", InkButtonStyle.Secondary, new Vector2(156f, 40f), LevelProgressStore.ResetTutorial, CombatUiFontProvider.FontSizeLabel);
+        tutorial.GetComponent<RectTransform>().anchoredPosition = new Vector2(-96f, -186f);
     }
 
     private Text CreateVolumeRow(Transform parent, string label, float initialValue, Vector2 pos, Action<float> onChange)

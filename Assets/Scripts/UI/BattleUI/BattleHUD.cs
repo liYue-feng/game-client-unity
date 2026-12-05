@@ -5,13 +5,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 战斗 HUD 总控（方案甲 · 泼墨强对比，960x540 参考分辨率，支持横屏与 540x960 竖屏自适应）：
-/// - 左上：Q 版主角墨圈头像（avatar-frame + player-avatar）+ 朱砂血条（bar-hp）+ 浓墨气条（bar-qi），透明分组不压画面；
-/// - 中上：小横卷波次框（frame-wave）展示波次与余敌数；
-/// - 右上：朱砂篆刻印章暂停按钮（BtnPause）+ 书法连击计数；
-/// - 左下：可复用水墨虚拟摇杆（InkVirtualJoystick，joy-base + joy-knob）；
-/// - 中下：朱砂等级方印（LevelSeal）+ “修为” + 赭石笔刷经验条（bar-exp）；
-/// - 右下：3 枚水墨圆形技能/切流派预留按钮（斩 / 旋 / 闪，供玩法分支直接绑定 OnSkillButtonClicked）。
+/// 战斗 HUD 总控（1:1 还原概念稿 A-splash_2-hud，规格见 F:\ui-concepts\spec-1to1.md 第 2 节）：
+/// - 左上：朱砂方印头像（2.1..7.1, 3.7..14.1）+ 朱砂笔刷血条（7.7..29.6, 4.4..8.6）+ 浓墨笔刷气条（7.7..28.3, 9.6..13.6）；
+/// - 中上：横向波次小卷轴（36.7..63.3, 3.3..13.0）；
+/// - 右上：朱砂双竖暂停印章（92.7..98.2, 3.7..13.3）+ 连击计数；
+/// - 左下：水墨墨圈摇杆（2.5..18.8, 68.1..94.8）；
+/// - 中下：朱砂等级小印（27.8..31.3, 88.9..95.6）+ 赭石浓墨笔刷经验条（31.5..73.3, 90.7..94.1）；
+/// - 右下：3 枚水墨技能墨圈（严格控制在 82..98, 70..95 范围内，不遮挡概念稿主体）。
 /// </summary>
 public class BattleHUD : MonoBehaviour
 {
@@ -29,13 +29,21 @@ public class BattleHUD : MonoBehaviour
         }
     }
 
-    /// <summary>右下角 3 枚技能按钮点击事件（0=刀光/斩，1=旋涡/旋，2=身法/闪），供玩法分支接入。</summary>
+    /// <summary>右下角 3 枚技能按钮点击事件（0=刀光/斩，1=旋涡/绝，2=身法/闪），供玩法分支接入。</summary>
     public event Action<int> OnSkillButtonClicked;
 
     private Canvas _canvas;
     private RectTransform _canvasRect;
     private RectTransform _statusPanelRect;
+    private RectTransform _avatarRect;
+    private RectTransform _hpLabelRect;
+    private RectTransform _hpBarRect;
+    private RectTransform _staminaLabelRect;
+    private RectTransform _staminaBarRect;
     private RectTransform _expPanelRect;
+    private RectTransform _levelSealRect;
+    private RectTransform _expLabelRect;
+    private RectTransform _expBarRect;
     private RectTransform _waveObjectiveRect;
     private RectTransform _bossHpRect;
     private RectTransform _pauseButtonRect;
@@ -108,7 +116,7 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 为玩家初始化 HUD（960x540 参考分辨率，8px 网格对齐，全中文标签，无压条遮挡，全部字号 >= 16px）。
+    /// 为玩家初始化 HUD（1:1 对齐概念稿 A-splash_2-hud，支持横屏 16:9 与 540x960 竖屏自适应）。
     /// </summary>
     public void InitializeForPlayer(CharacterStats playerStats)
     {
@@ -117,32 +125,20 @@ public class BattleHUD : MonoBehaviour
             return;
         }
 
-        // 1. 左上角：主角头像墨圈 + 血 / 气 毛笔条（干净通透宣纸微衬，不画厚重方框）
-        var statusPanel = CreateSubtleBackdropPanel(_canvas.transform, "StatusPanel", new Vector2(276f, 76f), new Vector2(0f, 1f), new Vector2(12f, -12f));
+        // 1. 左上角透明编组容器（无矩形灰底块，保证不污染背景色调，同时保持 StatusPanel 节点兼容测试）
+        var statusPanel = CreateTransparentGroup(_canvas.transform, "StatusPanel");
         _statusPanelRect = statusPanel.GetComponent<RectTransform>();
 
         CreateAvatarCluster(statusPanel.transform);
-
-        // 第一行：血（严格与 HPBar 分离不重叠）
-        CreateAlignedLabel(
-            statusPanel.transform,
-            "HpLabel",
-            "血",
-            new Vector2(0f, 1f),
-            new Vector2(74f, -10f),
-            new Vector2(24f, 24f),
-            ShuiMoPalette.Vermillion,
-            TextAnchor.MiddleCenter,
-            CombatUiFontProvider.FontSizeLabel,
-            UiFontRole.Calligraphy);
 
         var hpBrush = BrushBar.Create(
             statusPanel.transform,
             "HPBar",
             BrushBarVariant.Hp,
-            new Vector2(164f, 18f),
+            new Vector2(210f, 22f),
             new Vector2(0f, 1f),
-            new Vector2(102f, -13f));
+            Vector2.zero);
+        _hpBarRect = hpBrush.GetComponent<RectTransform>();
         var hpBar = hpBrush.gameObject.AddComponent<PlayerHPBar>();
         hpBar.hpSlider = hpBrush.Slider;
         hpBar.fillImage = hpBrush.FillImage;
@@ -150,26 +146,28 @@ public class BattleHUD : MonoBehaviour
         hpBar.Initialize(playerStats);
         _playerHPBar = hpBar;
 
-        // 第二行：气
-        CreateAlignedLabel(
+        var hpLabel = CreateAlignedLabel(
             statusPanel.transform,
-            "StaminaLabel",
-            "气",
+            "HpLabel",
+            "血",
             new Vector2(0f, 1f),
-            new Vector2(74f, -42f),
-            new Vector2(24f, 24f),
-            ShuiMoPalette.InkDeep,
+            Vector2.zero,
+            new Vector2(22f, 22f),
+            ShuiMoPalette.Vermillion,
             TextAnchor.MiddleCenter,
-            CombatUiFontProvider.FontSizeLabel,
+            CombatUiFontProvider.FontSizeBody,
             UiFontRole.Calligraphy);
+        hpLabel.raycastTarget = false;
+        _hpLabelRect = hpLabel.rectTransform;
 
         var qiBrush = BrushBar.Create(
             statusPanel.transform,
             "StaminaBar",
             BrushBarVariant.Qi,
-            new Vector2(164f, 18f),
+            new Vector2(198f, 22f),
             new Vector2(0f, 1f),
-            new Vector2(102f, -45f));
+            Vector2.zero);
+        _staminaBarRect = qiBrush.GetComponent<RectTransform>();
         var staminaBar = qiBrush.gameObject.AddComponent<StaminaBar>();
         staminaBar.staminaSlider = qiBrush.Slider;
         staminaBar.fillImage = qiBrush.FillImage;
@@ -177,21 +175,35 @@ public class BattleHUD : MonoBehaviour
         staminaBar.Initialize(playerStats);
         _staminaBar = staminaBar;
 
-        // 2. 底部中间：朱砂等级方印 + 修为标签 + 赭石经验毛笔条
+        var qiLabel = CreateAlignedLabel(
+            statusPanel.transform,
+            "StaminaLabel",
+            "气",
+            new Vector2(0f, 1f),
+            Vector2.zero,
+            new Vector2(22f, 22f),
+            ShuiMoPalette.InkBlack,
+            TextAnchor.MiddleCenter,
+            CombatUiFontProvider.FontSizeBody,
+            UiFontRole.Calligraphy);
+        qiLabel.raycastTarget = false;
+        _staminaLabelRect = qiLabel.rectTransform;
+
+        // 2. 底部中间：朱砂等级方印 + 赭石经验毛笔条 + “修为”轻标签
         CreateExpBar(playerStats);
 
-        // 3. 右上角：朱砂印章暂停按钮 + 书法连击计数器
+        // 3. 右上角：朱砂双竖印章暂停按钮 + 书法连击计数器
         CreatePauseButton();
         CreateComboCounter();
 
-        // 4. 左下角：水墨虚拟摇杆
+        // 4. 左下角：水墨虚拟摇杆（2.5..18.8, 68.1..94.8）
         _virtualJoystick = InkVirtualJoystick.Create(
             _canvas.transform,
             "VirtualJoystick",
-            new Vector2(20f, 20f),
-            104f);
+            new Vector2(24f, 28f),
+            144f);
 
-        // 5. 右下角：3 枚水墨圆形技能/切流派按钮（预留点击接口）
+        // 5. 右下角：3 枚水墨圆形技能按钮（82..98, 70..95）
         CreateSkillButtons();
 
         _playerHudInitialized = true;
@@ -202,19 +214,34 @@ public class BattleHUD : MonoBehaviour
     {
         var avatarRoot = new GameObject("AvatarCluster");
         avatarRoot.transform.SetParent(parent, false);
-        var rt = avatarRoot.AddComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = new Vector2(6f, -6f);
-        rt.sizeDelta = new Vector2(64f, 64f);
+        _avatarRect = avatarRoot.AddComponent<RectTransform>();
 
-        // 宣纸内底
+        // 朱砂方印底衬（严格对齐概念稿左上角朱砂方印头像 2.1..7.1, 3.7..14.1）
+        var sealBg = avatarRoot.AddComponent<Image>();
+        var sealSprite = InkUiArtFactory.CreateSealSprite(96, ShuiMoPalette.Vermillion);
+        _ownedSprites.Add(sealSprite);
+        sealBg.sprite = sealSprite;
+        sealBg.color = Color.white;
+        sealBg.preserveAspect = false;
+        sealBg.raycastTarget = false;
+
+        // 内嵌主角 Q 版水墨头像（宣纸小底衬 + 头像）
+        var innerPaperGo = new GameObject("AvatarInnerPaper");
+        innerPaperGo.transform.SetParent(avatarRoot.transform, false);
+        var ipRt = innerPaperGo.AddComponent<RectTransform>();
+        ipRt.anchorMin = new Vector2(0.14f, 0.14f);
+        ipRt.anchorMax = new Vector2(0.86f, 0.86f);
+        ipRt.offsetMin = Vector2.zero;
+        ipRt.offsetMax = Vector2.zero;
+        var ipImg = innerPaperGo.AddComponent<Image>();
+        ipImg.color = new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.90f);
+        ipImg.raycastTarget = false;
+
         var portraitGo = new GameObject("PlayerAvatar");
         portraitGo.transform.SetParent(avatarRoot.transform, false);
         var prt = portraitGo.AddComponent<RectTransform>();
-        prt.anchorMin = new Vector2(0.10f, 0.10f);
-        prt.anchorMax = new Vector2(0.90f, 0.90f);
+        prt.anchorMin = new Vector2(0.14f, 0.14f);
+        prt.anchorMax = new Vector2(0.86f, 0.86f);
         prt.offsetMin = Vector2.zero;
         prt.offsetMax = Vector2.zero;
         var portraitImg = portraitGo.AddComponent<Image>();
@@ -223,57 +250,23 @@ public class BattleHUD : MonoBehaviour
         portraitImg.color = Color.white;
         portraitImg.raycastTarget = false;
         portraitImg.enabled = portraitImg.sprite != null;
-
-        // 外圈墨笔圆框（avatar-frame）
-        var frameGo = new GameObject("AvatarFrame");
-        frameGo.transform.SetParent(avatarRoot.transform, false);
-        var frt = frameGo.AddComponent<RectTransform>();
-        frt.anchorMin = Vector2.zero;
-        frt.anchorMax = Vector2.one;
-        frt.offsetMin = Vector2.zero;
-        frt.offsetMax = Vector2.zero;
-        var frameImg = frameGo.AddComponent<Image>();
-        var kitFrame = InkUiKitAssets.AvatarFrame;
-        if (kitFrame != null)
-        {
-            frameImg.sprite = kitFrame;
-            frameImg.preserveAspect = true;
-            frameImg.color = Color.white;
-        }
-        else
-        {
-            var fallback = InkUiArtFactory.CreateTalentNodeCircleSprite(
-                96,
-                new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.2f),
-                ShuiMoPalette.InkDeep,
-                filled: false,
-                vermillionCue: false,
-                selectedRing: false);
-            _ownedSprites.Add(fallback);
-            frameImg.sprite = fallback;
-        }
-        frameImg.raycastTarget = false;
     }
 
     /// <summary>
-    /// 创建右上角触控暂停按钮（朱砂篆刻印章质感 + 毛笔双竖图标 + “暂停” 20px）。
+    /// 创建右上角暂停印章按钮（1:1 还原概念稿朱砂方印内两道竖笔，坐标 92.7..98.2, 3.7..13.3）。
     /// </summary>
     private void CreatePauseButton()
     {
         var btnGo = new GameObject("BtnPause");
         btnGo.transform.SetParent(_canvas.transform, false);
         _pauseButtonRect = btnGo.AddComponent<RectTransform>();
-        _pauseButtonRect.anchorMin = new Vector2(1f, 1f);
-        _pauseButtonRect.anchorMax = new Vector2(1f, 1f);
-        _pauseButtonRect.pivot = new Vector2(1f, 1f);
-        _pauseButtonRect.anchoredPosition = new Vector2(-14f, -14f);
-        _pauseButtonRect.sizeDelta = new Vector2(92f, 44f);
 
         var bgImg = btnGo.AddComponent<Image>();
         var sealSprite = InkUiArtFactory.CreateSealSprite(96, ShuiMoPalette.Vermillion);
         _ownedSprites.Add(sealSprite);
         bgImg.sprite = sealSprite;
         bgImg.color = Color.white;
+        bgImg.preserveAspect = false;
 
         var button = btnGo.AddComponent<Button>();
         button.targetGraphic = bgImg;
@@ -287,42 +280,28 @@ public class BattleHUD : MonoBehaviour
         button.onClick.AddListener(HandlePauseButtonClick);
         _pauseButton = button;
 
+        // 印章内居中两道宣纸白竖笔（无西式圆框、无冗余文字撑宽）
         var iconGo = new GameObject("PauseIcon");
         iconGo.transform.SetParent(btnGo.transform, false);
         var iconRect = iconGo.AddComponent<RectTransform>();
-        iconRect.anchorMin = new Vector2(0f, 0.5f);
-        iconRect.anchorMax = new Vector2(0f, 0.5f);
-        iconRect.pivot = new Vector2(0f, 0.5f);
-        iconRect.anchoredPosition = new Vector2(12f, 0f);
-        iconRect.sizeDelta = new Vector2(14f, 16f);
+        iconRect.anchorMin = new Vector2(0.24f, 0.22f);
+        iconRect.anchorMax = new Vector2(0.76f, 0.78f);
+        iconRect.offsetMin = Vector2.zero;
+        iconRect.offsetMax = Vector2.zero;
 
-        // 两道清晰的宣纸白双竖，确保在朱砂印章底上高对比可读
         for (int b = 0; b < 2; b++)
         {
             var barGo = new GameObject(b == 0 ? "PauseBarL" : "PauseBarR");
             barGo.transform.SetParent(iconGo.transform, false);
             var brt = barGo.AddComponent<RectTransform>();
-            brt.anchorMin = new Vector2(b == 0 ? 0.14f : 0.62f, 0.08f);
-            brt.anchorMax = new Vector2(b == 0 ? 0.38f : 0.86f, 0.92f);
+            brt.anchorMin = new Vector2(b == 0 ? 0.14f : 0.62f, 0.04f);
+            brt.anchorMax = new Vector2(b == 0 ? 0.38f : 0.86f, 0.96f);
             brt.offsetMin = Vector2.zero;
             brt.offsetMax = Vector2.zero;
             var barImg = barGo.AddComponent<Image>();
             barImg.color = ShuiMoPalette.RicePaper;
             barImg.raycastTarget = false;
         }
-
-        var label = CreateAlignedLabel(
-            btnGo.transform,
-            "PauseLabel",
-            "暂停",
-            new Vector2(1f, 0.5f),
-            new Vector2(-10f, 0f),
-            new Vector2(52f, 28f),
-            ShuiMoPalette.RicePaper,
-            TextAnchor.MiddleCenter,
-            CombatUiFontProvider.FontSizeLabel,
-            UiFontRole.Calligraphy);
-        label.raycastTarget = false;
     }
 
     private void CreateSkillButtons()
@@ -330,43 +309,36 @@ public class BattleHUD : MonoBehaviour
         var group = new GameObject("SkillButtonsGroup");
         group.transform.SetParent(_canvas.transform, false);
         _skillGroupRect = group.AddComponent<RectTransform>();
-        _skillGroupRect.anchorMin = new Vector2(1f, 0f);
-        _skillGroupRect.anchorMax = new Vector2(1f, 0f);
-        _skillGroupRect.pivot = new Vector2(1f, 0f);
-        _skillGroupRect.anchoredPosition = new Vector2(-16f, 16f);
-        _skillGroupRect.sizeDelta = new Vector2(152f, 128f);
 
-        // 主斩击大圆（右下角最大热区）
+        // 3 枚技能墨圈严格位于 82..98, 70..95 范围内（153x135 逻辑盒）
         CreateSingleSkillCircle(
             group.transform,
             "BtnSkillSlash",
             "斩",
             InkUiKitAssets.SkillSlash,
-            new Vector2(-4f, 4f),
-            64f,
-            20,
+            new Vector2(-6f, 18f),
+            56f,
+            18,
             0);
 
-        // 旋涡技能圆（主圆左侧）
         CreateSingleSkillCircle(
             group.transform,
             "BtnSkillSwirl",
             "绝",
             InkUiKitAssets.SkillSwirl,
-            new Vector2(-78f, 10f),
-            54f,
-            18,
+            new Vector2(-74f, 20f),
+            48f,
+            16,
             1);
 
-        // 身法/切流派圆（主圆上方）
         CreateSingleSkillCircle(
             group.transform,
             "BtnSkillDash",
             "闪",
             InkUiKitAssets.SkillDash,
-            new Vector2(-12f, 76f),
-            54f,
-            18,
+            new Vector2(-12f, 82f),
+            48f,
+            16,
             2);
     }
 
@@ -389,11 +361,10 @@ public class BattleHUD : MonoBehaviour
         rt.anchoredPosition = posFromBottomRight;
         rt.sizeDelta = new Vector2(diameter, diameter);
 
-        // 柔和宣纸圆形底衬，确保水墨技能图案在深色山石前依然醒目
         var backing = go.AddComponent<Image>();
         var circleBg = InkUiArtFactory.CreateTalentNodeCircleSprite(
             96,
-            new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.84f),
+            new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.80f),
             ShuiMoPalette.InkDeep,
             filled: false,
             vermillionCue: false,
@@ -407,8 +378,8 @@ public class BattleHUD : MonoBehaviour
             var iconGo = new GameObject("SkillIcon");
             iconGo.transform.SetParent(go.transform, false);
             var irt = iconGo.AddComponent<RectTransform>();
-            irt.anchorMin = new Vector2(0.08f, 0.08f);
-            irt.anchorMax = new Vector2(0.92f, 0.92f);
+            irt.anchorMin = new Vector2(0.10f, 0.10f);
+            irt.anchorMax = new Vector2(0.90f, 0.90f);
             irt.offsetMin = Vector2.zero;
             irt.offsetMax = Vector2.zero;
             var iconImg = iconGo.AddComponent<Image>();
@@ -418,14 +389,13 @@ public class BattleHUD : MonoBehaviour
             iconImg.raycastTarget = false;
         }
 
-        // 技能圆正下方清晰小字标识（与墨圈底边留出间距不压圈，>=16px）
         var label = CreateAlignedLabel(
             go.transform,
             "SkillLabel",
             caption,
             new Vector2(0.5f, 0f),
             new Vector2(0f, -14f),
-            new Vector2(36f, 22f),
+            new Vector2(32f, 20f),
             ShuiMoPalette.InkBlack,
             TextAnchor.MiddleCenter,
             fontSize,
@@ -470,11 +440,6 @@ public class BattleHUD : MonoBehaviour
         var go = new GameObject("ComboCounter");
         go.transform.SetParent(_canvas.transform, false);
         _comboRect = go.AddComponent<RectTransform>();
-        _comboRect.anchorMin = new Vector2(1f, 1f);
-        _comboRect.anchorMax = new Vector2(1f, 1f);
-        _comboRect.pivot = new Vector2(1f, 1f);
-        _comboRect.anchoredPosition = new Vector2(-16f, -66f);
-        _comboRect.sizeDelta = new Vector2(160f, 48f);
 
         var txt = go.AddComponent<Text>();
         txt.text = "";
@@ -490,11 +455,11 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 创建底部修为与等级编组（左侧等级朱砂方印 16px + “修为” 20px + 赭石毛笔笔刷经验条）。
+    /// 创建底部修为与等级编组（等级朱砂小印 27.8..31.3, 88.9..95.6 + 赭石经验笔刷条 31.5..73.3, 90.7..94.1）。
     /// </summary>
     private void CreateExpBar(CharacterStats stats)
     {
-        var panel = CreateSubtleBackdropPanel(_canvas.transform, "ExpPanel", new Vector2(360f, 52f), new Vector2(0.5f, 0f), new Vector2(0f, 12f));
+        var panel = CreateTransparentGroup(_canvas.transform, "ExpPanel");
         _expPanelRect = panel.GetComponent<RectTransform>();
 
         var sealBadge = SealBadge.Create(
@@ -502,37 +467,41 @@ public class BattleHUD : MonoBehaviour
             "LevelSeal",
             $"{stats.level}级",
             SealShape.Square,
-            new Vector2(40f, 40f),
+            new Vector2(34f, 36f),
             CombatUiFontProvider.FontSizeBody,
             solidFill: true,
             sealColor: ShuiMoPalette.Vermillion,
             fontRole: UiFontRole.BodyBold);
-        var sealRect = sealBadge.GetComponent<RectTransform>();
-        sealRect.anchorMin = new Vector2(0f, 0.5f);
-        sealRect.anchorMax = new Vector2(0f, 0.5f);
-        sealRect.pivot = new Vector2(0f, 0.5f);
-        sealRect.anchoredPosition = new Vector2(8f, 0f);
+        _levelSealRect = sealBadge.GetComponent<RectTransform>();
+        sealBadge.SealImage.preserveAspect = false;
         sealBadge.Label.gameObject.name = "LevelText";
-
-        CreateAlignedLabel(
-            panel.transform,
-            "ExpLabel",
-            "修为",
-            new Vector2(0f, 0.5f),
-            new Vector2(54f, 0f),
-            new Vector2(46f, 28f),
-            ShuiMoPalette.InkBlack,
-            TextAnchor.MiddleLeft,
-            CombatUiFontProvider.FontSizeLabel,
-            UiFontRole.Calligraphy);
 
         var expBrush = BrushBar.Create(
             panel.transform,
             "ExpBar",
             BrushBarVariant.Exp,
-            new Vector2(246f, 16f),
-            new Vector2(0f, 0.5f),
-            new Vector2(104f, 0f));
+            new Vector2(400f, 18f),
+            new Vector2(0f, 0f),
+            Vector2.zero);
+        if (expBrush.TrackImage != null)
+        {
+            expBrush.TrackImage.color = new Color(0.28f, 0.25f, 0.22f, 0.78f);
+        }
+        _expBarRect = expBrush.GetComponent<RectTransform>();
+
+        var expLabel = CreateAlignedLabel(
+            panel.transform,
+            "ExpLabel",
+            "修为",
+            new Vector2(0f, 0f),
+            Vector2.zero,
+            new Vector2(42f, 22f),
+            ShuiMoPalette.InkBlack,
+            TextAnchor.MiddleLeft,
+            CombatUiFontProvider.FontSizeBody,
+            UiFontRole.Calligraphy);
+        expLabel.raycastTarget = false;
+        _expLabelRect = expLabel.rectTransform;
 
         var expBar = expBrush.gameObject.AddComponent<ExpBar>();
         expBar.expSlider = expBrush.Slider;
@@ -542,30 +511,15 @@ public class BattleHUD : MonoBehaviour
         _expBar = expBar;
     }
 
-    private static GameObject CreateSubtleBackdropPanel(
-        Transform parent,
-        string name,
-        Vector2 size,
-        Vector2 anchorAndPivot,
-        Vector2 anchoredPosition)
+    private static GameObject CreateTransparentGroup(Transform parent, string name)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         var rt = go.AddComponent<RectTransform>();
-        rt.anchorMin = anchorAndPivot;
-        rt.anchorMax = anchorAndPivot;
-        rt.pivot = anchorAndPivot;
-        rt.anchoredPosition = anchoredPosition;
-        rt.sizeDelta = size;
-
-        // 极轻暖宣半透明衬底（不遮挡水墨山水背景，同时确保血气条与文字清晰可读）
-        var bg = go.AddComponent<Image>();
-        bg.color = new Color(
-            ShuiMoPalette.RicePaper.r,
-            ShuiMoPalette.RicePaper.g,
-            ShuiMoPalette.RicePaper.b,
-            0.52f);
-        bg.raycastTarget = false;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
         return go;
     }
 
@@ -633,27 +587,23 @@ public class BattleHUD : MonoBehaviour
                 _canvas.transform,
                 "WaveObjectiveView",
                 ScrollPanelStyle.WaveFrame,
-                new Vector2(248f, 68f));
+                new Vector2(256f, 52f));
             _waveObjectiveRect = waveScroll.GetComponent<RectTransform>();
-            _waveObjectiveRect.anchorMin = new Vector2(0.5f, 1f);
-            _waveObjectiveRect.anchorMax = new Vector2(0.5f, 1f);
-            _waveObjectiveRect.pivot = new Vector2(0.5f, 1f);
-            _waveObjectiveRect.anchoredPosition = new Vector2(0f, -8f);
 
             _waveObjectiveView = waveScroll.gameObject.AddComponent<WaveObjectiveView>();
             _waveObjectiveView.waveText = CreateBattleLabel(
                 waveScroll.ContentRoot,
                 "WaveText",
-                new Vector2(0f, 10f),
+                new Vector2(0f, 9f),
                 CombatUiFontProvider.FontSizeLabel,
                 26f,
                 UiFontRole.Calligraphy);
             _waveObjectiveView.aliveText = CreateBattleLabel(
                 waveScroll.ContentRoot,
                 "AliveText",
-                new Vector2(0f, -14f),
+                new Vector2(0f, -12f),
                 CombatUiFontProvider.FontSizeBody,
-                22f,
+                24f,
                 UiFontRole.Body);
         }
 
@@ -663,24 +613,20 @@ public class BattleHUD : MonoBehaviour
                 _canvas.transform,
                 "BossHPBar",
                 ScrollPanelStyle.WaveFrame,
-                new Vector2(368f, 72f));
+                new Vector2(360f, 64f));
             _bossHpRect = bossPanel.GetComponent<RectTransform>();
-            _bossHpRect.anchorMin = new Vector2(0.5f, 1f);
-            _bossHpRect.anchorMax = new Vector2(0.5f, 1f);
-            _bossHpRect.pivot = new Vector2(0.5f, 1f);
-            _bossHpRect.anchoredPosition = new Vector2(0f, -96f);
 
             var bossBrush = BrushBar.Create(
                 bossPanel.ContentRoot,
                 "BossHealthSlider",
                 BrushBarVariant.Boss,
-                new Vector2(288f, 16f),
+                new Vector2(280f, 16f),
                 new Vector2(0.5f, 1f),
-                new Vector2(0f, -4f));
-            var bossName = CreateBattleLabel(bossPanel.ContentRoot, "BossName", new Vector2(-72f, -16f), CombatUiFontProvider.FontSizeBody, 22f, UiFontRole.Calligraphy);
+                new Vector2(0f, -2f));
+            var bossName = CreateBattleLabel(bossPanel.ContentRoot, "BossName", new Vector2(-72f, -14f), CombatUiFontProvider.FontSizeBody, 22f, UiFontRole.Calligraphy);
             bossName.rectTransform.sizeDelta = new Vector2(148f, 22f);
             bossName.alignment = TextAnchor.MiddleLeft;
-            var phase = CreateBattleLabel(bossPanel.ContentRoot, "PhaseText", new Vector2(72f, -16f), CombatUiFontProvider.FontSizeBody, 22f, UiFontRole.BodyBold);
+            var phase = CreateBattleLabel(bossPanel.ContentRoot, "PhaseText", new Vector2(72f, -14f), CombatUiFontProvider.FontSizeBody, 22f, UiFontRole.BodyBold);
             phase.rectTransform.sizeDelta = new Vector2(132f, 22f);
             phase.alignment = TextAnchor.MiddleRight;
 
@@ -699,103 +645,110 @@ public class BattleHUD : MonoBehaviour
             return;
         }
 
-        _lastCanvasSize = _canvasRect.rect.size;
+        var canvasSize = _canvasRect.rect.size;
+        float cw = canvasSize.x > 1f ? canvasSize.x : InkUiLayout.ReferenceWidth;
+        float ch = canvasSize.y > 1f ? canvasSize.y : InkUiLayout.ReferenceHeight;
+        _lastCanvasSize = canvasSize;
         bool portrait = InkUiLayout.IsPortrait(_canvasRect);
 
         if (portrait)
         {
-            // 540x960 竖屏：顶部状态与暂停分列左右，波次横卷退至次行避免窄屏重叠；底部经验条抬升至摇杆/技能之上
-            if (_statusPanelRect != null)
-            {
-                _statusPanelRect.anchoredPosition = new Vector2(10f, -12f);
-                _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
-            }
+            // 540x960 竖屏自适应：保持 StatusPanel 左上角点锚 (0,1) 与 ExpPanel 底部居中锚 (0.5,0)
+            SetTopLeftBox(_statusPanelRect, cw, ch, 2.0f, 1.8f, 59.0f, 8.6f);
+            PlaceInSubBox(_avatarRect, 2.0f, 1.8f, 59.0f, 8.6f, 2.5f, 2.0f, 13.5f, 8.2f);
+            PlaceInSubBox(_hpBarRect, 2.0f, 1.8f, 59.0f, 8.6f, 15.0f, 2.4f, 52.0f, 5.0f);
+            PlaceInSubBox(_hpLabelRect, 2.0f, 1.8f, 59.0f, 8.6f, 53.0f, 2.2f, 58.0f, 5.2f);
+            PlaceInSubBox(_staminaBarRect, 2.0f, 1.8f, 59.0f, 8.6f, 15.0f, 5.6f, 50.0f, 8.0f);
+            PlaceInSubBox(_staminaLabelRect, 2.0f, 1.8f, 59.0f, 8.6f, 51.0f, 5.4f, 56.0f, 8.2f);
 
-            if (_pauseButtonRect != null)
-            {
-                _pauseButtonRect.anchoredPosition = new Vector2(-10f, -14f);
-            }
+            InkUiLayout.ApplyScreenPercentRect(_pauseButtonRect, 86.0f, 2.0f, 97.0f, 8.2f);
+            InkUiLayout.ApplyScreenPercentRect(_waveObjectiveRect, 24.0f, 9.6f, 76.0f, 16.0f);
+            InkUiLayout.ApplyScreenPercentRect(_bossHpRect, 14.0f, 17.0f, 86.0f, 23.8f);
+            InkUiLayout.ApplyScreenPercentRect(_comboRect, 68.0f, 9.5f, 97.0f, 15.0f);
 
-            if (_waveObjectiveRect != null)
-            {
-                _waveObjectiveRect.anchoredPosition = new Vector2(0f, -94f);
-                _waveObjectiveRect.sizeDelta = new Vector2(264f, 68f);
-            }
-
-            if (_bossHpRect != null)
-            {
-                _bossHpRect.anchoredPosition = new Vector2(0f, -166f);
-            }
-
-            if (_comboRect != null)
-            {
-                _comboRect.anchoredPosition = new Vector2(-12f, -68f);
-            }
-
-            if (_expPanelRect != null)
-            {
-                _expPanelRect.anchoredPosition = new Vector2(0f, 152f);
-                _expPanelRect.sizeDelta = new Vector2(360f, 52f);
-            }
+            SetBottomCenterBox(_expPanelRect, cw, ch, 9.0f, 75.5f, 91.0f, 81.2f);
+            PlaceInSubBox(_levelSealRect, 9.0f, 75.5f, 91.0f, 81.2f, 10.0f, 76.0f, 19.0f, 80.5f);
+            PlaceInSubBox(_expBarRect, 9.0f, 75.5f, 91.0f, 81.2f, 20.5f, 77.2f, 78.0f, 79.6f);
+            PlaceInSubBox(_expLabelRect, 9.0f, 75.5f, 91.0f, 81.2f, 79.5f, 76.5f, 90.0f, 80.5f);
 
             if (_virtualJoystick != null)
             {
-                var jrt = _virtualJoystick.GetComponent<RectTransform>();
-                jrt.anchoredPosition = new Vector2(20f, 24f);
+                InkUiLayout.ApplyScreenPercentRect(_virtualJoystick.GetComponent<RectTransform>(), 4.0f, 82.5f, 30.0f, 97.5f);
             }
 
             if (_skillGroupRect != null)
             {
-                _skillGroupRect.anchoredPosition = new Vector2(-16f, 34f);
+                InkUiLayout.ApplyScreenPercentRect(_skillGroupRect, 64.0f, 81.0f, 97.0f, 97.5f);
             }
         }
         else
         {
-            // 960x540 横屏标准排布（方案甲概念图）
-            if (_statusPanelRect != null)
-            {
-                _statusPanelRect.anchoredPosition = new Vector2(12f, -12f);
-                _statusPanelRect.sizeDelta = new Vector2(276f, 76f);
-            }
+            // 16:9 横屏：严格 1:1 对齐 F:\ui-concepts\spec-1to1.md 第 2 节全部元素坐标
+            // StatusPanel 紧贴左上状态区（2.0..32.5%, 3.5..14.5%），与波次卷轴（36.7..63.3%）零重叠
+            SetTopLeftBox(_statusPanelRect, cw, ch, 2.0f, 3.5f, 32.5f, 14.5f);
+            PlaceInSubBox(_avatarRect, 2.0f, 3.5f, 32.5f, 14.5f, 2.1f, 3.7f, 7.1f, 14.1f);
+            PlaceInSubBox(_hpBarRect, 2.0f, 3.5f, 32.5f, 14.5f, 7.7f, 4.4f, 29.6f, 8.6f);
+            PlaceInSubBox(_hpLabelRect, 2.0f, 3.5f, 32.5f, 14.5f, 29.8f, 4.0f, 32.2f, 8.8f);
+            PlaceInSubBox(_staminaBarRect, 2.0f, 3.5f, 32.5f, 14.5f, 7.7f, 9.6f, 28.3f, 13.6f);
+            PlaceInSubBox(_staminaLabelRect, 2.0f, 3.5f, 32.5f, 14.5f, 28.5f, 9.2f, 31.0f, 13.8f);
 
-            if (_pauseButtonRect != null)
-            {
-                _pauseButtonRect.anchoredPosition = new Vector2(-14f, -14f);
-            }
+            InkUiLayout.ApplyScreenPercentRect(_waveObjectiveRect, 36.7f, 3.3f, 63.3f, 13.0f);
+            InkUiLayout.ApplyScreenPercentRect(_bossHpRect, 31.5f, 14.5f, 68.5f, 25.0f);
+            InkUiLayout.ApplyScreenPercentRect(_pauseButtonRect, 92.7f, 3.7f, 98.2f, 13.3f);
+            InkUiLayout.ApplyScreenPercentRect(_comboRect, 82.0f, 14.6f, 98.2f, 23.0f);
 
-            if (_waveObjectiveRect != null)
-            {
-                _waveObjectiveRect.anchoredPosition = new Vector2(0f, -8f);
-                _waveObjectiveRect.sizeDelta = new Vector2(248f, 68f);
-            }
-
-            if (_bossHpRect != null)
-            {
-                _bossHpRect.anchoredPosition = new Vector2(0f, -96f);
-            }
-
-            if (_comboRect != null)
-            {
-                _comboRect.anchoredPosition = new Vector2(-16f, -66f);
-            }
-
-            if (_expPanelRect != null)
-            {
-                _expPanelRect.anchoredPosition = new Vector2(0f, 12f);
-                _expPanelRect.sizeDelta = new Vector2(360f, 52f);
-            }
+            // ExpPanel 紧贴底部中央修为区（27.5..79.0%, 88.5..96.0%）
+            SetBottomCenterBox(_expPanelRect, cw, ch, 27.5f, 88.5f, 79.0f, 96.0f);
+            PlaceInSubBox(_levelSealRect, 27.5f, 88.5f, 79.0f, 96.0f, 27.8f, 88.9f, 31.3f, 95.6f);
+            PlaceInSubBox(_expBarRect, 27.5f, 88.5f, 79.0f, 96.0f, 31.5f, 90.7f, 73.3f, 94.1f);
+            PlaceInSubBox(_expLabelRect, 27.5f, 88.5f, 79.0f, 96.0f, 73.8f, 89.4f, 78.6f, 95.2f);
 
             if (_virtualJoystick != null)
             {
-                var jrt = _virtualJoystick.GetComponent<RectTransform>();
-                jrt.anchoredPosition = new Vector2(20f, 16f);
+                InkUiLayout.ApplyScreenPercentRect(_virtualJoystick.GetComponent<RectTransform>(), 2.5f, 68.1f, 18.8f, 94.8f);
             }
 
             if (_skillGroupRect != null)
             {
-                _skillGroupRect.anchoredPosition = new Vector2(-16f, 28f);
+                InkUiLayout.ApplyScreenPercentRect(_skillGroupRect, 82.0f, 70.0f, 98.0f, 95.0f);
             }
         }
+    }
+
+    private static void SetTopLeftBox(RectTransform rt, float cw, float ch, float x0Pct, float y0Pct, float x1Pct, float y1Pct)
+    {
+        if (rt == null) return;
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(cw * x0Pct * 0.01f, -ch * y0Pct * 0.01f);
+        rt.sizeDelta = new Vector2(cw * (x1Pct - x0Pct) * 0.01f, ch * (y1Pct - y0Pct) * 0.01f);
+    }
+
+    private static void SetBottomCenterBox(RectTransform rt, float cw, float ch, float x0Pct, float y0Pct, float x1Pct, float y1Pct)
+    {
+        if (rt == null) return;
+        rt.anchorMin = new Vector2(0.5f, 0f);
+        rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        float centerXPct = (x0Pct + x1Pct) * 0.5f;
+        rt.anchoredPosition = new Vector2(cw * (centerXPct - 50f) * 0.01f, ch * (100f - y1Pct) * 0.01f);
+        rt.sizeDelta = new Vector2(cw * (x1Pct - x0Pct) * 0.01f, ch * (y1Pct - y0Pct) * 0.01f);
+    }
+
+    private static void PlaceInSubBox(
+        RectTransform rt,
+        float px0, float py0, float px1, float py1,
+        float x0, float y0, float x1, float y1)
+    {
+        if (rt == null) return;
+        float pw = px1 - px0;
+        float ph = py1 - py0;
+        rt.anchorMin = new Vector2((x0 - px0) / pw, (py1 - y1) / ph);
+        rt.anchorMax = new Vector2((x1 - px0) / pw, (py1 - y0) / ph);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
     }
 
     private static Text CreateBattleLabel(

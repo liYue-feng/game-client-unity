@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 局外流派解锁的最小界面。正式水墨页交给菜单侧替换。
-/// 结算页会打开它；主菜单不改。
+/// 局外流派解锁水墨装裱面板（保留 Open 静态接口兼容旧调用，样式升级为 ScrollPanel + InkButton；
+/// 完整交互与主菜单入口由 StyleScrollUI 提供，不再在结算页自动弹出）。
 /// </summary>
 public class StyleUnlockBoard : MonoBehaviour
 {
@@ -20,14 +20,27 @@ public class StyleUnlockBoard : MonoBehaviour
         return board;
     }
 
-    void Build()
+    private void Build()
     {
-
         var rect = gameObject.AddComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(280f, 220f);
-        var background = gameObject.AddComponent<Image>();
-        background.color = ShuiMoPalette.AgedPaper;
-        background.raycastTarget = true;
+        rect.sizeDelta = new Vector2(312f, 292f);
+
+        var scroll = ScrollPanel.Create(transform, "StyleBoardScroll", ScrollPanelStyle.MountedPanel, new Vector2(312f, 292f));
+        var inner = scroll.ContentRoot;
+
+        var titleGo = new GameObject("Title");
+        titleGo.transform.SetParent(inner, false);
+        var titleRt = titleGo.AddComponent<RectTransform>();
+        titleRt.anchorMin = new Vector2(0.5f, 1f);
+        titleRt.anchorMax = new Vector2(0.5f, 1f);
+        titleRt.anchoredPosition = new Vector2(0f, -14f);
+        titleRt.sizeDelta = new Vector2(200f, 28f);
+        var title = titleGo.AddComponent<Text>();
+        title.text = "流派解封";
+        title.alignment = TextAnchor.MiddleCenter;
+        title.color = ShuiMoPalette.InkBlack;
+        title.fontSize = CombatUiFontProvider.FontSizeLabel;
+        CombatUiFontProvider.ApplyRole(title, UiFontRole.Calligraphy);
 
         var styles = new[]
         {
@@ -36,43 +49,42 @@ public class StyleUnlockBoard : MonoBehaviour
             CombatStyleID.Blood,
             CombatStyleID.Sword
         };
+
         for (int i = 0; i < styles.Length; i++)
         {
             var style = styles[i];
             var data = StyleDatabase.GetStyle(style);
-            var buttonObject = new GameObject(data.styleName);
-            buttonObject.transform.SetParent(transform, false);
-            var buttonRect = buttonObject.AddComponent<RectTransform>();
-            buttonRect.anchorMin = new Vector2(0.5f, 1f);
-            buttonRect.anchorMax = new Vector2(0.5f, 1f);
-            buttonRect.anchoredPosition = new Vector2(0f, -36f - i * 48f);
-            buttonRect.sizeDelta = new Vector2(240f, 40f);
-            var image = buttonObject.AddComponent<Image>();
-            image.color = StyleUnlockStore.IsUnlocked(style) ? ShuiMoPalette.RicePaper : ShuiMoPalette.InkPale;
-            var button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = image;
+            bool unlocked = StyleUnlockStore.IsUnlocked(style);
+            string caption = unlocked
+                ? data.styleName + "流 · 已解锁"
+                : data.styleName + "流 · " + StyleUnlockStore.UnlockGoldCost + "金";
+
+            var btn = InkButton.Create(
+                inner,
+                data.styleName,
+                caption,
+                unlocked ? InkButtonStyle.Secondary : InkButtonStyle.PrimaryVermilion,
+                new Vector2(216f, 38f),
+                null,
+                CombatUiFontProvider.FontSizeLabel,
+                unlocked ? ShuiMoPalette.InkDeep : ShuiMoPalette.RicePaper);
+            var brt = btn.GetComponent<RectTransform>();
+            brt.anchorMin = new Vector2(0.5f, 1f);
+            brt.anchorMax = new Vector2(0.5f, 1f);
+            brt.anchoredPosition = new Vector2(0f, -52f - i * 48f);
+
             var captured = style;
-            button.onClick.AddListener(() =>
+            var inkBtn = btn.GetComponent<InkButton>();
+            btn.onClick.AddListener(() =>
             {
                 StyleUnlockStore.TryUnlock(captured, out _);
-                image.color = StyleUnlockStore.IsUnlocked(captured) ? ShuiMoPalette.RicePaper : ShuiMoPalette.InkPale;
+                bool nowUnlocked = StyleUnlockStore.IsUnlocked(captured);
+                inkBtn.ConfigureStyle(
+                    nowUnlocked ? InkButtonStyle.Secondary : InkButtonStyle.PrimaryVermilion,
+                    nowUnlocked ? data.styleName + "流 · 已解锁" : data.styleName + "流 · " + StyleUnlockStore.UnlockGoldCost + "金",
+                    CombatUiFontProvider.FontSizeLabel,
+                    nowUnlocked ? ShuiMoPalette.InkDeep : ShuiMoPalette.RicePaper);
             });
-
-            var labelObject = new GameObject("Label");
-            labelObject.transform.SetParent(buttonObject.transform, false);
-            var labelRect = labelObject.AddComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            var label = labelObject.AddComponent<Text>();
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = ShuiMoPalette.InkBlack;
-            label.text = StyleUnlockStore.IsUnlocked(style)
-                ? data.styleName + " 已解锁"
-                : data.styleName + "  " + StyleUnlockStore.UnlockGoldCost + "金";
-            CombatUiFontProvider.ApplyRole(label, UiFontRole.Body);
-            label.fontSize = 18;
         }
     }
 }
