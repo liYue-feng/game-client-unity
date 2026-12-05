@@ -18,8 +18,15 @@ namespace Game.Tests.EditMode.Network
         {
             using (var transport = new WebSocketTransportFactory().Create("ws://localhost:8080/ws"))
             {
+                Assert.That(transport, Is.TypeOf<WebSocketTransport>());
                 Assert.IsFalse(transport.IsAlive);
             }
+        }
+
+        [Test]
+        public void FactoryRejectsABlankUrlWithoutConnecting()
+        {
+            Assert.Throws<System.ArgumentException>(() => new WebSocketTransportFactory().Create(" "));
         }
     }
 }
