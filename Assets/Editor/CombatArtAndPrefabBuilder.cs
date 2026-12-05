@@ -46,9 +46,7 @@ namespace Game.Editor
             foreach (var filePath in Directory.GetFiles(combatRoot, "*.png", SearchOption.AllDirectories))
             {
                 string assetPath = filePath.Replace('\\', '/');
-                bool isLarge = assetPath.Contains("/Elite/") || assetPath.Contains("/Boss/");
-                int cellSize = isLarge ? 96 : 64;
-                ConfigureMultiSpriteSheet(assetPath, cellSize, new Vector2(0.5f, 0f), SpriteAlignment.BottomCenter);
+                ConfigureMultiSpriteSheet(assetPath, new Vector2(0.5f, 0f), SpriteAlignment.BottomCenter);
             }
 
             foreach (var tilePath in new[]
@@ -59,14 +57,13 @@ namespace Game.Editor
             {
                 if (File.Exists(tilePath))
                 {
-                    ConfigureMultiSpriteSheet(tilePath, 64, new Vector2(0.5f, 0.5f), SpriteAlignment.Center);
+                    ConfigureMultiSpriteSheet(tilePath, new Vector2(0.5f, 0.5f), SpriteAlignment.Center);
                 }
             }
         }
 
         private static void ConfigureMultiSpriteSheet(
             string assetPath,
-            int cellSize,
             Vector2 pivot,
             SpriteAlignment alignment)
         {
@@ -91,7 +88,15 @@ namespace Game.Editor
                 Object.DestroyImmediate(probe);
             }
 
-            int frameCount = Mathf.Max(1, width / cellSize);
+            int cellSize = height;
+            if (cellSize <= 0 || width % cellSize != 0)
+            {
+                throw new InvalidOperationException(
+                    $"Sprite sheet height must divide width: {assetPath} ({width}x{height})");
+            }
+
+            bool large = assetPath.Contains("/Elite/") || assetPath.Contains("/Boss/");
+            int frameCount = width / cellSize;
             string baseName = Path.GetFileNameWithoutExtension(assetPath);
             var metas = new SpriteMetaData[frameCount];
             for (int i = 0; i < frameCount; i++)
@@ -108,12 +113,17 @@ namespace Game.Editor
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritesheet = metas;
-            importer.spritePixelsPerUnit = 64f;
-            importer.filterMode = FilterMode.Point;
+            importer.spritePixelsPerUnit = CombatArtMetrics.PixelsPerUnitForCell(cellSize, large);
+            importer.filterMode = CombatArtMetrics.SpriteFilter;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
+            if (width > 2048 || height > 2048)
+            {
+                importer.maxTextureSize = 4096;
+            }
+
             importer.SaveAndReimport();
         }
 
@@ -132,14 +142,14 @@ namespace Game.Editor
                      })
             {
                 if (!File.Exists(path)) continue;
-                ConfigureSingleSprite(path, 64f, FilterMode.Point, new Vector2(0.5f, 0.5f), Vector4.zero);
+                ApplyScaledSingleSprite(path);
             }
 
             if (Directory.Exists("Assets/Resources/Sprites/Items"))
             {
                 foreach (var f in Directory.GetFiles("Assets/Resources/Sprites/Items", "*.png"))
                 {
-                    ConfigureSingleSprite(f.Replace('\\', '/'), 64f, FilterMode.Point, new Vector2(0.5f, 0.5f), Vector4.zero);
+                    ApplyScaledSingleSprite(f.Replace('\\', '/'));
                 }
             }
 
@@ -163,6 +173,34 @@ namespace Game.Editor
                 {
                     ConfigureSingleSprite(f.Replace('\\', '/'), 100f, FilterMode.Bilinear, new Vector2(0.5f, 0.5f), Vector4.zero);
                 }
+            }
+        }
+
+        private static void ApplyScaledSingleSprite(string assetPath)
+        {
+            ReadPngSize(assetPath, out int width, out int height);
+            bool large = assetPath.Contains("/Elite") || assetPath.Contains("/Boss");
+            float ppu = CombatArtMetrics.PixelsPerUnitForCell(Mathf.Max(width, height), large);
+            ConfigureSingleSprite(assetPath, ppu, CombatArtMetrics.SpriteFilter, new Vector2(0.5f, 0.5f), Vector4.zero);
+        }
+
+        private static void ReadPngSize(string assetPath, out int width, out int height)
+        {
+            var bytes = File.ReadAllBytes(assetPath);
+            var probe = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!probe.LoadImage(bytes))
+                {
+                    throw new InvalidOperationException($"PNG load failed: {assetPath}");
+                }
+
+                width = probe.width;
+                height = probe.height;
+            }
+            finally
+            {
+                Object.DestroyImmediate(probe);
             }
         }
 

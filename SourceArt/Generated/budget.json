@@ -2,5 +2,15 @@
   "currency": "USD",
   "hard_limit_usd": "20.00",
   "pricing_snapshot_date": "2026-07-22",
-  "reservations": []
+  "reservations": [],
+  "redraw": {
+    "hard_limit_usd": "60.00",
+    "max_calls": 250,
+    "prices_usd": {
+      "low": "0.03",
+      "medium": "0.08",
+      "high": "0.25"
+    },
+    "reservations": []
+  }
 }

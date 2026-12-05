@@ -5,6 +5,8 @@ using UnityEngine;
 /// 逐帧精灵图集播放器：按当前战斗状态从 Resources/CombatArt/ 播放水墨逐帧动画。
 /// 只写入 SpriteRenderer.sprite，不改变 Transform、Collider、Hitbox 或战斗状态真值；
 /// 资源缺失时自动保持现有 Sprite（由 AiSpriteLoader/PlaceholderSpriteFactory 提供回退）。
+/// 帧像素和 PPU 在 CombatArtMetrics。这里不写死 64 或 96，只按切片顺序播放。
+/// 世界尺寸保持 1，精英和 Boss 为 1.5，因为像素和 PPU 一起乘 4。
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class CombatSpriteFrameAnimator : MonoBehaviour
@@ -26,6 +28,12 @@ public sealed class CombatSpriteFrameAnimator : MonoBehaviour
     public string CurrentAction => _currentAction;
     public int CurrentFrameIndex => _frameIndex;
     public int LoadedClipCount => _clips.Count;
+
+    /// <summary>普通角色一帧的目标边长。播放时不读取这个值。</summary>
+    public static int PlayerCellPixels => CombatArtMetrics.NormalCell;
+
+    /// <summary>精英和 Boss 一帧的目标边长。播放时不读取这个值。</summary>
+    public static int LargeCellPixels => CombatArtMetrics.LargeCell;
 
     public void ConfigureForPlayer()
     {

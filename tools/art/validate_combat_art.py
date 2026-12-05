@@ -1,4 +1,10 @@
-"""Validate packed combat sprite sheets before Unity import."""
+"""Validate packed combat sprite sheets before Unity import.
+
+Production character sheets use the 4x cells in combat_art_metrics
+(256 normal, 384 elite and boss). validate_asset still trusts the
+manifest cell so unit fixtures can stay small. validate_production_cell
+checks that a production entry names one of those two sizes.
+"""
 
 import argparse
 import json
@@ -6,6 +12,8 @@ import re
 from pathlib import Path
 
 from PIL import Image
+
+from tools.art.combat_art_metrics import production_cell_size
 
 
 class ValidationError(ValueError):
@@ -43,6 +51,13 @@ def validate_asset(manifest_entry: dict) -> None:
         if index and frame.tobytes() == previous.tobytes():
             raise ValidationError("identical consecutive frames")
         previous = frame
+
+
+def validate_production_cell(manifest_entry: dict) -> None:
+    """Raise unless cell_size is the 4x size for this sheet's scale class."""
+    expected = production_cell_size(str(manifest_entry.get("scale_class", "normal")))
+    if int(manifest_entry["cell_size"]) != expected:
+        raise ValidationError("production cell_size")
 
 
 def main() -> None:
