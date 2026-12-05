@@ -15,6 +15,7 @@ namespace Game.Tests.PlayMode
     public sealed class BattleAutoPlayRegressionTests
     {
         private const string CalibrationEnvironmentVariable = "GAME_CAMPAIGN_CALIBRATION";
+        private const string CalibrationLevelsEnvironmentVariable = "GAME_CAMPAIGN_CALIBRATION_LEVELS";
         private const string TempleStallEnvironmentVariable = "GAME_TEMPLE_STALL_PROBE";
         private readonly List<string> _errors = new List<string>();
 
@@ -189,7 +190,13 @@ namespace Game.Tests.PlayMode
                 Assert.Ignore("普通玩家难度校准须设置 " + CalibrationEnvironmentVariable + "=1 后单独运行。");
             }
 
-            yield return RunNormalCalibration(false);
+            var selection = Environment.GetEnvironmentVariable(CalibrationLevelsEnvironmentVariable);
+            var levels = string.IsNullOrWhiteSpace(selection)
+                ? Enumerable.Range(1, 10).ToArray()
+                : selection.Split(',').Select(value => int.Parse(value.Trim(), System.Globalization.CultureInfo.InvariantCulture))
+                    .Distinct().OrderBy(level => level).ToArray();
+            Assert.That(levels.All(level => level >= 1 && level <= 10), Is.True, CalibrationLevelsEnvironmentVariable);
+            yield return RunNormalCalibration(false, levels);
         }
 
         [UnityTest]
@@ -201,11 +208,13 @@ namespace Game.Tests.PlayMode
                 Assert.Ignore("寺道卡局诊断须设置 " + TempleStallEnvironmentVariable + "=1 后单独运行。");
             }
 
-            yield return RunNormalCalibration(true);
+            yield return RunNormalCalibration(true, new[] { 8 });
         }
 
-        private static IEnumerator RunNormalCalibration(bool templeProbe)
+        private static IEnumerator RunNormalCalibration(bool templeProbe, int[] levels)
         {
+            var outputFile = templeProbe ? "temple-stall-probe.txt" : levels.Length == 10
+                ? "normal-player-calibration.txt" : $"normal-player-calibration-{string.Join("-", levels)}.txt";
             var notes = new List<string>();
             var samples = new List<CalibrationSample>();
             var offlineBefore = PlayerPrefs.GetInt(LevelProgressStore.OfflineKey, 0);
@@ -228,7 +237,7 @@ namespace Game.Tests.PlayMode
             {
                 foreach (var key in savedTalents.Keys) PlayerPrefs.DeleteKey(key);
                 talentType.GetMethod("ReloadSavedTalents").Invoke(talents, null);
-                for (var level = templeProbe ? 8 : 1; level <= (templeProbe ? 8 : 10); level++)
+                foreach (var level in levels)
                 {
                     var lastSeed = templeProbe ? 5 : level == 2 ? 20 : 10;
                     for (var seed = templeProbe ? 4 : 1; seed <= lastSeed; seed++)
@@ -240,7 +249,7 @@ namespace Game.Tests.PlayMode
                             $"普通 第{level}关 种子{seed} {(sample.Victory ? "胜利" : "失败")} "
                             + $"游戏用时{sample.GameSeconds:F1}s 血量{sample.Hp}/{sample.MaxHp} "
                             + $"墙钟{sample.RealSeconds:F1}s 卡死{sample.Stalled} 阵亡{sample.Died} 错误{sample.Errors}");
-                        WriteNotes(notes, templeProbe ? "temple-stall-probe.txt" : "normal-player-calibration.txt");
+                        WriteNotes(notes, outputFile);
                     }
                 }
 
@@ -251,7 +260,7 @@ namespace Game.Tests.PlayMode
                     yield break;
                 }
 
-                for (var level = 1; level <= 10; level++)
+                foreach (var level in levels)
                 {
                     var group = samples.Where(sample => sample.Level == level).ToArray();
                     Assert.That(group.Length, Is.EqualTo(level == 2 ? 20 : 10), $"第 {level} 关样本数");
@@ -279,7 +288,7 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
-                WriteNotes(notes, templeProbe ? "temple-stall-probe.txt" : "normal-player-calibration.txt");
+                WriteNotes(notes, outputFile);
                 UnityEngine.Random.state = randomBefore;
                 Time.captureDeltaTime = captureBefore;
                 Time.maximumDeltaTime = maximumBefore;
