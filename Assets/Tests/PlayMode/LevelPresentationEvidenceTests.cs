@@ -37,6 +37,12 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 Canvas.ForceUpdateCanvases();
 
+                var selectCanvas = GameObject.Find("LevelSelectCanvas").GetComponent<Canvas>();
+                Assert.That(selectCanvas.transform.Find("InkWash"), Is.Null);
+                var paper = (Texture2D)selectCanvas.transform.Find("Paper").GetComponent<RawImage>().texture;
+                var opaquePaper = paper.GetPixels32().Where(pixel => pixel.a == 255).Distinct().ToArray();
+                Assert.That(opaquePaper, Has.Length.EqualTo(1), "宣纸底色不叠加占位图形。");
+
                 var levelOne = GameObject.Find("LevelButton_1");
                 Assert.That(levelOne, Is.Not.Null);
                 Assert.That(levelOne.GetComponent<Button>().interactable, Is.True);
@@ -48,7 +54,7 @@ namespace Game.Tests.PlayMode
                     Assert.That(Label(GameObject.Find("LevelButton_5"), "State"), Is.EqualTo("未启"));
                 }
 
-                yield return Capture(GameObject.Find("LevelSelectCanvas").GetComponent<Canvas>(), "level-select.png");
+                yield return Capture(selectCanvas, "level-select.png");
 
                 LevelRunContext.Select(1);
                 yield return LoadScene("BattleScene");

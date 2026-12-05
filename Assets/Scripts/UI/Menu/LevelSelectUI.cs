@@ -74,9 +74,6 @@ public sealed class LevelSelectUI : MonoBehaviour
         Stretch(paper.rectTransform);
         paper.raycastTarget = true;
 
-        var wash = CreateImage(canvasObject.transform, "InkWash", new Vector2(-300f, 40f), new Vector2(280f, 420f), CreateWash(64, 96));
-        wash.raycastTarget = false;
-
         var title = CreateLabel(canvasObject.transform, "Title", "择关", InkUiFont.Display, InkUiFont.TitleFont(), TextAnchor.MiddleLeft);
         Place(title.rectTransform, new Vector2(-336f, 196f), new Vector2(240f, 56f));
         title.color = InkArtColors.Sumi;
@@ -270,32 +267,8 @@ public sealed class LevelSelectUI : MonoBehaviour
             {
                 var nx = x / (float)width;
                 var ny = y / (float)height;
-                var stain = Mathf.Sin(nx * 3.1f + 0.4f) * Mathf.Sin(ny * 2.2f);
-                var color = stain > 0.72f ? InkArtColors.Aged : InkArtColors.Paper;
                 var edge = Torn(nx, ny);
-                pixels[y * width + x] = edge ? color : new Color32(0, 0, 0, 0);
-            }
-        }
-
-        texture.SetPixels32(pixels);
-        texture.Apply(false, false);
-        return texture;
-    }
-
-    private static Texture2D CreateWash(int width, int height)
-    {
-        var texture = NewTexture(width, height);
-        var pixels = new Color32[width * height];
-        for (var y = 0; y < height; y++)
-        {
-            for (var x = 0; x < width; x++)
-            {
-                var nx = x / (float)(width - 1);
-                var ny = y / (float)(height - 1);
-                var falloff = Mathf.Clamp01(1f - nx * 1.15f) * Mathf.Clamp01(1f - Mathf.Abs(ny - 0.45f) * 1.4f);
-                var broken = Mathf.Sin(ny * 18f + nx * 4f) > 0.82f ? 0.25f : 1f;
-                var alpha = (byte)Mathf.Clamp(falloff * broken * 90f, 0f, 90f);
-                pixels[y * width + x] = InkArtColors.WithAlpha(InkArtColors.Dense, alpha);
+                pixels[y * width + x] = edge ? InkArtColors.Paper : new Color32(0, 0, 0, 0);
             }
         }
 
