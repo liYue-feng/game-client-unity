@@ -24,6 +24,8 @@ public class PassiveItem
     public float lifestealPerLevel;
     public float luckPerLevel;
     public float expPerLevel;
+    public float pickupPerLevel;
+    public float critDamagePerLevel;
     // 一级属性每级加成
     public int strPerLevel;
     public int innerPerLevel;
@@ -43,6 +45,8 @@ public class PassiveItem
     public float TotalLifesteal => lifestealPerLevel * currentLevel;
     public float TotalLuck => luckPerLevel * currentLevel;
     public float TotalExp => expPerLevel * currentLevel;
+    public float TotalPickup => pickupPerLevel * currentLevel;
+    public float TotalCritDamage => critDamagePerLevel * currentLevel;
 
     public PassiveItem Clone()
     {
@@ -87,6 +91,8 @@ public class Inventory : MonoBehaviour
     private System.Collections.Generic.Dictionary<string, int> _weaponInventory =
         new System.Collections.Generic.Dictionary<string, int>();
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, int> Weapons => _weaponInventory;
+
     /// <summary>武器最大槽位</summary>
     public const int MaxWeapons = 6;
 
@@ -113,7 +119,8 @@ public class Inventory : MonoBehaviour
         float attackPer = 0, float hpPer = 0, float speedPer = 0,
         float cooldownPer = 0, float critPer = 0, float lifestealPer = 0,
         float luckPer = 0, float expPer = 0,
-        int strPer = 0, int innerPer = 0, int vitPer = 0, int spiPer = 0, int compPer = 0)
+        int strPer = 0, int innerPer = 0, int vitPer = 0, int spiPer = 0, int compPer = 0,
+        float pickupPer = 0, float critDamagePer = 0)
     {
         // 已有此道具 → 升级
         for (int i = 0; i < Count; i++)
@@ -132,6 +139,8 @@ public class Inventory : MonoBehaviour
                 if (vitPer > 0) Items[i].vitPerLevel = vitPer;
                 if (spiPer > 0) Items[i].spiPerLevel = spiPer;
                 if (compPer > 0) Items[i].compPerLevel = compPer;
+                if (pickupPer > 0) Items[i].pickupPerLevel = pickupPer;
+                if (critDamagePer > 0) Items[i].critDamagePerLevel = critDamagePer;
                 OnItemChanged?.Invoke(i, Items[i]);
                 Debug.Log($"[Inventory] {displayName} 升级到 Lv.{Items[i].currentLevel}/{maxLevel}");
                 return true;
@@ -166,7 +175,9 @@ public class Inventory : MonoBehaviour
             innerPerLevel = innerPer,
             vitPerLevel = vitPer,
             spiPerLevel = spiPer,
-            compPerLevel = compPer
+            compPerLevel = compPer,
+            pickupPerLevel = pickupPer,
+            critDamagePerLevel = critDamagePer
         };
 
         int slotIndex = Count;
@@ -292,6 +303,28 @@ public class Inventory : MonoBehaviour
             float sum = 0;
             for (int i = 0; i < Count; i++)
                 if (Items[i] != null) sum += Items[i].TotalLifesteal;
+            return sum;
+        }
+    }
+
+    public float TotalPickupRangeBonus
+    {
+        get
+        {
+            float sum = 0;
+            for (int i = 0; i < Count; i++)
+                if (Items[i] != null) sum += Items[i].TotalPickup;
+            return sum;
+        }
+    }
+
+    public float TotalCritDamageBonus
+    {
+        get
+        {
+            float sum = 0;
+            for (int i = 0; i < Count; i++)
+                if (Items[i] != null) sum += Items[i].TotalCritDamage;
             return sum;
         }
     }
