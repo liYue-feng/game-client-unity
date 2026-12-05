@@ -1,6 +1,6 @@
 {
   "currency": "USD",
-  "hard_limit_usd": "20.00",
+  "hard_limit_usd": "60.00",
   "pricing_snapshot_date": "2026-07-22",
   "reservations": [
     {
@@ -46,6 +46,109 @@
     {
       "operation_id": "codex-vfx-slash-heavy-third",
       "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-slash-heavy",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-splash-b",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-dash-trail",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-parry-bloom",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-boss-telegraph-ring",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-swirl",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-bolt",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-enemy-death",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-swirl-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-enemy-death-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up-try2",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up-try3",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-xp-pickup-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-boss-ground-wave-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-boss-ground-wave-try2",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-boss-ground-wave-try3",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up-1796464678-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-parry-bloom-1796464793-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-parry-bloom-1796464804-try2",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-parry-bloom-1796464825-try3",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-bolt-1796464858-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-level-up-1796464896-try1",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "coordinator-vfx-xp-pickup-1796464927-try1",
+      "estimate_usd": "1.00"
     }
+  ],
+  "notes": [
+    "2026-12-05 \u7528\u6237\u6279\u51c6 AI \u7f8e\u672f\u9884\u7b97\u63d0\u9ad8\u5230 60 \u7f8e\u5143\uff1b\u9884\u7559\u4e3a\u6bcf\u6b21\u8bf7\u6c42 1 \u7f8e\u5143\u7684\u4fdd\u5b88\u4f30\u8ba1\uff0c\u5931\u8d25\u8bf7\u6c42\u540c\u6837\u5360\u7528\u9884\u7559\u3002"
   ]
 }

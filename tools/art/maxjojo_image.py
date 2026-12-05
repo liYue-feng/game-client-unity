@@ -97,7 +97,9 @@ def remove_white_background(source: Path, destination: Path) -> dict:
                 result_pixels[x, y] = (0, 0, 0, 0)
                 continue
             recovered = tuple(max(0, min(255, round(channel * 255 / alpha))) for channel in (red, green, blue))
-            if recovered[0] > recovered[1] * 1.35 and recovered[0] > recovered[2] * 1.35:
+            # 用原图的绝对色差判断朱砂：反推后的比例会把深墨里的轻微暖色噪声放大成"红色"，
+            # 导致浓墨块里出现朱砂噪点。真正的朱砂在白底原图上红通道明显高于绿、蓝通道。
+            if red - max(green, blue) > 50:
                 ink = VERMILION
             else:
                 luminance = round(0.299 * recovered[0] + 0.587 * recovered[1] + 0.114 * recovered[2])

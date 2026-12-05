@@ -579,7 +579,7 @@
       "target": "SourceArt/Generated/VFX/ink-slash-light-alpha.png",
       "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
       "model": "Max JOJO relay / gpt-image-2",
-      "sha256": "65b8ca47e7d6c84f050f8bd7f96eb0df13d9f38fd3688e64683f2bf9308f29a6",
+      "sha256": "329725c091705a1ca72cd5720467a67020f2c386654bdd12bd1b1dab2a52653f",
       "import": {
         "texture_type": "Sprite",
         "filter_mode": "Bilinear",
@@ -609,7 +609,7 @@
       "target": "SourceArt/Generated/VFX/ink-ripple-alpha.png",
       "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
       "model": "Max JOJO relay / gpt-image-2",
-      "sha256": "926bebd9da1e23c271c2bb7934f8d99be58adcc66d3f4035b0e4259032f9424d",
+      "sha256": "4016ca9c1d6f48ef6fdc16e2a173325f696090e978049ede2f20d43f328c1ac1",
       "import": {
         "texture_type": "Sprite",
         "filter_mode": "Bilinear",
@@ -669,7 +669,7 @@
       "target": "SourceArt/Generated/VFX/ink-drops-alpha.png",
       "description": "Max JOJO 中转站 gpt-image-2 水墨特效贴图；白底反乘版本按 RGB(245,240,228) 合成检查",
       "model": "Max JOJO relay / gpt-image-2",
-      "sha256": "f390505bfba0bb0575debac652e92334eb57709b450347a46741b91a46ef76aa",
+      "sha256": "a109d3838e9484f0f0412222de8c7d3d8063fffd996b0644060de772717fe16d",
       "import": {
         "texture_type": "Sprite",
         "filter_mode": "Bilinear",
@@ -745,6 +745,204 @@
       "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
       "model": "Max JOJO relay / gpt-image-2",
       "sha256": "479b54d17b0075ec09df7858cea6dc3563a31bd12309717d65014c01d15a1f9f",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-boss-ground-ink-wave-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/boss-ground-ink-wave-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/boss-ground-ink-wave-white.png",
+      "prompt_asset_id": "vfx-boss-ground-wave",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "74da835353e131c0e8420b72fcfcf86a890b89888c752e04c817ed6addff5bfe",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-boss-telegraph-ring-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/boss-telegraph-ring-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/boss-telegraph-ring-white.png",
+      "prompt_asset_id": "vfx-boss-telegraph-ring",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "8314ac518c368238ee6ec641d67f8aa24e3e0e09a54679e3309efedddecd3604",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-enemy-death-dissolve-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/enemy-death-dissolve-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/enemy-death-dissolve-white.png",
+      "prompt_asset_id": "vfx-enemy-death",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "low",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "4318645afe1a063fe48e0b4dc647bee748a28af6eee362256c99c84090d476a4",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-bolt-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-bolt-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-bolt-white.png",
+      "prompt_asset_id": "vfx-bolt",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "791cd3359104098e421312b8962061e7a7a0285d67da142c9afe12865fca0bda",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-dash-trail-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-dash-trail-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-dash-trail-white.png",
+      "prompt_asset_id": "vfx-dash-trail",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "low",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "4076ef7885e4d489a415b1534c4aec6d49987e22647b382c81a3dd2d2ffe1cf9",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-parry-bloom-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-parry-bloom-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-parry-bloom-white.png",
+      "prompt_asset_id": "vfx-parry-bloom",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "03a5c049b83cb0030d1491519f4e89cc56bb7afb8b1e4da2aacc57fce54c1fb1",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-slash-heavy-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-slash-heavy-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-slash-heavy-white.png",
+      "prompt_asset_id": "vfx-slash-heavy",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "03c1a196a8aea3d31f1e019614444a061ca273ea6a66e6f6a28f926db5c035b3",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-splash-b-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-splash-b-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-splash-b-white.png",
+      "prompt_asset_id": "vfx-splash-b",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "low",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "1187f4edcaaf98464c162c043bf12ee77981b1fbbd680859bda492cd56436cfd",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-swirl-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/ink-swirl-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/ink-swirl-white.png",
+      "prompt_asset_id": "vfx-swirl",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "aaa8ce018d3c27a39d56bb57d24e675544a9730cf8a0bb0c45fcb61d0942f0c6",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-level-up-ink-glow-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/level-up-ink-glow-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/level-up-ink-glow-white.png",
+      "prompt_asset_id": "vfx-level-up",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "be33b6b16a839a36208b60614f596da07c38479331616a99c7c70e5bebb3c4ac",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-xp-pickup-spark-alpha",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/xp-pickup-spark-alpha.png",
+      "source_white": "SourceArt/Generated/VFX/xp-pickup-spark-white.png",
+      "prompt_asset_id": "vfx-xp-pickup",
+      "model": "Max JOJO relay / gpt-image-2",
+      "quality": "medium",
+      "postprocess": "white un-multiply (vermilion by absolute red margin > 50); fixed ink palette; shared paper texture",
+      "sha256": "eeabab04e48204a1b6203c3554cf28bd5573fa24722d94aa7c242bc41e09d255",
       "import": {
         "texture_type": "Sprite",
         "filter_mode": "Bilinear",
