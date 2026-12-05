@@ -152,6 +152,9 @@ namespace Game.Tests.PlayMode
                 var startButton = FindActiveSceneButton("BtnStart");
                 Assert.That(startButton.interactable, Is.True);
                 startButton.onClick.Invoke();
+                var levelButton = FindActiveSceneButton("LevelButton_1");
+                Assert.That(levelButton.interactable, Is.True);
+                levelButton.onClick.Invoke();
                 yield return WaitForScene("BattleScene");
                 yield return WaitForBattleRuntime();
 
@@ -245,6 +248,7 @@ namespace Game.Tests.PlayMode
                 host.ArchiveSaved += archiveSavedHandler;
 
                 FindActiveSceneButton("BtnStart").onClick.Invoke();
+                FindActiveSceneButton("LevelButton_1").onClick.Invoke();
                 yield return WaitForScene("BattleScene");
                 yield return WaitForBattleRuntime();
 

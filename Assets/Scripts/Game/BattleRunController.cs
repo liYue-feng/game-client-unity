@@ -26,6 +26,7 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
     private BattleCameraRig _cameraRig;
     private CombatFeedbackController _combatFeedback;
     private IBattleSettlementGateway _settlementGateway;
+    private int _dungeonLevel = 1;
 
     public BattleRunState State => _runState.State;
     public BattleRunOutcome Outcome => _runState.Outcome;
@@ -76,7 +77,9 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
 
         _playerStats.OnDeath += HandlePlayerDeath;
         _waveSpawner.OnAllWavesComplete += HandleAllWavesComplete;
+        _dungeonLevel = _waveSpawner.ActiveDungeonLevel;
         _gameOverUI.OnRestart += Restart;
+        _gameOverUI.OnNextLevel += ContinueToNextLevel;
         _gameOverUI.OnBackToMenu += ReturnToMainMenu;
         _gameOverUI.OnRetry += RetrySettlement;
         _configured = true;
@@ -171,6 +174,23 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
         _settlementGateway.Settle(outcome, resultData, HandleSettlementCompleted);
     }
 
+    public void ContinueToNextLevel()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var next = LevelCatalog.LoadProduction().Next(LevelRunContext.SelectedLevel);
+        if (next == null)
+        {
+            return;
+        }
+
+        LevelRunContext.Select(next.level);
+        Restart();
+    }
+
     public void Restart()
     {
         if (_disposed)
@@ -227,6 +247,7 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             _playerStats.OnDeath -= HandlePlayerDeath;
             _waveSpawner.OnAllWavesComplete -= HandleAllWavesComplete;
             _gameOverUI.OnRestart -= Restart;
+            _gameOverUI.OnNextLevel -= ContinueToNextLevel;
             _gameOverUI.OnBackToMenu -= ReturnToMainMenu;
             _gameOverUI.OnRetry -= RetrySettlement;
         }
@@ -263,10 +284,19 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
 
     private void HandleSettlementCompleted(BattleSettlementResult result)
     {
-        if (!_disposed)
+        if (_disposed)
         {
-            _gameOverUI.SetSettlementResult(result);
+            return;
         }
+
+        if (result != null
+            && result.State == BattleSettlementState.Saved
+            && _runState.Outcome == BattleRunOutcome.Victory)
+        {
+            LevelAccess.CommitVictory(_dungeonLevel);
+        }
+
+        _gameOverUI.SetSettlementResult(result);
     }
 
     private bool RetrySettlement()

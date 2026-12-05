@@ -194,7 +194,7 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void StartGame()
     {
-        SceneManager.LoadScene("BattleScene", LoadSceneMode.Single);
+        LevelSelectUI.Show();
     }
 
     private void OpenSettings()
