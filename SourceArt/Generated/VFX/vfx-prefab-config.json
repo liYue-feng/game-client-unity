@@ -1,0 +1,30 @@
+{
+  "model": "Max JOJO relay / gpt-image-2",
+  "textureImport": {
+    "type": "Sprite",
+    "filter": "Bilinear",
+    "wrap": "Clamp",
+    "mipmaps": false,
+    "paperTexture": "SourceArt/Generated/VFX/paper-texture.png",
+    "paperTextureScale": 1.0,
+    "paperTextureOpacity": 0.08,
+    "blend": "Alpha"
+  },
+  "effects": [
+    {"id":"ink-slash-light","texture":"SourceArt/Generated/VFX/ink-slash-light-alpha.png","duration":0.24,"lifetime":0.24,"size":2.0,"burst":1,"blend":"Alpha"},
+    {"id":"ink-slash-heavy","texture":"SourceArt/Generated/VFX/ink-slash-heavy-alpha.png","duration":0.30,"lifetime":0.30,"size":2.5,"burst":1,"blend":"Alpha"},
+    {"id":"ink-splash-a","texture":"SourceArt/Generated/VFX/ink-splash-a.png","duration":0.20,"lifetime":0.20,"size":1.25,"burst":1,"blend":"Alpha"},
+    {"id":"ink-splash-b","texture":"SourceArt/Generated/VFX/ink-splash-b-alpha.png","duration":0.22,"lifetime":0.22,"size":1.4,"burst":1,"blend":"Alpha"},
+    {"id":"ink-drops","texture":"SourceArt/Generated/VFX/ink-drops-alpha.png","duration":0.32,"lifetime":0.32,"size":0.45,"burst":8,"blend":"Alpha"},
+    {"id":"ink-dash-trail","texture":"SourceArt/Generated/VFX/ink-dash-trail-alpha.png","duration":0.25,"lifetime":0.25,"size":1.6,"burst":2,"blend":"Alpha"},
+    {"id":"ink-parry-bloom","texture":"SourceArt/Generated/VFX/ink-parry-bloom-alpha.png","duration":0.20,"lifetime":0.20,"size":1.7,"burst":1,"blend":"Alpha"},
+    {"id":"boss-telegraph-ring","texture":"SourceArt/Generated/VFX/boss-telegraph-ring-alpha.png","duration":0.24,"lifetime":0.24,"size":3.2,"burst":1,"blend":"Alpha"},
+    {"id":"ink-ripple","texture":"SourceArt/Generated/VFX/ink-ripple-alpha.png","duration":0.22,"lifetime":0.22,"size":2.8,"burst":1,"blend":"Alpha"},
+    {"id":"ink-swirl","texture":"SourceArt/Generated/VFX/ink-swirl-alpha.png","duration":0.32,"lifetime":0.32,"size":1.8,"burst":3,"blend":"Alpha"},
+    {"id":"ink-bolt","texture":"SourceArt/Generated/VFX/ink-bolt-alpha.png","duration":0.30,"lifetime":0.30,"size":0.75,"burst":4,"blend":"Alpha"},
+    {"id":"enemy-death-dissolve","texture":"SourceArt/Generated/VFX/enemy-death-dissolve-alpha.png","duration":0.40,"lifetime":0.40,"size":1.2,"burst":10,"blend":"Alpha"},
+    {"id":"level-up-ink-glow","texture":"SourceArt/Generated/VFX/level-up-ink-glow-alpha.png","duration":0.24,"lifetime":0.24,"size":2.1,"burst":1,"blend":"Alpha"},
+    {"id":"xp-pickup-spark","texture":"SourceArt/Generated/VFX/xp-pickup-spark-alpha.png","duration":0.18,"lifetime":0.18,"size":0.5,"burst":5,"blend":"Alpha"},
+    {"id":"boss-ground-ink-wave","texture":"SourceArt/Generated/VFX/boss-ground-ink-wave-alpha.png","duration":0.35,"lifetime":0.35,"size":3.4,"burst":1,"blend":"Alpha"}
+  ]
+}
