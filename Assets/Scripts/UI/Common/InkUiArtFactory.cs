@@ -215,7 +215,7 @@ public static class InkUiArtFactory
     }
 
     /// <summary>
-    /// 弹窗背后半透明淡墨晕染遮罩（四周深墨、中间通透淡墨，叠加细腻纸纹与水墨云气，取代平涂深灰）。
+    /// 弹窗背后半透明淡墨暖宣遮罩（均匀淡墨 34%~46% 轻压，保留底层场景辨识度，绝不使用黑边聚光灯椭圆）。
     /// </summary>
     public static Texture2D CreateInkWashBackdropTexture(int width = 256, int height = 144)
     {
@@ -223,6 +223,10 @@ public static class InkUiArtFactory
         height = Mathf.Max(36, height);
         var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
         var pixels = new Color32[width * height];
+
+        // 暖色淡墨底色（带轻微宣纸温润感 R > G > B，不闷灰、不发冷）
+        Color warmInkWash = Color.Lerp(InkMedium32, AgedPaper32, 0.24f);
+        Color edgeInkWash = Color.Lerp(InkDeep32, InkMedium32, 0.35f);
 
         for (int y = 0; y < height; y++)
         {
@@ -233,23 +237,21 @@ public static class InkUiArtFactory
                 float nx = (float)x / (width - 1);
                 float cx = (nx - 0.5f) * 2f;
 
-                // 径向晕染距离（四周深、中间浅）
-                float radial = Mathf.Sqrt(cx * cx * 0.88f + cy * cy * 1.08f);
-                float cloud = Mathf.PerlinNoise(nx * 3.6f + 1.7f, ny * 3.6f + 4.3f);
-                float grain = Mathf.PerlinNoise(nx * 18f + 7.2f, ny * 18f + 2.9f);
+                // 极柔和的宣纸云气与轻微边缘收拢（避免圆环暗角/聚光灯感）
+                float radial = Mathf.Clamp01(Mathf.Sqrt(cx * cx + cy * cy) / 1.42f);
+                float cloud = Mathf.PerlinNoise(nx * 3.2f + 1.7f, ny * 3.2f + 4.3f);
+                float grain = Mathf.PerlinNoise(nx * 16f + 7.2f, ny * 16f + 2.9f);
 
-                float edgeFactor = Mathf.SmoothStep(0.18f, 1.28f, radial + (cloud - 0.5f) * 0.28f);
-                // 中心淡墨通透(alpha ~ 0.36)，四周浓墨沉稳(alpha ~ 0.86)
-                float alpha = Mathf.Lerp(0.36f, 0.86f, edgeFactor);
-                alpha = Mathf.Clamp01(alpha + (grain - 0.5f) * 0.04f);
+                float edgeFactor = radial * radial * 0.45f;
+                float alpha = Mathf.Lerp(0.35f, 0.46f, edgeFactor) + (cloud - 0.5f) * 0.04f + (grain - 0.5f) * 0.02f;
+                alpha = Mathf.Clamp(alpha, 0.30f, 0.50f);
 
-                // 中心偏重墨暖灰，四周沉入焦墨
-                Color inkTint = Color.Lerp(InkMedium32, InkBlack32, Mathf.Clamp01(edgeFactor * 1.15f));
-                float paperShift = (grain - 0.5f) * 0.03f;
+                Color inkTint = Color.Lerp(warmInkWash, edgeInkWash, edgeFactor);
+                float paperShift = (grain - 0.5f) * 0.025f;
                 pixels[y * width + x] = new Color(
                     Mathf.Clamp01(inkTint.r + paperShift),
-                    Mathf.Clamp01(inkTint.g + paperShift * 0.95f),
-                    Mathf.Clamp01(inkTint.b + paperShift * 0.88f),
+                    Mathf.Clamp01(inkTint.g + paperShift * 0.94f),
+                    Mathf.Clamp01(inkTint.b + paperShift * 0.86f),
                     alpha);
             }
         }
@@ -869,6 +871,49 @@ public static class InkUiArtFactory
                     InkBlack32.r / 255f,
                     InkBlack32.g / 255f,
                     InkBlack32.b / 255f,
+                    Mathf.Clamp01(alpha));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        tex.Apply(false, false);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>
+    /// 淡朱砂水墨旭日精灵（主菜单远山天际点睛，柔和水墨晕染边缘，严格使用朱砂色板）。
+    /// </summary>
+    public static Sprite CreateInkSunSprite(int size = 128)
+    {
+        size = Mathf.Max(48, size);
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        var pixels = new Color32[size * size];
+
+        for (int y = 0; y < size; y++)
+        {
+            float cy = ((float)y / (size - 1) - 0.5f) * 2f;
+            for (int x = 0; x < size; x++)
+            {
+                float cx = ((float)x / (size - 1) - 0.5f) * 2f;
+                float r = Mathf.Sqrt(cx * cx + cy * cy);
+                float angle = Mathf.Atan2(cy, cx);
+                float wobble = (Mathf.PerlinNoise(Mathf.Cos(angle) * 2.5f + 1.9f, Mathf.Sin(angle) * 2.5f + 4.3f) - 0.5f) * 0.06f;
+                float radius = 0.78f + wobble;
+                float grain = Mathf.PerlinNoise(cx * 5f + 3.1f, cy * 5f + 6.7f);
+
+                float alpha = 0f;
+                if (r < radius + 0.14f)
+                {
+                    float core = Mathf.Clamp01((radius + 0.10f - r) / 0.16f);
+                    alpha = Mathf.Pow(core, 1.35f) * (0.72f + grain * 0.22f);
+                }
+
+                pixels[y * size + x] = new Color(
+                    Vermillion32.r / 255f,
+                    Vermillion32.g / 255f,
+                    Vermillion32.b / 255f,
                     Mathf.Clamp01(alpha));
             }
         }
