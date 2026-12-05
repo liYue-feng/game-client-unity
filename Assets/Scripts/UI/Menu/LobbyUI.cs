@@ -28,7 +28,7 @@ public class LobbyUI : MonoBehaviour
         canvasGo.transform.SetParent(transform);
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvasGo.AddComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // 宣纸背景

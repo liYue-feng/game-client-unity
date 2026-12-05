@@ -34,7 +34,7 @@ public class SaveSlotUI : MonoBehaviour
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 50;
-        canvasGo.AddComponent<CanvasScaler>().referenceResolution = new Vector2(1080, 1920);
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         var maskGo = new GameObject("Mask");

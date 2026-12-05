@@ -4,10 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 战斗HUD总控：水墨风格，动态创建所有战斗UI组件。
-/// 遵守 docs/art-direction.md 第 3/6 节：
-/// - 8px 网格对齐、中文统一（血/气/修为/级）、标签不压条；
-/// - 血/气/经验条采用毛笔笔刷质感而非纯色矩形；
+/// 战斗 HUD 总控（960x540 参考分辨率，严格遵守 docs/art-direction.md 第 3/6 节）：
+/// - 8px 网格对齐、中文统一（血/气/修为/级）、标签不压条、全部文字 >= 16px；
+/// - 血/气/经验条采用毛笔笔刷质感；
 /// - 底部等级以朱砂方印与修为条编组对齐；
 /// - 右上角提供移动端触控暂停按钮。
 /// </summary>
@@ -57,12 +56,9 @@ public class BattleHUD : MonoBehaviour
         {
             _canvas = gameObject.AddComponent<Canvas>();
             _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
         }
+
+        InkUiLayout.EnsureCanvasScaler(gameObject);
 
         if (GetComponent<GraphicRaycaster>() == null)
         {
@@ -118,22 +114,22 @@ public class BattleHUD : MonoBehaviour
         bgRect.offsetMin = Vector2.zero;
         bgRect.offsetMax = Vector2.zero;
 
-        // 填充区域（左右各留 4px 贴合槽内）
+        // 填充区域
         var fillAreaGo = new GameObject("Fill Area");
         fillAreaGo.transform.SetParent(go.transform, false);
         var fillAreaRect = fillAreaGo.AddComponent<RectTransform>();
         fillAreaRect.anchorMin = Vector2.zero;
         fillAreaRect.anchorMax = Vector2.one;
-        fillAreaRect.offsetMin = new Vector2(4f, 3f);
-        fillAreaRect.offsetMax = new Vector2(-4f, -3f);
+        fillAreaRect.offsetMin = new Vector2(3f, 2f);
+        fillAreaRect.offsetMax = new Vector2(-3f, -2f);
 
         // 毛笔笔刷填充
         var fillGo = new GameObject("Fill");
         fillGo.transform.SetParent(fillAreaGo.transform, false);
         var fillImg = fillGo.AddComponent<Image>();
         var fillSprite = InkUiArtFactory.CreateInkBrushBarFillSprite(
-            Mathf.Max(32, (int)size.x - 8),
-            Mathf.Max(10, (int)size.y - 6));
+            Mathf.Max(32, (int)size.x - 6),
+            Mathf.Max(10, (int)size.y - 4));
         _ownedSprites.Add(fillSprite);
         fillImg.sprite = fillSprite;
         fillImg.color = fillColor;
@@ -148,7 +144,7 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 为玩家初始化HUD（全部按 8px 网格排布，全中文标签，无压条遮挡）。
+    /// 为玩家初始化 HUD（960x540 参考分辨率，8px 网格对齐，全中文标签，无压条遮挡，全部字号 >= 16px）。
     /// </summary>
     public void InitializeForPlayer(CharacterStats playerStats)
     {
@@ -157,30 +153,31 @@ public class BattleHUD : MonoBehaviour
             return;
         }
 
-        // 左上角：血 / 气 状态面板（432 x 120，左上锚点 (24, -24)）
-        var statusPanel = CreateInkPanelObject(_canvas.transform, "StatusPanel", 432, 120, new Vector2(24f, -24f));
+        // 左上角：血 / 气 状态面板（264 x 72，左上锚点 (16, -16)）
+        var statusPanel = CreateInkPanelObject(_canvas.transform, "StatusPanel", 264, 72, new Vector2(16f, -16f));
         var statusRect = statusPanel.GetComponent<RectTransform>();
         statusRect.anchorMin = new Vector2(0f, 1f);
         statusRect.anchorMax = new Vector2(0f, 1f);
         statusRect.pivot = new Vector2(0f, 1f);
 
-        // 第一行：血（标签在左侧 x=20，血条在右侧 x=72，绝不压条，垂直中心对齐）
+        // 第一行：血（标签 x=12 宽 28，血条 x=48，严格不重叠）
         CreateAlignedLabel(
             statusPanel.transform,
             "HpLabel",
             "血",
             new Vector2(0f, 1f),
-            new Vector2(20f, -16f),
-            new Vector2(44f, 40f),
+            new Vector2(12f, -8f),
+            new Vector2(28f, 26f),
             ShuiMoPalette.Vermillion,
-            TextAnchor.MiddleCenter);
+            TextAnchor.MiddleCenter,
+            CombatUiFontProvider.FontSizeLabel);
 
         var (hpSlider, hpFillImg) = CreateInkBrushSlider(
             statusPanel.transform,
             "HPBar",
-            new Vector2(328f, 24f),
+            new Vector2(200f, 16f),
             new Vector2(0f, 1f),
-            new Vector2(72f, -24f),
+            new Vector2(48f, -13f),
             ShuiMoPalette.Vermillion);
         var hpBar = hpSlider.gameObject.AddComponent<PlayerHPBar>();
         hpBar.hpSlider = hpSlider;
@@ -188,23 +185,24 @@ public class BattleHUD : MonoBehaviour
         hpBar.Initialize(playerStats);
         _playerHPBar = hpBar;
 
-        // 第二行：气（与“血”严格垂直对齐，x=20；气条 x=72，与血条等宽对齐）
+        // 第二行：气
         CreateAlignedLabel(
             statusPanel.transform,
             "StaminaLabel",
             "气",
             new Vector2(0f, 1f),
-            new Vector2(20f, -64f),
-            new Vector2(44f, 40f),
+            new Vector2(12f, -38f),
+            new Vector2(28f, 26f),
             ShuiMoPalette.FlowerBlue,
-            TextAnchor.MiddleCenter);
+            TextAnchor.MiddleCenter,
+            CombatUiFontProvider.FontSizeLabel);
 
         var (staminaSlider, staminaFillImg) = CreateInkBrushSlider(
             statusPanel.transform,
             "StaminaBar",
-            new Vector2(328f, 24f),
+            new Vector2(200f, 16f),
             new Vector2(0f, 1f),
-            new Vector2(72f, -72f),
+            new Vector2(48f, -43f),
             ShuiMoPalette.FlowerBlue);
         var staminaBar = staminaSlider.gameObject.AddComponent<StaminaBar>();
         staminaBar.staminaSlider = staminaSlider;
@@ -215,7 +213,7 @@ public class BattleHUD : MonoBehaviour
         // 底部：等级印章 + 修为标签 + 经验条编组
         CreateExpBar(playerStats);
 
-        // 右上角：移动端触控暂停按钮 + 连击计数器（错开不重叠）
+        // 右上角：移动端触控暂停按钮 + 连击计数器
         CreatePauseButton();
         CreateComboCounter();
 
@@ -223,11 +221,11 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 创建右上角触控暂停按钮（旧纸不规则墨框 + 手绘毛笔双竖图标 + 中文标签，点击打开现有 PauseMenuUI）。
+    /// 创建右上角触控暂停按钮（旧纸不规则墨框 + 手绘毛笔双竖图标 + 中文标签 20px）。
     /// </summary>
     private void CreatePauseButton()
     {
-        var btnGo = CreateInkPanelObject(_canvas.transform, "BtnPause", 136, 64, new Vector2(-24f, -24f));
+        var btnGo = CreateInkPanelObject(_canvas.transform, "BtnPause", 96, 44, new Vector2(-16f, -16f));
         var rt = btnGo.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(1f, 1f);
         rt.anchorMax = new Vector2(1f, 1f);
@@ -252,25 +250,25 @@ public class BattleHUD : MonoBehaviour
         iconRect.anchorMin = new Vector2(0f, 0.5f);
         iconRect.anchorMax = new Vector2(0f, 0.5f);
         iconRect.pivot = new Vector2(0f, 0.5f);
-        iconRect.anchoredPosition = new Vector2(16f, 0f);
-        iconRect.sizeDelta = new Vector2(28f, 28f);
+        iconRect.anchoredPosition = new Vector2(10f, 0f);
+        iconRect.sizeDelta = new Vector2(20f, 20f);
         var iconImg = iconGo.AddComponent<Image>();
         var pauseSprite = InkUiArtFactory.CreateInkPauseIconSprite(64);
         _ownedSprites.Add(pauseSprite);
         iconImg.sprite = pauseSprite;
         iconImg.raycastTarget = false;
 
-        // “暂停”中文标签
+        // “暂停”中文标签（20px Bold）
         var label = CreateAlignedLabel(
             btnGo.transform,
             "PauseLabel",
             "暂停",
             new Vector2(1f, 0.5f),
-            new Vector2(-16f, 0f),
-            new Vector2(68f, 40f),
+            new Vector2(-10f, 0f),
+            new Vector2(52f, 28f),
             ShuiMoPalette.InkBlack,
-            TextAnchor.MiddleCenter);
-        label.fontSize = CombatUiFontProvider.FontSizeBody;
+            TextAnchor.MiddleCenter,
+            CombatUiFontProvider.FontSizeLabel);
         label.raycastTarget = false;
     }
 
@@ -293,7 +291,7 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 创建水墨风格连击计数器（位于右上角暂停按钮下方，8px 网格对齐）。
+    /// 创建水墨风格连击计数器（位于右上角暂停按钮下方）。
     /// </summary>
     private void CreateComboCounter()
     {
@@ -303,8 +301,8 @@ public class BattleHUD : MonoBehaviour
         rect.anchorMin = new Vector2(1f, 1f);
         rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(1f, 1f);
-        rect.anchoredPosition = new Vector2(-24f, -104f);
-        rect.sizeDelta = new Vector2(240f, 80f);
+        rect.anchoredPosition = new Vector2(-16f, -68f);
+        rect.sizeDelta = new Vector2(160f, 48f);
 
         var txt = go.AddComponent<Text>();
         txt.text = "";
@@ -320,26 +318,24 @@ public class BattleHUD : MonoBehaviour
     }
 
     /// <summary>
-    /// 创建底部修为与等级编组（左侧等级朱砂小印章 + “修为”中文标签 + 毛笔笔刷经验条，严丝合缝对齐）。
+    /// 创建底部修为与等级编组（左侧等级朱砂方印 16px + “修为”20px + 毛笔笔刷经验条）。
     /// </summary>
     private void CreateExpBar(CharacterStats stats)
     {
-        // 底部面板：624 x 80，底中锚点 (0, 24)
-        var panel = CreateInkPanelObject(_canvas.transform, "ExpPanel", 624, 80, new Vector2(0f, 24f));
+        var panel = CreateInkPanelObject(_canvas.transform, "ExpPanel", 408, 56, new Vector2(0f, 16f));
         var panelRect = panel.GetComponent<RectTransform>();
         panelRect.anchorMin = new Vector2(0.5f, 0f);
         panelRect.anchorMax = new Vector2(0.5f, 0f);
         panelRect.pivot = new Vector2(0.5f, 0f);
 
-        // 左侧：朱砂方印显示当前等级（56 x 56，面板内左侧 16px，垂直居中）
         var sealGo = new GameObject("LevelSeal");
         sealGo.transform.SetParent(panel.transform, false);
         var sealRect = sealGo.AddComponent<RectTransform>();
         sealRect.anchorMin = new Vector2(0f, 0.5f);
         sealRect.anchorMax = new Vector2(0f, 0.5f);
         sealRect.pivot = new Vector2(0f, 0.5f);
-        sealRect.anchoredPosition = new Vector2(16f, 0f);
-        sealRect.sizeDelta = new Vector2(56f, 56f);
+        sealRect.anchoredPosition = new Vector2(12f, 0f);
+        sealRect.sizeDelta = new Vector2(40f, 40f);
         var sealImg = sealGo.AddComponent<Image>();
         var sealSprite = InkUiArtFactory.CreateSealSprite(80, ShuiMoPalette.Vermillion);
         _ownedSprites.Add(sealSprite);
@@ -351,29 +347,28 @@ public class BattleHUD : MonoBehaviour
             $"{stats.level}级",
             new Vector2(0.5f, 0.5f),
             Vector2.zero,
-            new Vector2(52f, 40f),
+            new Vector2(38f, 28f),
             ShuiMoPalette.RicePaper,
-            TextAnchor.MiddleCenter);
-        levelText.fontSize = CombatUiFontProvider.FontSizeCaption;
+            TextAnchor.MiddleCenter,
+            CombatUiFontProvider.FontSizeBody);
 
-        // 中间：修为标签（紧挨印章右侧，垂直居中对齐）
         CreateAlignedLabel(
             panel.transform,
             "ExpLabel",
             "修为",
             new Vector2(0f, 0.5f),
-            new Vector2(88f, 0f),
-            new Vector2(56f, 40f),
+            new Vector2(60f, 0f),
+            new Vector2(48f, 28f),
             ShuiMoPalette.InkBlack,
-            TextAnchor.MiddleLeft);
+            TextAnchor.MiddleLeft,
+            CombatUiFontProvider.FontSizeLabel);
 
-        // 右侧：笔刷经验条（与印章、标签同水平中轴）
         var (expSlider, expFillImg) = CreateInkBrushSlider(
             panel.transform,
             "ExpBar",
-            new Vector2(448f, 24f),
+            new Vector2(280f, 16f),
             new Vector2(0f, 0.5f),
-            new Vector2(152f, 0f),
+            new Vector2(112f, 0f),
             ShuiMoPalette.BurntSienna);
 
         var expBar = expSlider.gameObject.AddComponent<ExpBar>();
@@ -392,7 +387,8 @@ public class BattleHUD : MonoBehaviour
         Vector2 position,
         Vector2 size,
         Color color,
-        TextAnchor alignment)
+        TextAnchor alignment,
+        int fontSize)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -406,7 +402,7 @@ public class BattleHUD : MonoBehaviour
         var txt = go.AddComponent<Text>();
         txt.text = content;
         CombatUiFontProvider.Apply(txt, UiFontWeight.Bold, FontStyle.Bold);
-        txt.fontSize = CombatUiFontProvider.FontSizeBody;
+        txt.fontSize = Mathf.Max(CombatUiFontProvider.MinReadableFontSize, fontSize);
         txt.color = color;
         txt.alignment = alignment;
         txt.verticalOverflow = VerticalWrapMode.Overflow;
@@ -447,27 +443,27 @@ public class BattleHUD : MonoBehaviour
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -16f);
-            rect.sizeDelta = new Vector2(288f, 72f);
+            rect.anchoredPosition = new Vector2(0f, -12f);
+            rect.sizeDelta = new Vector2(224f, 60f);
 
             _waveObjectiveView = objectiveObject.AddComponent<WaveObjectiveView>();
             _waveObjectiveView.waveText = CreateBattleLabel(
                 objectiveObject.transform,
                 "WaveText",
                 new Vector2(0f, 0f),
-                CombatUiFontProvider.FontSizeBody,
-                40f);
+                CombatUiFontProvider.FontSizeLabel,
+                34f);
             _waveObjectiveView.aliveText = CreateBattleLabel(
                 objectiveObject.transform,
                 "AliveText",
-                new Vector2(0f, -40f),
-                CombatUiFontProvider.FontSizeCaption,
-                28f);
+                new Vector2(0f, -34f),
+                CombatUiFontProvider.FontSizeBody,
+                26f);
         }
 
         if (_bossHpBar == null)
         {
-            var panel = CreateInkPanelObject(_canvas.transform, "BossHPBar", 528, 80, new Vector2(0f, -96f));
+            var panel = CreateInkPanelObject(_canvas.transform, "BossHPBar", 368, 64, new Vector2(0f, -76f));
             var panelRect = panel.GetComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 1f);
             panelRect.anchorMax = new Vector2(0.5f, 1f);
@@ -476,15 +472,15 @@ public class BattleHUD : MonoBehaviour
             var sliderParts = CreateInkBrushSlider(
                 panel.transform,
                 "BossHealthSlider",
-                new Vector2(464f, 24f),
+                new Vector2(328f, 16f),
                 new Vector2(0.5f, 1f),
-                new Vector2(0f, -16f),
+                new Vector2(0f, -12f),
                 ShuiMoPalette.Vermillion);
-            var bossName = CreateBattleLabel(panel.transform, "BossName", new Vector2(-128f, -48f), CombatUiFontProvider.FontSizeCaption);
-            bossName.rectTransform.sizeDelta = new Vector2(208f, 24f);
+            var bossName = CreateBattleLabel(panel.transform, "BossName", new Vector2(-84f, -34f), CombatUiFontProvider.FontSizeBody, 24f);
+            bossName.rectTransform.sizeDelta = new Vector2(160f, 24f);
             bossName.alignment = TextAnchor.MiddleLeft;
-            var phase = CreateBattleLabel(panel.transform, "PhaseText", new Vector2(128f, -48f), CombatUiFontProvider.FontSizeCaption);
-            phase.rectTransform.sizeDelta = new Vector2(208f, 24f);
+            var phase = CreateBattleLabel(panel.transform, "PhaseText", new Vector2(84f, -34f), CombatUiFontProvider.FontSizeBody, 24f);
+            phase.rectTransform.sizeDelta = new Vector2(160f, 24f);
             phase.alignment = TextAnchor.MiddleRight;
 
             _bossHpBar = panel.AddComponent<BossHPBar>();
@@ -509,11 +505,11 @@ public class BattleHUD : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 1f);
         rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(240f, height);
+        rect.sizeDelta = new Vector2(200f, height);
 
         var text = labelObject.AddComponent<Text>();
         CombatUiFontProvider.Apply(text, UiFontWeight.Bold, FontStyle.Bold);
-        text.fontSize = fontSize;
+        text.fontSize = Mathf.Max(CombatUiFontProvider.MinReadableFontSize, fontSize);
         text.color = ShuiMoPalette.InkBlack;
         text.alignment = TextAnchor.MiddleCenter;
         text.horizontalOverflow = HorizontalWrapMode.Overflow;

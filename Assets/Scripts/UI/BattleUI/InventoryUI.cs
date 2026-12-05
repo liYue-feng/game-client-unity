@@ -42,7 +42,7 @@ public class InventoryUI : MonoBehaviour
         _canvas = canvasGo.AddComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.sortingOrder = 50;
-        canvasGo.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
 
         // Panel
@@ -73,7 +73,7 @@ public class InventoryUI : MonoBehaviour
         titleRT.sizeDelta = new Vector2(0, 28);
         var titleText = titleGo.AddComponent<Text>();
         titleText.text = "—— 行 囊 ——";
-        titleText.fontSize = 18;
+        titleText.fontSize = CombatUiFontProvider.FontSizeLabel;
         titleText.alignment = TextAnchor.MiddleCenter;
         titleText.color = inkText;
         CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold);
@@ -107,7 +107,7 @@ public class InventoryUI : MonoBehaviour
             textRT.anchoredPosition = Vector2.zero;
             textRT.sizeDelta = new Vector2(slotSize - 8, slotSize - 8);
             var txt = textGo.AddComponent<Text>();
-            txt.fontSize = 11;
+            txt.fontSize = CombatUiFontProvider.FontSizeBody;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = inkText;
             CombatUiFontProvider.Apply(txt, UiFontWeight.Regular);

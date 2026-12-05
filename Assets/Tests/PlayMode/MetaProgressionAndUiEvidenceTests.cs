@@ -16,8 +16,10 @@ namespace Game.Tests.PlayMode
 {
     public sealed class MetaProgressionAndUiEvidenceTests
     {
-        private const int CaptureWidth = 960;
-        private const int CaptureHeight = 540;
+        private const int LandscapeWidth = 960;
+        private const int LandscapeHeight = 540;
+        private const int PortraitWidth = 540;
+        private const int PortraitHeight = 960;
         private const BindingFlags InstanceFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         [UnityTest]
@@ -29,6 +31,7 @@ namespace Game.Tests.PlayMode
 
             Assert.That(GameObject.Find("InkWash"), Is.Null, "主菜单不得保留旧的高斯模糊灰色横带。");
             Assert.That(GameObject.Find("TitleSeal"), Is.Not.Null, "主菜单必须包含可读朱砂方印。");
+            Assert.That(GameObject.Find("MainMenuKeyArt"), Is.Not.Null, "主菜单必须展示后处理后的主视觉插画。");
             Assert.That(GameObject.Find("BtnTalent"), Is.Not.Null);
             Assert.That(GameObject.Find("BtnAchievement"), Is.Not.Null);
 
@@ -45,7 +48,18 @@ namespace Game.Tests.PlayMode
 
             try
             {
-                // 1. 打开天赋树，重置测试数据并升级一个节点，截图后关闭
+                // 0. 截取主菜单（横屏 960x540 + 手机竖屏 540x960）
+                var menuCanvas = GameObject.Find("MenuCanvas").GetComponent<Canvas>();
+                var menuUi = FindComponent("MainMenuUI");
+                yield return CaptureCanvas(menuCanvas, camera, "ui-v2-main-menu-960x540.png", LandscapeWidth, LandscapeHeight,
+                    () => Invoke(menuUi, "RefreshLayoutNow"));
+                yield return CaptureCanvas(menuCanvas, camera, "ui-v2-main-menu-540x960.png", PortraitWidth, PortraitHeight,
+                    () => Invoke(menuUi, "RefreshLayoutNow"));
+                // 恢复横屏布局
+                Invoke(menuUi, "RefreshLayoutNow");
+                yield return null;
+
+                // 1. 打开天赋树，重置测试数据、升级数个节点并点选查看详情卷轴，截取横竖屏两张图后关闭
                 var talentBtn = GameObject.Find("BtnTalent").GetComponent<Button>();
                 talentBtn.onClick.Invoke();
                 yield return null;
@@ -57,11 +71,18 @@ namespace Game.Tests.PlayMode
                 Assert.That(talentMgr, Is.Not.Null);
                 Invoke(talentMgr, "ResetForTests", 12);
                 Invoke(talentMgr, "TryUpgradeTalent", "sword_edge");
+                Invoke(talentMgr, "TryUpgradeTalent", "sword_edge");
                 Invoke(talentMgr, "TryUpgradeTalent", "shield_body");
+                Invoke(talentMgr, "TryUpgradeTalent", "speed_footwork");
+                Invoke(talentUi, "SelectTalent", "sword_momentum");
                 yield return null;
 
                 AssertAllTextsUseSourceHanSerif(talentUi.GetComponentsInChildren<Text>(true), "TalentTreeUI");
-                yield return CaptureCanvas(talentUi.GetComponentInChildren<Canvas>(true), camera, "ui-talent-tree-evidence.png");
+                yield return CaptureCanvas(talentUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-talent-tree-960x540.png", LandscapeWidth, LandscapeHeight,
+                    () => Invoke(talentUi, "RefreshLayoutNow"));
+                CopyEvidence("ui-v2-talent-tree-960x540.png", "ui-talent-tree-evidence.png");
+                yield return CaptureCanvas(talentUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-talent-tree-540x960.png", PortraitWidth, PortraitHeight,
+                    () => Invoke(talentUi, "RefreshLayoutNow"));
 
                 var closeTalentBtn = talentUi.GetComponentsInChildren<Button>(true)
                     .Single(b => b.gameObject.name == "BtnCloseTalent");
@@ -84,7 +105,8 @@ namespace Game.Tests.PlayMode
                 var achUi = FindComponent("AchievementUI");
                 Assert.That(achUi, Is.Not.Null, "点击成就入口必须打开 AchievementUI。");
                 AssertAllTextsUseSourceHanSerif(achUi.GetComponentsInChildren<Text>(true), "AchievementUI");
-                yield return CaptureCanvas(achUi.GetComponentInChildren<Canvas>(true), camera, "ui-achievement-evidence.png");
+                yield return CaptureCanvas(achUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-achievement-960x540.png", LandscapeWidth, LandscapeHeight);
+                CopyEvidence("ui-v2-achievement-960x540.png", "ui-achievement-evidence.png");
 
                 int pointsBeforeClaim = (int)GetProperty(talentMgr, "AvailablePoints");
                 bool claimed = (bool)Invoke(achMgr, "ClaimReward", "boss_10");
@@ -100,7 +122,7 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 Assert.That(FindComponent("AchievementUI"), Is.Null, "关闭成就录后应干净销毁。");
 
-                // 3. 打开排行榜，验证离线文案为“需要联网”，并渲染示例榜单截图验证排版，最后关闭
+                // 3. 打开排行榜，验证离线文案为“需要联网”，并用测试模拟数据验证前三名层次与固定我的排名行后截图，最后关闭
                 var rankBtn = GameObject.Find("BtnRank").GetComponent<Button>();
                 rankBtn.onClick.Invoke();
                 yield return null;
@@ -111,16 +133,16 @@ namespace Game.Tests.PlayMode
                     .Single(t => t.gameObject.name == "EmptyState");
                 Assert.That(emptyText.text, Is.EqualTo("需要联网"));
 
-                // 渲染模拟服务器榜单以截取 960x540 排行榜证据图
                 var entryType = FindType("Game.Managers.RankEntry");
-                var entries = Array.CreateInstance(entryType, 5);
+                var entries = Array.CreateInstance(entryType, 6);
                 var sampleData = new[]
                 {
                     ("青衫剑客", 18, 9600, 1),
                     ("墨池行者", 15, 7800, 2),
                     ("游侠", 12, 6400, 3),
                     ("断崖刀客", 10, 5100, 4),
-                    ("竹林散人", 8, 3900, 5)
+                    ("竹林散人", 8, 3900, 5),
+                    ("孤烟行者", 7, 3200, 6)
                 };
                 for (int i = 0; i < sampleData.Length; i++)
                 {
@@ -134,11 +156,13 @@ namespace Game.Tests.PlayMode
 
                 Invoke(rankUi, "DisplayRankEntries", entries, "游侠");
                 var myRank = rankUi.GetComponentsInChildren<Text>(true).Single(t => t.gameObject.name == "MyRank");
-                myRank.text = "我的排名：第 3 名";
+                myRank.text = "我的排名：第 3 名 · 游侠";
+                SnapModalVisible(rankUi);
                 yield return null;
 
                 AssertAllTextsUseSourceHanSerif(rankUi.GetComponentsInChildren<Text>(true), "RankPanelUI");
-                yield return CaptureCanvas(rankUi.GetComponentInChildren<Canvas>(true), camera, "ui-rank-panel-evidence.png");
+                yield return CaptureCanvas(rankUi.GetComponentInChildren<Canvas>(true), camera, "ui-v2-rank-panel-960x540.png", LandscapeWidth, LandscapeHeight);
+                CopyEvidence("ui-v2-rank-panel-960x540.png", "ui-rank-panel-evidence.png");
 
                 var closeRankBtn = rankUi.GetComponentsInChildren<Button>(true)
                     .Single(b => b.gameObject.name == "BtnCloseRank");
@@ -182,7 +206,10 @@ namespace Game.Tests.PlayMode
                 Is.False,
                 "“血”标签不得压在血条上。");
 
-            // 验证右上角触控暂停按钮能打开并关闭现有 PauseMenuUI
+            var camera = Camera.main;
+            Assert.That(camera, Is.Not.Null);
+
+            // 验证右上角触控暂停按钮能打开 PauseMenuUI，截取暂停菜单证据图，再关闭
             var pauseBtn = hud.GetComponentsInChildren<Button>(true).Single(b => b.gameObject.name == "BtnPause");
             var pauseMenu = FindComponent("PauseMenuUI");
             Assert.That(pauseMenu, Is.Not.Null);
@@ -191,6 +218,9 @@ namespace Game.Tests.PlayMode
             pauseBtn.onClick.Invoke();
             yield return null;
             Assert.That((bool)GetProperty(pauseMenu, "IsPaused"), Is.True, "点击右上角暂停按钮必须打开暂停菜单。");
+            SnapModalVisible(pauseMenu);
+            AssertAllTextsUseSourceHanSerif(pauseMenu.GetComponentsInChildren<Text>(true), "PauseMenuUI");
+            yield return CaptureCanvas(pauseMenu.GetComponentInChildren<Canvas>(true), camera, "ui-v2-pause-menu-960x540.png", LandscapeWidth, LandscapeHeight);
 
             var resumeBtn = pauseMenu.GetComponentsInChildren<Button>(true).Single(b => b.gameObject.name == "btn_resume");
             resumeBtn.onClick.Invoke();
@@ -208,7 +238,7 @@ namespace Game.Tests.PlayMode
             Assert.That(runController, Is.Not.Null);
             Assert.That((int)GetProperty(runController, "TrackedMaxCombo"), Is.GreaterThanOrEqualTo(3));
 
-            // 验证结算页展示天赋点、新达成成就与服务器保存状态并截图
+            // 验证结算页（胜利）展示天赋点、新达成成就与服务器保存状态并截图
             var gameOver = FindComponent("GameOverUI");
             Assert.That(gameOver, Is.Not.Null);
             Invoke(gameOver, "SetRunRewardsByName", 3, new[] { "初出茅庐", "连珠" }, true);
@@ -226,20 +256,68 @@ namespace Game.Tests.PlayMode
             typeof(BattleSettlementResult).GetProperty("RewardGold", InstanceFlags).SetValue(result, 180);
             typeof(BattleSettlementResult).GetProperty("RewardExp", InstanceFlags).SetValue(result, 420);
             Invoke(gameOver, "SetSettlementResult", result);
+            SnapModalVisible(gameOver);
             yield return null;
 
             var goTexts = gameOver.GetComponentsInChildren<Text>(true);
-            AssertAllTextsUseSourceHanSerif(goTexts, "GameOverUI");
+            AssertAllTextsUseSourceHanSerif(goTexts, "GameOverUI_Victory");
             Assert.That(goTexts.Single(t => t.name == "TalentReward").text, Is.EqualTo("获得天赋点：+3"));
             Assert.That(goTexts.Single(t => t.name == "AchievementReward").text, Does.Contain("初出茅庐"));
             Assert.That(goTexts.Single(t => t.name == "ServerSaveStatus").text, Is.EqualTo("服务器存档：已保存"));
 
-            var camera = Camera.main;
-            Assert.That(camera, Is.Not.Null);
-            yield return CaptureCanvas(gameOver.GetComponentInChildren<Canvas>(true), camera, "ui-gameover-evidence.png");
+            yield return CaptureCanvas(gameOver.GetComponentInChildren<Canvas>(true), camera, "ui-v2-gameover-victory-960x540.png", LandscapeWidth, LandscapeHeight);
+            CopyEvidence("ui-v2-gameover-victory-960x540.png", "ui-gameover-evidence.png");
+
+            // 验证结算页（失败）并截图
+            Invoke(gameOver, "SetRunRewardsByName", 1, Array.Empty<string>(), false);
+            Invoke(gameOver, "DisplayGameOver", false, new CombatResultData
+            {
+                killCount = 34,
+                expGained = 190,
+                maxCombo = 18,
+                survivalTime = 142,
+                playerLevel = 6
+            });
+            var defeatResult = new BattleSettlementResult();
+            typeof(BattleSettlementResult).GetProperty("State", InstanceFlags).SetValue(defeatResult, BattleSettlementState.Saved);
+            typeof(BattleSettlementResult).GetProperty("RewardGold", InstanceFlags).SetValue(defeatResult, 60);
+            typeof(BattleSettlementResult).GetProperty("RewardExp", InstanceFlags).SetValue(defeatResult, 140);
+            Invoke(gameOver, "SetSettlementResult", defeatResult);
+            SnapModalVisible(gameOver);
+            yield return null;
+
+            AssertAllTextsUseSourceHanSerif(gameOver.GetComponentsInChildren<Text>(true), "GameOverUI_Defeat");
+            yield return CaptureCanvas(gameOver.GetComponentInChildren<Canvas>(true), camera, "ui-v2-gameover-defeat-960x540.png", LandscapeWidth, LandscapeHeight);
         }
 
-        private static IEnumerator CaptureCanvas(Canvas canvas, Camera camera, string fileName)
+        private static void SnapModalVisible(Component owner)
+        {
+            var modalType = FindType("InkModal");
+            var modal = owner.GetComponentInChildren(modalType, true);
+            if (modal != null)
+            {
+                Invoke(modal, "SnapVisible");
+            }
+        }
+
+        private static void CopyEvidence(string sourceName, string aliasName)
+        {
+            var logsDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"));
+            var src = Path.Combine(logsDir, sourceName);
+            var dst = Path.Combine(logsDir, aliasName);
+            if (File.Exists(src))
+            {
+                File.Copy(src, dst, overwrite: true);
+            }
+        }
+
+        private static IEnumerator CaptureCanvas(
+            Canvas canvas,
+            Camera camera,
+            string fileName,
+            int width,
+            int height,
+            Action onCanvasResized = null)
         {
             Assert.That(canvas, Is.Not.Null);
             var logsDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs"));
@@ -251,22 +329,25 @@ namespace Game.Tests.PlayMode
             var origPlane = canvas.planeDistance;
             var origTarget = camera.targetTexture;
             var origActive = RenderTexture.active;
-            var rt = new RenderTexture(CaptureWidth, CaptureHeight, 24, RenderTextureFormat.ARGB32);
-            var tex = new Texture2D(CaptureWidth, CaptureHeight, TextureFormat.RGBA32, false);
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
             try
             {
+                rt.Create();
+                camera.targetTexture = rt;
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
                 canvas.planeDistance = Mathf.Max(1f, camera.nearClipPlane + 0.1f);
                 Canvas.ForceUpdateCanvases();
                 yield return null;
+
+                onCanvasResized?.Invoke();
+                Canvas.ForceUpdateCanvases();
                 yield return null;
 
-                rt.Create();
-                camera.targetTexture = rt;
                 RenderTexture.active = rt;
                 camera.Render();
-                tex.ReadPixels(new Rect(0, 0, CaptureWidth, CaptureHeight), 0, 0, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 tex.Apply(false, false);
 
                 var bytes = EncodePng(tex);

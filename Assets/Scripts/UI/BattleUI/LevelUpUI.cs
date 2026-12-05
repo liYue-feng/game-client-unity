@@ -183,7 +183,7 @@ public class LevelUpUI : MonoBehaviour
             var rareText = rareObj.AddComponent<Text>();
             rareText.text = item.rarity == ItemData.Rarity.Epic ? "史诗" : "稀有";
             CombatUiFontProvider.Apply(rareText, UiFontWeight.Bold, FontStyle.Bold);
-            rareText.fontSize = 14;
+            rareText.fontSize = CombatUiFontProvider.FontSizeBody;
             rareText.color = item.rarity == ItemData.Rarity.Epic ? ShuiMoPalette.InkPurple : ShuiMoPalette.FlowerBlue;
             rareText.alignment = TextAnchor.MiddleCenter;
             var rareRect = rareObj.GetComponent<RectTransform>();
@@ -200,7 +200,7 @@ public class LevelUpUI : MonoBehaviour
         var nameText = nameObj.AddComponent<Text>();
         nameText.text = item.itemName;
         CombatUiFontProvider.Apply(nameText, UiFontWeight.Bold, FontStyle.Bold);
-        nameText.fontSize = 28;
+        nameText.fontSize = CombatUiFontProvider.FontSizeLabel;
         nameText.color = item.GetColor();
         nameText.alignment = TextAnchor.MiddleCenter;
         var nameRect = nameObj.GetComponent<RectTransform>();
@@ -216,7 +216,7 @@ public class LevelUpUI : MonoBehaviour
         var descText = descObj.AddComponent<Text>();
         descText.text = item.description;
         CombatUiFontProvider.Apply(descText, UiFontWeight.Regular);
-        descText.fontSize = 18;
+        descText.fontSize = CombatUiFontProvider.FontSizeBody;
         descText.color = ShuiMoPalette.InkBlack;
         descText.alignment = TextAnchor.MiddleCenter;
         descText.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -236,7 +236,7 @@ public class LevelUpUI : MonoBehaviour
             var statText = statObj.AddComponent<Text>();
             statText.text = primaryStr;
             CombatUiFontProvider.Apply(statText, UiFontWeight.Regular);
-            statText.fontSize = 14;
+            statText.fontSize = CombatUiFontProvider.FontSizeBody;
             statText.color = ShuiMoPalette.InkBlack;
             statText.alignment = TextAnchor.MiddleCenter;
             var statRect = statObj.GetComponent<RectTransform>();
@@ -261,7 +261,7 @@ public class LevelUpUI : MonoBehaviour
             var lvlText = lvlObj.AddComponent<Text>();
             lvlText.text = currentLevel >= item.maxLevel ? "MAX" : $"Lv.{currentLevel} → Lv.{currentLevel + 1}";
             CombatUiFontProvider.Apply(lvlText, UiFontWeight.Bold, FontStyle.Bold);
-            lvlText.fontSize = 16;
+            lvlText.fontSize = CombatUiFontProvider.FontSizeBody;
             lvlText.color = ShuiMoPalette.Vermillion;
             lvlText.alignment = TextAnchor.MiddleCenter;
             var lvlRect = lvlObj.GetComponent<RectTransform>();
@@ -352,7 +352,7 @@ public class LevelUpUI : MonoBehaviour
             var titleText = titleObj.AddComponent<Text>();
             titleText.text = "升级！选择强化";
             CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold, FontStyle.Bold);
-            titleText.fontSize = 42;
+            titleText.fontSize = CombatUiFontProvider.FontSizeTitle;
             titleText.color = ShuiMoPalette.CinnabarRed;
             titleText.alignment = TextAnchor.MiddleCenter;
             var titleRect = titleObj.GetComponent<RectTransform>();

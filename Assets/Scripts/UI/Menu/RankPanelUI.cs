@@ -7,10 +7,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 水墨风格排行榜面板：
-/// - 在线模式接入 OnlineSessionHost，通过 GetRank 请求服务器权威榜单；
-/// - 离线或未就绪时显示“需要联网”，不创建遗留 RankManager；
-/// - 保留可选 RankManager 参数兼容旧调用路径。
+/// 水墨风格排行榜弹窗（960x540 参考分辨率）：
+/// - 背后使用 InkModal 半透明淡墨晕染遮罩 + 200ms 墨晕淡入；
+/// - 面板高度紧凑、列表区域铺满面板中部，消除下半部分空白；
+/// - 前 3 名以朱砂/赭石/花青印章和大号墨字拉开层次；
+/// - 底部增加固定“我的排名”常驻行，返回按钮统一使用次按钮样式；
+/// - 正式运行严格只展示服务器返回数据，离线时明确显示“需要联网”（无任何硬编码测试榜单数据）。
 /// </summary>
 public class RankPanelUI : MonoBehaviour
 {
@@ -20,11 +22,17 @@ public class RankPanelUI : MonoBehaviour
     [Header("引用（仅兼容旧调用）")]
     public RankManager rankManager;
 
-    private Font _font;
     private GameObject _root;
+    private RectTransform _contentRect;
     private Text _myRankText;
     private Text _loadingText;
-    private Texture2D _maskTexture;
+    private InkModal _modal;
+    private Texture2D _dividerTexture;
+    private Texture2D _strongDividerTexture;
+    private Sprite _rank1Seal;
+    private Sprite _rank2Seal;
+    private Sprite _rank3Seal;
+    private Sprite _headerSeal;
     private readonly List<GameObject> _entryObjects = new List<GameObject>();
     private bool _closed;
 
@@ -53,82 +61,119 @@ public class RankPanelUI : MonoBehaviour
 
     void BuildUI()
     {
-        _font = CombatUiFontProvider.GetRegularFont();
-
         var canvasGo = new GameObject("RankCanvas");
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
-        var scaler = canvasGo.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        InkUiLayout.EnsureCanvasScaler(canvasGo);
         canvasGo.AddComponent<GraphicRaycaster>();
+        var canvasRect = canvasGo.GetComponent<RectTransform>();
 
-        // 墨色遮罩
-        var maskGo = new GameObject("Mask");
-        maskGo.transform.SetParent(canvasGo.transform, false);
-        var mask = maskGo.AddComponent<RawImage>();
-        _maskTexture = MakeSolidTex(4, 4, new Color32(0x1A, 0x19, 0x17, 0xB8));
-        mask.texture = _maskTexture;
-        var mr = maskGo.GetComponent<RectTransform>();
-        mr.anchorMin = Vector2.zero;
-        mr.anchorMax = Vector2.one;
-        mr.sizeDelta = Vector2.zero;
+        _dividerTexture = InkUiArtFactory.CreateInkDividerTexture(400, 8, ShuiMoPalette.InkPale, opacity: 0.85f);
+        _strongDividerTexture = InkUiArtFactory.CreateInkDividerTexture(400, 10, ShuiMoPalette.InkDeep, opacity: 0.72f);
+        _headerSeal = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.Vermillion);
+        _rank1Seal = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.Vermillion);
+        _rank2Seal = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.BurntSienna);
+        _rank3Seal = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.FlowerBlue);
 
-        // 旧纸不规则墨边主面板（8px 网格：800 x 800）
-        _root = CreatePanel(canvasGo.transform, "RankRoot", 800, 800);
+        // 旧纸不规则墨边主面板（紧凑饱满：624 x 464，竖屏自动安全缩窄）
+        int panelW = InkUiLayout.ClampPanelWidth(624, canvasRect, 20f);
+        const int panelH = 464;
+        _root = CreatePanel(canvasGo.transform, "RankRoot", panelW, panelH);
         _root.transform.localPosition = Vector3.zero;
 
-        // 标题
-        var title = CreateText(
-            _root.transform,
-            "Title",
-            "江湖榜",
-            CombatUiFontProvider.FontSizeTitle,
-            TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
+        // 统一淡墨晕染遮罩 + 200ms 墨晕淡入
+        _modal = InkModal.Attach(canvasGo.transform, _root, InkModal.DefaultFadeDuration, clickBackdropToClose: false);
+
+        // 标题 + 朱砂方印
+        var title = CreateText(_root.transform, "Title", "江湖榜", CombatUiFontProvider.FontSizeTitle, TextAnchor.MiddleCenter, UiFontWeight.Bold);
         title.color = ShuiMoPalette.InkBlack;
-        title.rectTransform.anchoredPosition = new Vector2(0f, 328f);
-        title.rectTransform.sizeDelta = new Vector2(400f, 80f);
+        title.rectTransform.anchoredPosition = new Vector2(-20f, 196f);
+        title.rectTransform.sizeDelta = new Vector2(144f, 44f);
 
-        // 玩家排名
-        _myRankText = CreateText(
-            _root.transform,
-            "MyRank",
-            "我的排名：—",
-            CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter);
-        _myRankText.color = ShuiMoPalette.Vermillion;
-        _myRankText.rectTransform.anchoredPosition = new Vector2(0f, 256f);
-        _myRankText.rectTransform.sizeDelta = new Vector2(560f, 44f);
+        var sealGo = new GameObject("RankSeal");
+        sealGo.transform.SetParent(_root.transform, false);
+        var sealRt = sealGo.AddComponent<RectTransform>();
+        sealRt.anchoredPosition = new Vector2(64f, 196f);
+        sealRt.sizeDelta = new Vector2(36f, 36f);
+        sealGo.AddComponent<Image>().sprite = _headerSeal;
+        var sealTxt = CreateText(sealGo.transform, "SealGlyph", "榜", CombatUiFontProvider.FontSizeBody, TextAnchor.MiddleCenter, UiFontWeight.Bold);
+        sealTxt.color = ShuiMoPalette.RicePaper;
+        Stretch(sealTxt.rectTransform);
 
-        // 表头行（按四列坐标与数据行严格垂直对齐）
+        // 表头行
+        float innerW = panelW - 64f;
         var headerGo = new GameObject("HeaderRow");
         headerGo.transform.SetParent(_root.transform, false);
         var headerRt = headerGo.AddComponent<RectTransform>();
-        headerRt.anchoredPosition = new Vector2(0f, 208f);
-        headerRt.sizeDelta = new Vector2(672f, 36f);
-        CreateHeaderColumnText(headerGo.transform, "H_Rank", "名次", -280f, 112f, TextAnchor.MiddleLeft);
-        CreateHeaderColumnText(headerGo.transform, "H_Name", "侠客", -72f, 272f, TextAnchor.MiddleLeft);
-        CreateHeaderColumnText(headerGo.transform, "H_Level", "等级", 128f, 96f, TextAnchor.MiddleCenter);
-        CreateHeaderColumnText(headerGo.transform, "H_Score", "最高分", 256f, 144f, TextAnchor.MiddleRight);
+        headerRt.anchoredPosition = new Vector2(0f, 152f);
+        headerRt.sizeDelta = new Vector2(innerW, 28f);
+        CreateHeaderColumnText(headerGo.transform, "H_Rank", "名次", -innerW * 0.41f, 80f, TextAnchor.MiddleCenter);
+        CreateHeaderColumnText(headerGo.transform, "H_Name", "侠客", -innerW * 0.12f, 200f, TextAnchor.MiddleLeft);
+        CreateHeaderColumnText(headerGo.transform, "H_Level", "等级", innerW * 0.19f, 80f, TextAnchor.MiddleCenter);
+        CreateHeaderColumnText(headerGo.transform, "H_Score", "最高分", innerW * 0.39f, 112f, TextAnchor.MiddleRight);
 
-        // 状态/空态文案（保持名称 EmptyState 以兼容测试）
-        _loadingText = CreateText(
-            _root.transform,
-            "EmptyState",
-            "需要联网",
-            CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter);
+        // 表头下墨线
+        CreateDivider(_root.transform, "HeaderDivider", new Vector2(0f, 134f), new Vector2(innerW, 8f), _strongDividerTexture);
+
+        // 榜单滚动列表区（铺满面板中部：高 244px，信息多时流畅滚动，绝不缩字）
+        var listGo = new GameObject("RankListViewport");
+        listGo.transform.SetParent(_root.transform, false);
+        var listRt = listGo.AddComponent<RectTransform>();
+        listRt.anchoredPosition = new Vector2(0f, 6f);
+        listRt.sizeDelta = new Vector2(innerW, 244f);
+        var scroll = listGo.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.scrollSensitivity = 24f;
+        listGo.AddComponent<RectMask2D>();
+
+        var contentGo = new GameObject("Content");
+        contentGo.transform.SetParent(listGo.transform, false);
+        _contentRect = contentGo.AddComponent<RectTransform>();
+        _contentRect.anchorMin = new Vector2(0f, 1f);
+        _contentRect.anchorMax = new Vector2(1f, 1f);
+        _contentRect.pivot = new Vector2(0.5f, 1f);
+        _contentRect.anchoredPosition = Vector2.zero;
+        _contentRect.sizeDelta = new Vector2(0f, 0f);
+        scroll.viewport = listRt;
+        scroll.content = _contentRect;
+
+        // 空态/离线提示（保持对象名 EmptyState 兼容既有测试）
+        _loadingText = CreateText(_root.transform, "EmptyState", "需要联网", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontWeight.Regular);
         _loadingText.color = ShuiMoPalette.InkLight;
-        _loadingText.rectTransform.anchoredPosition = new Vector2(0f, 0f);
-        _loadingText.rectTransform.sizeDelta = new Vector2(560f, 48f);
+        _loadingText.rectTransform.anchoredPosition = new Vector2(0f, 8f);
+        _loadingText.rectTransform.sizeDelta = new Vector2(innerW, 40f);
 
-        // 关闭按钮
-        CreateBtn(_root.transform, "BtnCloseRank", "返回", Close, new Vector2(0f, -336f));
+        // 固定“我的排名”行（独立位于列表下方，以一笔浓墨隔开，始终常驻可见）
+        CreateDivider(_root.transform, "MyRankTopDivider", new Vector2(0f, -124f), new Vector2(innerW, 10f), _strongDividerTexture);
+
+        var myRankBar = new GameObject("MyRankFixedRow");
+        myRankBar.transform.SetParent(_root.transform, false);
+        var myBarRt = myRankBar.AddComponent<RectTransform>();
+        myBarRt.anchoredPosition = new Vector2(0f, -148f);
+        myBarRt.sizeDelta = new Vector2(innerW, 36f);
+        var myBarBg = myRankBar.AddComponent<Image>();
+        myBarBg.color = new Color(ShuiMoPalette.InkPale.r, ShuiMoPalette.InkPale.g, ShuiMoPalette.InkPale.b, 0.28f);
+        myBarBg.raycastTarget = false;
+
+        _myRankText = CreateText(myRankBar.transform, "MyRank", "我的排名：—", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontWeight.Bold);
+        _myRankText.color = ShuiMoPalette.Vermillion;
+        Stretch(_myRankText.rectTransform);
+
+        // 底部返回按钮（统一采用次按钮：墨字 + 下方一笔淡墨）
+        var closeBtn = InkButton.Create(
+            _root.transform,
+            "BtnCloseRank",
+            "返回",
+            InkButtonStyle.Secondary,
+            new Vector2(144f, 40f),
+            Close,
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        var closeRt = closeBtn.GetComponent<RectTransform>();
+        closeRt.anchoredPosition = new Vector2(0f, -196f);
 
         RequestRankData();
     }
@@ -149,7 +194,7 @@ public class RankPanelUI : MonoBehaviour
             SetEmptyState("需要联网");
             if (_myRankText != null)
             {
-                _myRankText.text = "我的排名：离线未连接";
+                _myRankText.text = "我的排名：需要联网";
             }
             return;
         }
@@ -258,48 +303,102 @@ public class RankPanelUI : MonoBehaviour
         ClearEntries();
         SetEmptyState(string.Empty);
 
-        const float startY = 168f;
-        const float rowHeight = 48f;
-        int count = Mathf.Min(entries.Length, 10);
+        float innerW = _root.GetComponent<RectTransform>().sizeDelta.x - 64f;
+        float cursorY = 0f;
+        int count = Mathf.Min(entries.Length, 20);
 
         for (int i = 0; i < count; i++)
         {
             var entry = entries[i];
             int rankNo = entry.rank > 0 ? entry.rank : i + 1;
+            bool isTop3 = rankNo >= 1 && rankNo <= 3;
             bool isSelf = !string.IsNullOrWhiteSpace(highlightNickname) &&
                           string.Equals(entry.playerName, highlightNickname, StringComparison.Ordinal);
 
+            float rowHeight = rankNo == 1 ? 56f : isTop3 ? 48f : 42f;
+
             var rowGo = new GameObject($"Rank_{i}");
-            rowGo.transform.SetParent(_root.transform, false);
+            rowGo.transform.SetParent(_contentRect, false);
             var rowRt = rowGo.AddComponent<RectTransform>();
-            rowRt.anchoredPosition = new Vector2(0f, startY - i * rowHeight);
-            rowRt.sizeDelta = new Vector2(672f, 40f);
+            rowRt.anchorMin = new Vector2(0f, 1f);
+            rowRt.anchorMax = new Vector2(1f, 1f);
+            rowRt.pivot = new Vector2(0.5f, 1f);
+            rowRt.anchoredPosition = new Vector2(0f, -cursorY);
+            rowRt.sizeDelta = new Vector2(0f, rowHeight);
             _entryObjects.Add(rowGo);
 
-            Color textColor;
-            if (isSelf || rankNo == 1)
+            // 前 1 名或本人行加极淡宣纸/墨晕强调底，拉开层次
+            if (rankNo == 1 || isSelf)
             {
-                textColor = ShuiMoPalette.Vermillion;
+                var tint = rowGo.AddComponent<Image>();
+                tint.color = rankNo == 1
+                    ? new Color(ShuiMoPalette.Vermillion.r, ShuiMoPalette.Vermillion.g, ShuiMoPalette.Vermillion.b, 0.06f)
+                    : new Color(ShuiMoPalette.InkPale.r, ShuiMoPalette.InkPale.g, ShuiMoPalette.InkPale.b, 0.22f);
+                tint.raycastTarget = false;
             }
-            else if (rankNo == 2)
+
+            Color accentColor = rankNo == 1
+                ? ShuiMoPalette.Vermillion
+                : rankNo == 2
+                    ? ShuiMoPalette.BurntSienna
+                    : rankNo == 3
+                        ? ShuiMoPalette.FlowerBlue
+                        : ShuiMoPalette.InkDeep;
+
+            // 名次列：前 3 名采用朱砂/赭石/花青印章，其余为大号重墨数字
+            if (isTop3)
             {
-                textColor = ShuiMoPalette.BurntSienna;
-            }
-            else if (rankNo == 3)
-            {
-                textColor = ShuiMoPalette.FlowerBlue;
+                float sealSize = rankNo == 1 ? 36f : 32f;
+                var badgeGo = new GameObject("RankSealBadge");
+                badgeGo.transform.SetParent(rowGo.transform, false);
+                var badgeRt = badgeGo.AddComponent<RectTransform>();
+                badgeRt.anchoredPosition = new Vector2(-innerW * 0.41f, 0f);
+                badgeRt.sizeDelta = new Vector2(sealSize, sealSize);
+                var badgeImg = badgeGo.AddComponent<Image>();
+                badgeImg.sprite = rankNo == 1 ? _rank1Seal : rankNo == 2 ? _rank2Seal : _rank3Seal;
+
+                var numTxt = CreateText(badgeGo.transform, "RankNo", rankNo.ToString(), CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontWeight.Bold);
+                numTxt.color = ShuiMoPalette.RicePaper;
+                Stretch(numTxt.rectTransform);
             }
             else
             {
-                textColor = ShuiMoPalette.InkDeep;
+                CreateColumnText(rowGo.transform, "RankNo", rankNo.ToString(), -innerW * 0.41f, 80f, TextAnchor.MiddleCenter, ShuiMoPalette.InkMedium, CombatUiFontProvider.FontSizeLabel, UiFontWeight.Bold);
             }
 
-            CreateColumnText(rowGo.transform, "RankNo", $"第{rankNo}名", -280f, 112f, TextAnchor.MiddleLeft, textColor, UiFontWeight.Bold);
-            CreateColumnText(rowGo.transform, "PlayerName", entry.playerName, -72f, 272f, TextAnchor.MiddleLeft, textColor,
-                isSelf ? UiFontWeight.Bold : UiFontWeight.Regular);
-            CreateColumnText(rowGo.transform, "PlayerLevel", $"{entry.level}级", 128f, 96f, TextAnchor.MiddleCenter, ShuiMoPalette.InkMedium, UiFontWeight.Regular);
-            CreateColumnText(rowGo.transform, "PlayerScore", $"{entry.score}分", 256f, 144f, TextAnchor.MiddleRight, textColor, UiFontWeight.Bold);
+            // 侠客名（第 1 名 24px 大号墨字，其余 20px）
+            int nameSize = rankNo == 1 ? CombatUiFontProvider.FontSizeSubTitle : CombatUiFontProvider.FontSizeLabel;
+            Color nameColor = isSelf ? ShuiMoPalette.Vermillion : (isTop3 ? ShuiMoPalette.InkBlack : ShuiMoPalette.InkDeep);
+            CreateColumnText(rowGo.transform, "PlayerName", entry.playerName, -innerW * 0.12f, 200f, TextAnchor.MiddleLeft, nameColor, nameSize,
+                (isTop3 || isSelf) ? UiFontWeight.Bold : UiFontWeight.Regular);
+
+            // 等级（16px）
+            CreateColumnText(rowGo.transform, "PlayerLevel", $"{entry.level}级", innerW * 0.19f, 80f, TextAnchor.MiddleCenter, ShuiMoPalette.InkMedium, CombatUiFontProvider.FontSizeBody, UiFontWeight.Regular);
+
+            // 最高分（第 1 名 24px 朱砂，其余 20px）
+            int scoreSize = rankNo == 1 ? CombatUiFontProvider.FontSizeSubTitle : CombatUiFontProvider.FontSizeLabel;
+            CreateColumnText(rowGo.transform, "PlayerScore", $"{entry.score}", innerW * 0.39f, 112f, TextAnchor.MiddleRight, accentColor, scoreSize, UiFontWeight.Bold);
+
+            // 行底一笔淡墨分隔线
+            if (i < count - 1)
+            {
+                var sepGo = new GameObject("RowDivider");
+                sepGo.transform.SetParent(rowGo.transform, false);
+                var sepRt = sepGo.AddComponent<RectTransform>();
+                sepRt.anchorMin = new Vector2(0f, 0f);
+                sepRt.anchorMax = new Vector2(1f, 0f);
+                sepRt.pivot = new Vector2(0.5f, 0f);
+                sepRt.offsetMin = new Vector2(8f, 0f);
+                sepRt.offsetMax = new Vector2(-8f, 6f);
+                var sepImg = sepGo.AddComponent<RawImage>();
+                sepImg.texture = _dividerTexture;
+                sepImg.raycastTarget = false;
+            }
+
+            cursorY += rowHeight;
         }
+
+        _contentRect.sizeDelta = new Vector2(0f, cursorY);
     }
 
     private void CreateHeaderColumnText(
@@ -310,10 +409,10 @@ public class RankPanelUI : MonoBehaviour
         float width,
         TextAnchor alignment)
     {
-        var txt = CreateText(parent, name, content, CombatUiFontProvider.FontSizeCaption, alignment, UiFontWeight.Bold);
+        var txt = CreateText(parent, name, content, CombatUiFontProvider.FontSizeBody, alignment, UiFontWeight.Bold);
         txt.color = ShuiMoPalette.InkMedium;
         txt.rectTransform.anchoredPosition = new Vector2(xPos, 0f);
-        txt.rectTransform.sizeDelta = new Vector2(width, 32f);
+        txt.rectTransform.sizeDelta = new Vector2(width, 28f);
     }
 
     private void CreateColumnText(
@@ -324,12 +423,25 @@ public class RankPanelUI : MonoBehaviour
         float width,
         TextAnchor alignment,
         Color color,
+        int fontSize,
         UiFontWeight weight)
     {
-        var txt = CreateText(parent, name, content, CombatUiFontProvider.FontSizeBody, alignment, weight);
+        var txt = CreateText(parent, name, content, fontSize, alignment, weight);
         txt.color = color;
         txt.rectTransform.anchoredPosition = new Vector2(xPos, 0f);
-        txt.rectTransform.sizeDelta = new Vector2(width, 40f);
+        txt.rectTransform.sizeDelta = new Vector2(width, 36f);
+    }
+
+    private static void CreateDivider(Transform parent, string name, Vector2 pos, Vector2 size, Texture2D tex)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        var img = go.AddComponent<RawImage>();
+        img.texture = tex;
+        img.raycastTarget = false;
     }
 
     private void ClearEntries()
@@ -352,20 +464,6 @@ public class RankPanelUI : MonoBehaviour
         }
     }
 
-    private static Texture2D MakeSolidTex(int w, int h, Color32 color)
-    {
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        var pixels = new Color32[w * h];
-        for (int i = 0; i < pixels.Length; i++)
-        {
-            pixels[i] = color;
-        }
-        tex.SetPixels32(pixels);
-        tex.filterMode = FilterMode.Bilinear;
-        tex.Apply(false, false);
-        return tex;
-    }
-
     private GameObject CreatePanel(Transform parent, string name, int w, int h)
     {
         var go = new GameObject(name);
@@ -376,7 +474,7 @@ public class RankPanelUI : MonoBehaviour
         return go;
     }
 
-    private Text CreateText(
+    private static Text CreateText(
         Transform parent,
         string name,
         string content,
@@ -389,23 +487,20 @@ public class RankPanelUI : MonoBehaviour
         go.AddComponent<RectTransform>();
         var t = go.AddComponent<Text>();
         t.text = content;
-        t.fontSize = fontSize;
+        t.fontSize = Mathf.Max(CombatUiFontProvider.MinReadableFontSize, fontSize);
         t.alignment = alignment;
         t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
         CombatUiFontProvider.Apply(t, weight);
         return t;
     }
 
-    private void CreateBtn(Transform parent, string name, string label, Action callback, Vector2 pos)
+    private static void Stretch(RectTransform rt)
     {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var rt = go.AddComponent<RectTransform>();
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = new Vector2(224f, 56f);
-        var ib = go.AddComponent<InkButton>();
-        ib.ConfigureStyle(InkButtonStyle.PrimaryFrame, label, CombatUiFontProvider.FontSizeBody);
-        go.GetComponent<Button>().onClick.AddListener(() => callback());
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
     }
 
     void OnDestroy()
@@ -416,10 +511,21 @@ public class RankPanelUI : MonoBehaviour
             rankManager.OnRankDataReceived -= OnLegacyRankData;
         }
 
-        if (_maskTexture != null)
+        if (_dividerTexture != null) { Destroy(_dividerTexture); _dividerTexture = null; }
+        if (_strongDividerTexture != null) { Destroy(_strongDividerTexture); _strongDividerTexture = null; }
+        DestroySprite(ref _headerSeal);
+        DestroySprite(ref _rank1Seal);
+        DestroySprite(ref _rank2Seal);
+        DestroySprite(ref _rank3Seal);
+    }
+
+    private static void DestroySprite(ref Sprite sprite)
+    {
+        if (sprite != null)
         {
-            Destroy(_maskTexture);
-            _maskTexture = null;
+            if (sprite.texture != null) Destroy(sprite.texture);
+            Destroy(sprite);
+            sprite = null;
         }
     }
 }
