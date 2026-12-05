@@ -8,23 +8,43 @@ namespace Game.Online
     public sealed class BattleSettlementService
     {
         private readonly NetworkClient _client;
+        private IBattleSettlementContextProvider _contextProvider;
 
-        public BattleSettlementService(NetworkClient client)
+        public BattleSettlementService(
+            NetworkClient client,
+            IBattleSettlementContextProvider contextProvider = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
+            _contextProvider = contextProvider ?? DefaultBattleSettlementContextProvider.Instance;
+        }
+
+        public void SetContextProvider(IBattleSettlementContextProvider contextProvider)
+        {
+            _contextProvider = contextProvider ?? DefaultBattleSettlementContextProvider.Instance;
         }
 
         public CombatResultReq CreateRequest(BattleRunOutcome outcome, CombatResultData data)
+        {
+            var context = _contextProvider != null
+                ? _contextProvider.GetCurrentContext()
+                : BattleSettlementContext.Default;
+            return CreateRequest(outcome, data, context);
+        }
+
+        public CombatResultReq CreateRequest(
+            BattleRunOutcome outcome,
+            CombatResultData data,
+            BattleSettlementContext context)
         {
             data = data ?? new CombatResultData();
             return new CombatResultReq
             {
                 RunId = Guid.NewGuid().ToString("N"),
-                DungeonLevel = 1,
+                DungeonLevel = context.DungeonLevel > 0 ? context.DungeonLevel : 1,
                 Score = Math.Max(0, data.killCount) * 100L,
                 Kills = Math.Max(0, data.killCount),
                 SurvivalTime = Math.Max(0, data.survivalTime),
-                StyleId = 1,
+                StyleId = context.StyleId > 0 ? context.StyleId : 1,
                 Outcome = outcome == BattleRunOutcome.Victory
                     ? BattleOutcome.Victory
                     : BattleOutcome.Defeat,

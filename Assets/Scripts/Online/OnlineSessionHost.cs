@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using Game.Network;
 using Game.Protocol;
@@ -12,6 +13,7 @@ namespace Game.Online
         private OnlineConnectionAdapter _adapter;
         private LoginSessionService _loginService;
         private ArchiveSessionService _archiveService;
+        private RankSessionService _rankService;
         private BattleSettlementCoordinator _battleSettlement;
         private OnlineSessionState _lastState = OnlineSessionState.Idle;
         private string _lastFailureReason;
@@ -30,6 +32,7 @@ namespace Game.Online
         public PlayerArchive Archive => Progress.ToArchive();
         public IBattleSettlementGateway BattleSettlement =>
             (IBattleSettlementGateway)_battleSettlement ?? new OfflineBattleSettlementGateway();
+        public bool IsOnlineReady => !_shutdown && _initialized && State == OnlineSessionState.Ready;
 
         public event Action<OnlineSessionState> StateChanged;
         public event Action ArchiveSaved;
@@ -114,6 +117,8 @@ namespace Game.Online
             _adapter = null;
             _battleSettlement?.Dispose();
             _battleSettlement = null;
+            _rankService?.Dispose();
+            _rankService = null;
             _loginService?.Dispose();
             _loginService = null;
             _archiveService?.Dispose();
@@ -153,6 +158,37 @@ namespace Game.Online
         public bool ReloadArchive()
         {
             return !_shutdown && _initialized && (_coordinator?.ReloadArchive() ?? false);
+        }
+
+        public bool FetchRank(
+            int rankType,
+            int start,
+            int count,
+            Action<IReadOnlyList<RankItem>> onSuccess,
+            Action<string> onFailure)
+        {
+            if (!IsOnlineReady || _rankService == null)
+            {
+                onFailure?.Invoke("需要联网");
+                return false;
+            }
+
+            return _rankService.FetchRank(rankType, start, count, onSuccess, onFailure);
+        }
+
+        public void CancelActiveRankRequest()
+        {
+            _rankService?.CancelActiveRequest();
+        }
+
+        public void ConfigureSettlementContextProvider(IBattleSettlementContextProvider contextProvider)
+        {
+            _battleSettlement?.SetContextProvider(contextProvider);
+        }
+
+        public void ConfigureClientArchiveMerger(Func<PlayerArchive, PlayerArchive> merger)
+        {
+            _battleSettlement?.SetArchiveSavePreparer(merger);
         }
 
         public static void ResetStaticState()
@@ -199,6 +235,7 @@ namespace Game.Online
             {
                 host._loginService = new LoginSessionService(client);
                 host._archiveService = new ArchiveSessionService(client);
+                host._rankService = new RankSessionService(client);
                 host._coordinator = new OnlineSessionCoordinator(
                     connection,
                     loginCodeProvider,
@@ -228,6 +265,7 @@ namespace Game.Online
                     host._coordinator.ArchiveReloaded -= host.HandleArchiveReloaded;
                     host._coordinator.Dispose();
                 }
+                host._rankService?.Dispose();
                 host._archiveService?.Dispose();
                 host._loginService?.Dispose();
                 UnityEngine.Object.DestroyImmediate(serviceObject);

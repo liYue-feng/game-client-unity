@@ -75,6 +75,11 @@ public class AchievementManager : MonoBehaviour, IGameService
 
     public void Initialize()
     {
+        if (_instance == null)
+        {
+            _instance = this;
+        }
+
         if (_initialized)
         {
             return;
@@ -228,71 +233,92 @@ public class AchievementManager : MonoBehaviour, IGameService
         if (TalentManager.Instance == null) return false;
 
         ach.isClaimed = true;
-        TalentManager.Instance.AddTalentPoints(ach.rewardTalentPoints);
-        Debug.Log($"[AchievementManager] 领取奖励: {ach.displayName} → +{ach.rewardTalentPoints}天赋点");
+        int granted = TalentManager.Instance.GrantTalentPoints(ach.rewardTalentPoints);
+        Debug.Log($"[AchievementManager] 领取奖励: {ach.displayName} → +{granted}天赋点");
         SaveToPrefs();
+        OnProgressUpdated?.Invoke(ach);
         return true;
     }
 
-    /// <summary>战斗结算时汇报各项数据</summary>
-    public void ReportBattleResult(CombatResultData data)
+    /// <summary>战斗结算时汇报各项数据，并返回本局新达成的成就列表</summary>
+    public List<Achievement> ReportBattleResult(CombatResultData data)
     {
-        if (data == null) return;
-        // 累计击杀
-        AddProgress("kill_100", data.killCount);
-        AddProgress("kill_500", data.killCount);
-        AddProgress("kill_1000", data.killCount);
-        AddProgress("kill_5000", data.killCount);
+        var newlyCompleted = new List<Achievement>();
+        if (data == null) return newlyCompleted;
 
-        // Boss击杀
-        AddProgress("boss_1", data.bossKills);
-        AddProgress("boss_5", data.bossKills);
-        AddProgress("boss_10", data.bossKills);
-
-        // 单局最佳
-        SetProgress("level_10", data.playerLevel);
-        SetProgress("level_20", data.playerLevel);
-        SetProgress("level_30", data.playerLevel);
-        SetProgress("combo_50", data.maxCombo);
-        SetProgress("combo_100", data.maxCombo);
-        SetProgress("combo_200", data.maxCombo);
-        SetProgress("survive_5m", data.survivalTime);
-        SetProgress("survive_10m", data.survivalTime);
-        SetProgress("survive_20m", data.survivalTime);
-
-        // 收集：统计不同升级种类
-        if (Inventory.Instance != null)
+        void CaptureCompleted(Achievement ach)
         {
-            int uniqueItems = 0;
-            for (int i = 0; i < Inventory.Instance.Count; i++)
-                if (Inventory.Instance.Items[i] != null) uniqueItems++;
-            AddProgress("collect_10", uniqueItems);
-            AddProgress("collect_20", uniqueItems);
-            AddProgress("collect_30", uniqueItems);
+            if (ach != null)
+            {
+                newlyCompleted.Add(ach);
+            }
+        }
 
-            // 元素大师
-            int elemCount = data.elementalUpgradeCount;
-            SetProgress("elem_3", elemCount);
-            SetProgress("elem_5", elemCount);
+        OnCompleted += CaptureCompleted;
+        try
+        {
+            // 累计击杀
+            AddProgress("kill_100", data.killCount);
+            AddProgress("kill_500", data.killCount);
+            AddProgress("kill_1000", data.killCount);
+            AddProgress("kill_5000", data.killCount);
 
-            // 召唤大师
-            int summonCount = data.summonUpgradeCount;
-            SetProgress("summon_2", summonCount);
-            SetProgress("summon_4", summonCount);
+            // Boss击杀
+            AddProgress("boss_1", data.bossKills);
+            AddProgress("boss_5", data.bossKills);
+            AddProgress("boss_10", data.bossKills);
 
-            // 风格大师
+            // 单局最佳
+            SetProgress("level_10", data.playerLevel);
+            SetProgress("level_20", data.playerLevel);
+            SetProgress("level_30", data.playerLevel);
+            SetProgress("combo_50", data.maxCombo);
+            SetProgress("combo_100", data.maxCombo);
+            SetProgress("combo_200", data.maxCombo);
+            SetProgress("survive_5m", data.survivalTime);
+            SetProgress("survive_10m", data.survivalTime);
+            SetProgress("survive_20m", data.survivalTime);
+
+            // 元素/召唤/风格大师（不依赖 Inventory.Instance 是否存在）
+            SetProgress("elem_3", data.elementalUpgradeCount);
+            SetProgress("elem_5", data.elementalUpgradeCount);
+            SetProgress("summon_2", data.summonUpgradeCount);
+            SetProgress("summon_4", data.summonUpgradeCount);
             SetProgress("style_3", data.styleSwitchCount);
             SetProgress("style_5", data.styleSwitchCount);
+
+            // 收集：统计不同升级种类
+            if (Inventory.Instance != null)
+            {
+                int uniqueItems = 0;
+                for (int i = 0; i < Inventory.Instance.Count; i++)
+                    if (Inventory.Instance.Items[i] != null) uniqueItems++;
+                AddProgress("collect_10", uniqueItems);
+                AddProgress("collect_20", uniqueItems);
+                AddProgress("collect_30", uniqueItems);
+            }
+
+            // 天赋花费（来自 TalentManager；TotalSpentPoints 为历史累计总量，使用 SetProgress 避免每局重复叠加）
+            if (TalentManager.HasInstance)
+            {
+                ReportTalentSpent(TalentManager.CurrentInstance.TotalSpentPoints);
+            }
+        }
+        finally
+        {
+            OnCompleted -= CaptureCompleted;
         }
 
-        // 天赋花费（来自 TalentManager；TotalSpentPoints 为历史累计总量，使用 SetProgress 避免每局重复叠加）
-        if (TalentManager.Instance != null)
-        {
-            int totalSpent = TalentManager.Instance.TotalSpentPoints;
-            SetProgress("talent_10", totalSpent);
-            SetProgress("talent_30", totalSpent);
-            SetProgress("talent_50", totalSpent);
-        }
+        return newlyCompleted;
+    }
+
+    /// <summary>同步累计花费天赋点成就进度</summary>
+    public void ReportTalentSpent(int totalSpent)
+    {
+        if (totalSpent <= 0) return;
+        SetProgress("talent_10", totalSpent);
+        SetProgress("talent_30", totalSpent);
+        SetProgress("talent_50", totalSpent);
     }
 
     /// <summary>获取分类的成就列表</summary>

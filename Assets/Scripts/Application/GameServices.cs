@@ -74,6 +74,7 @@ namespace Game
                 var audio = AudioManager.Install(root);
                 var loading = LoadingScreen.Install(root);
                 var achievements = AchievementManager.Install(root);
+                var onlineProgressSync = OnlineProgressSyncBridge.Install(root, services.OnlineSession);
 
                 var lifecycle = new System.Collections.Generic.List<IGameService>
                 {
@@ -90,7 +91,8 @@ namespace Game
                     sceneTransition,
                     audio,
                     loading,
-                    achievements
+                    achievements,
+                    onlineProgressSync
                 });
                 services._lifecycle = new GameServiceCollection(lifecycle);
                 services._lifecycle.InitializeAll();
@@ -135,6 +137,7 @@ namespace Game
             AudioManager.ResetStaticState();
             LoadingScreen.ResetStaticState();
             AchievementManager.ResetStaticState();
+            OnlineProgressSyncBridge.ResetStaticState();
 
             if (_rootObject != null)
             {
