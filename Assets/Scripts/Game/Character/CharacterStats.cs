@@ -84,6 +84,7 @@ public class CharacterStats : MonoBehaviour
     private float _hpRegenAccumulator;
     private float _hurtInvulnerableUntil;
     private bool _dashInvulnerable;
+    private float _baseDashCooldown = -1f;
 
     public bool IsInvulnerable => _dashInvulnerable || Time.time < _hurtInvulnerableUntil;
 
@@ -95,6 +96,11 @@ public class CharacterStats : MonoBehaviour
 
     private void Awake()
     {
+        if (_baseDashCooldown < 0f)
+        {
+            _baseDashCooldown = dashCooldown;
+        }
+
         currentExp = 0;
         RecalculateSecondaryStats();
         currentHp = maxHp;
@@ -146,6 +152,41 @@ public class CharacterStats : MonoBehaviour
 
         OnHpChanged?.Invoke(currentHp, maxHp);
         OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+    }
+
+    /// <summary>
+    /// 背包是一级属性和扁平加成的唯一来源。先重算二级属性，再叠一次背包。
+    /// </summary>
+    public void ApplyInventoryBonuses()
+    {
+        if (_baseDashCooldown < 0f)
+        {
+            _baseDashCooldown = dashCooldown;
+        }
+
+        bool wasFull = maxHp > 0 && currentHp >= maxHp;
+        RecalculateSecondaryStats();
+
+        var inventory = Inventory.ExistingInstance;
+        if (inventory != null)
+        {
+            attack += Mathf.RoundToInt(inventory.TotalAttackBonus);
+            maxHp += Mathf.RoundToInt(inventory.TotalMaxHpBonus);
+            extraCritValue = Mathf.RoundToInt(inventory.TotalCritBonus);
+            critDamageBonus = inventory.TotalCritDamageBonus / 100f;
+            float cooldown = RunGrowthRules.CooldownFraction(inventory.TotalCooldownBonus);
+            dashCooldown = _baseDashCooldown * (1f - cooldown);
+        }
+        else
+        {
+            extraCritValue = 0;
+            critDamageBonus = 0f;
+            dashCooldown = _baseDashCooldown;
+        }
+
+        currentHp = wasFull ? maxHp : Mathf.Min(currentHp, maxHp);
+        UpdateMoveSpeed();
+        OnHpChanged?.Invoke(currentHp, maxHp);
     }
 
     /// <summary>
@@ -320,7 +361,7 @@ public class CharacterStats : MonoBehaviour
         {
             currentExp -= ExpToNextLevel;
             level++;
-            RecalculateSecondaryStats();
+            ApplyInventoryBonuses();
             AudioManager.Instance?.PlaySFX("levelup");
             OnLevelUp?.Invoke(level);
         }
