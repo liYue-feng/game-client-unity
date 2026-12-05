@@ -438,12 +438,12 @@
           "waveDelay": 5.0,
           "scale": {
             "hp": 1.6800000000000002,
-            "damage": 0.96,
+            "damage": 1.10,
             "speed": 1.07,
             "hpGrowth": 1.05,
             "damageGrowth": 1.03,
             "speedGrowth": 1.0,
-            "attackTempo": 1.1600000000000001,
+            "attackTempo": 1.32,
             "expScale": 1.45,
             "finisherDamage": 0.85
           },
@@ -596,7 +596,7 @@
           "waveDelay": 5.0,
           "scale": {
             "hp": 1.7200000000000002,
-            "damage": 1.02,
+            "damage": 1.10,
             "speed": 1.08,
             "hpGrowth": 1.05,
             "damageGrowth": 1.03,
