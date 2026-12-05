@@ -284,14 +284,15 @@ private static byte[] BuildText()
             $dataLength = [BitConverter]::ToInt32($bytes, 40)
             $duration = ($dataLength / 2.0) / 44100.0
             if ($entry.Key -like 'ambient_*') {
-                [Math]::Abs($duration - 2.0) | Should BeLessThan 0.0001
+                $duration | Should Not BeLessThan 4.0
+                $duration | Should Not BeGreaterThan 30.0
             }
             elseif ($entry.Key -like 'bgm_*') {
-                [Math]::Abs($duration - 3.0) | Should BeLessThan 0.0001
+                $duration | Should Not BeLessThan 60.0
             }
             else {
-                $duration | Should Not BeLessThan 0.04
-                $duration | Should Not BeGreaterThan 0.5
+                $duration | Should Not BeLessThan 0.05
+                $duration | Should Not BeGreaterThan 3.0
             }
 
             $peak = 0

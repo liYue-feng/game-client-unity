@@ -2,15 +2,9 @@ using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
-/// 音效映射表：将游戏内 clipName 映射到小森平免费音效库的具体文件。
-///
-/// 小森平音效库地址: https://taira-komori.net/freesounden.html
-/// 免费可商用，2000+音效。
-///
-/// 使用方法:
-/// 1. 访问上述网站，在对应分类中找到推荐音效
-/// 2. 下载 .wav 文件放到 Assets/Resources/Sounds/ 目录
-/// 3. AudioManager 启动时自动加载
+/// 音效映射表：clipName 对应 Assets/Resources/Sounds 下的文件名。
+/// 当前文件由 tools/audio/generate_ink_audio.py 按固定种子合成，授权见 CREDITS.md。
+/// AudioManager 启动时按 suggestedFile 去掉扩展名，从 Resources/Sounds 加载。
 /// </summary>
 public static class SoundCatalog
 {

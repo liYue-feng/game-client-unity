@@ -48,7 +48,6 @@ public class GameOverUI : MonoBehaviour
     private readonly List<string> _unlockedAchievementNames = new List<string>();
     private bool _hasExplicitRunRewards;
     private bool _isOnlineSession;
-    private bool _lastVictory;
     private bool _hasNext;
 
     public BattleSettlementState SettlementState { get; private set; }
@@ -126,9 +125,9 @@ public class GameOverUI : MonoBehaviour
             Build();
         }
 
-        _lastVictory = victory;
         var level = data != null && data.dungeonLevel > 0 ? data.dungeonLevel : LevelRunContext.SelectedLevel;
         _hasNext = victory && LevelAccess.HasFollowingLevel(level);
+        if (victory) AudioManager.PlaySfxIfReady("victory");
 
         if (!_hasExplicitRunRewards)
         {
@@ -570,6 +569,8 @@ public class GameOverUI : MonoBehaviour
 
     private void SetSettlementState(BattleSettlementState state, BattleSettlementResult result)
     {
+        if (state == BattleSettlementState.Saved && SettlementState != state && result?.RewardGold > 0)
+            AudioManager.PlaySfxIfReady("ui_coin");
         SettlementState = state;
         var saved = state == BattleSettlementState.Saved;
         var failed = state == BattleSettlementState.Failed;

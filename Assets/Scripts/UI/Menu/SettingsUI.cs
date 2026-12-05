@@ -20,13 +20,15 @@ public class SettingsUI : MonoBehaviour
     private int _currentQuality;
 
     private float _masterVolume = 0.8f;
+    private float _bgmVolume = 0.6f;
     private float _sfxVolume = 0.8f;
     private readonly string[] _qualityNames = { "低", "中", "高" };
 
     private void Awake()
     {
-        _masterVolume = PlayerPrefs.GetFloat("audio_master", 0.8f);
-        _sfxVolume = PlayerPrefs.GetFloat("audio_sfx", 0.8f);
+        _masterVolume = PlayerPrefs.GetFloat(AudioManager.MasterVolumePrefKey, 0.8f);
+        _bgmVolume = PlayerPrefs.GetFloat(AudioManager.BgmVolumePrefKey, 0.6f);
+        _sfxVolume = PlayerPrefs.GetFloat(AudioManager.SfxVolumePrefKey, 0.8f);
         _currentQuality = Mathf.Clamp(PlayerPrefs.GetInt("graphics_quality", QualitySettings.GetQualityLevel()), 0, _qualityNames.Length - 1);
     }
 
@@ -78,16 +80,17 @@ public class SettingsUI : MonoBehaviour
         audioTitle.rectTransform.anchoredPosition = new Vector2(0f, 120f);
         audioTitle.rectTransform.sizeDelta = new Vector2(200f, 30f);
 
-        _masterVolumeLabel = CreateVolumeRow(inner, "主音量", _masterVolume, new Vector2(0f, 80f),
-            v => { _masterVolume = v; PlayerPrefs.SetFloat("audio_master", v); AudioManager.Instance?.SetMasterVolume(v); });
-
-        _sfxVolumeLabel = CreateVolumeRow(inner, "音效", _sfxVolume, new Vector2(0f, 38f),
-            v => { _sfxVolume = v; PlayerPrefs.SetFloat("audio_sfx", v); AudioManager.Instance?.SetSfxVolume(v); });
+        _masterVolumeLabel = CreateVolumeRow(inner, "主音量", _masterVolume, new Vector2(0f, 88f),
+            v => { _masterVolume = v; PlayerPrefs.SetFloat(AudioManager.MasterVolumePrefKey, v); AudioManager.SetMasterVolumeIfReady(v); });
+        CreateVolumeRow(inner, "音乐", _bgmVolume, new Vector2(0f, 56f),
+            v => { _bgmVolume = v; PlayerPrefs.SetFloat(AudioManager.BgmVolumePrefKey, v); AudioManager.SetBgmVolumeIfReady(v); });
+        _sfxVolumeLabel = CreateVolumeRow(inner, "音效", _sfxVolume, new Vector2(0f, 24f),
+            v => { _sfxVolume = v; PlayerPrefs.SetFloat(AudioManager.SfxVolumePrefKey, v); AudioManager.SetSfxVolumeIfReady(v); });
 
         // 画质
         var gfxTitle = CreateText(inner, "GfxLabel", "— 画质 —", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontRole.Calligraphy);
         gfxTitle.color = ShuiMoPalette.InkMedium;
-        gfxTitle.rectTransform.anchoredPosition = new Vector2(0f, -4f);
+        gfxTitle.rectTransform.anchoredPosition = new Vector2(0f, -8f);
         gfxTitle.rectTransform.sizeDelta = new Vector2(200f, 30f);
 
         CreatePresetButtons(inner, "QualityBtns", _qualityNames, _currentQuality,
