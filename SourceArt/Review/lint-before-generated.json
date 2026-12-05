@@ -1,0 +1,219 @@
+{
+  "files": [
+    {
+      "path": "SourceArt/Generated/Archer/anchor-high-alpha.png",
+      "size": [
+        512,
+        512
+      ],
+      "opaque_pixels": 98479,
+      "metrics": {
+        "out_of_palette": 0.20383,
+        "high_saturation": 0.08498,
+        "cinnabar": 1e-05,
+        "fringe": 0.0,
+        "dirty_edge": 3e-05,
+        "highlight": 0.00059
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "fail",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Archer/anchor-high.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "opaque_pixels": 1048576,
+      "metrics": {
+        "out_of_palette": 0.80125,
+        "high_saturation": 0.77611,
+        "cinnabar": 0.0,
+        "fringe": 0.74733,
+        "dirty_edge": 0.0,
+        "highlight": 0.00016
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "fail",
+        "cinnabar": "pass",
+        "fringe": "fail",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Boss/anchor-high-alpha.png",
+      "size": [
+        512,
+        512
+      ],
+      "opaque_pixels": 131689,
+      "metrics": {
+        "out_of_palette": 0.45078,
+        "high_saturation": 0.11031,
+        "cinnabar": 0.03253,
+        "fringe": 0.0,
+        "dirty_edge": 0.00014,
+        "highlight": 0.00176
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "fail",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Boss/anchor-high.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "opaque_pixels": 1048576,
+      "metrics": {
+        "out_of_palette": 0.77892,
+        "high_saturation": 0.6303,
+        "cinnabar": 0.0138,
+        "fringe": 0.58131,
+        "dirty_edge": 0.0,
+        "highlight": 0.00037
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "fail",
+        "cinnabar": "pass",
+        "fringe": "fail",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Elite/anchor-procedural.png",
+      "size": [
+        512,
+        512
+      ],
+      "opaque_pixels": 92674,
+      "metrics": {
+        "out_of_palette": 0.06227,
+        "high_saturation": 0.06227,
+        "cinnabar": 0.08455,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00015
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "warn",
+        "cinnabar": "fail",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Grunt/anchor-procedural.png",
+      "size": [
+        512,
+        512
+      ],
+      "opaque_pixels": 68764,
+      "metrics": {
+        "out_of_palette": 0.03625,
+        "high_saturation": 0.00016,
+        "cinnabar": 0.00893,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00129
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Player/anchor-high-alpha.png",
+      "size": [
+        512,
+        512
+      ],
+      "opaque_pixels": 70954,
+      "metrics": {
+        "out_of_palette": 0.19528,
+        "high_saturation": 0.07616,
+        "cinnabar": 0.00031,
+        "fringe": 0.0,
+        "dirty_edge": 0.00012,
+        "highlight": 0.02423
+      },
+      "levels": {
+        "out_of_palette": "warn",
+        "high_saturation": "warn",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "warn"
+      },
+      "verdict": "警告",
+      "frames": []
+    },
+    {
+      "path": "SourceArt/Generated/Player/anchor-high.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "opaque_pixels": 1048576,
+      "metrics": {
+        "out_of_palette": 0.86576,
+        "high_saturation": 0.84739,
+        "cinnabar": 5e-05,
+        "fringe": 0.83391,
+        "dirty_edge": 0.0,
+        "highlight": 0.00338
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "fail",
+        "cinnabar": "pass",
+        "fringe": "fail",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    }
+  ],
+  "groups": [],
+  "summary": {
+    "pass": 1,
+    "warn": 1,
+    "fail": 6,
+    "verdict": "不通过"
+  }
+}
