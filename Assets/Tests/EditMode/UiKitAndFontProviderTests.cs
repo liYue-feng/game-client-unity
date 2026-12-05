@@ -99,6 +99,10 @@ namespace Game.Tests.EditMode
                 "UIKit/maps/map2",
                 "UIKit/maps/vignettes/vig1-1",
                 "UIKit/maps/vignettes/vig2-5",
+                "UIKit/plates/plate-menu-v2",
+                "UIKit/plates/plate-levels",
+                "UIKit/plates/plate-victory",
+                "UIKit/plates/plate-defeat",
                 "Sprites/UI/MainMenu_KeyArt"
             };
 
