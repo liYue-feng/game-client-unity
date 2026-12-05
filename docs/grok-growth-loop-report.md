@@ -115,11 +115,34 @@ Unity：本机 `E:\Unity_App\Editor\Unity.exe` 2022.3.62f2。`ProjectSettings/Pr
 
 十二个成长测试都在这 315 里。PlayMode 跳过的 3 项是既有的 RealBackend Ignored。
 
+## 天赋修正器接入
+
+agy 分支 `liyuefeng/agy-unity-art`（`10cc9b9`）上的 `GetModifiers` / `GetActiveModifiers` 还没合并过来。本分支加了同名签名，避免 `CharacterStats` 再改一次调用点。
+
+| 符号 | 位置 |
+| --- | --- |
+| `TalentStatType`、`StatModifierValue`、`TalentStatModifiers` | 新文件 `Assets/Scripts/Game/Upgrades/TalentStatModifiers.cs` |
+| `GetModifiers`、`GetModifier`、`GetActiveModifiers`、`GetActiveModifier` | `TalentManager`。没有实例时返回零修正，不创建对象 |
+
+节点上的暴击、吸血、冷却、经验仍是百分点数。快照里暴击和吸血换成 0–1 比例，冷却 Flat 封在 0.5，经验倍率是 `1 + 百分点数/100`。攻击和最大生命仍是固定值。
+
+`RecalculateSecondaryStats` 在二级属性之后调用 `ApplyLayeredBonuses`，把背包和这份快照叠上去。升级重算会再走一遍，天赋不会被清掉，也不会加两次。`ApplyToPlayer` 只再加开局等级，然后调用 `ApplyInventoryBonuses`。满血时当前生命会补到新上限。
+
+暴击比例换成暴击值：`Round(CritChanceBonus * CritLevelCoefficient(level))`，再加进 `extraCritValue`。1 级、天赋暴击 +1% 时系数是 500，暴击值 +5，实际暴击率约 +1%。吸血写入 `lifestealPercent`（2 表示 2%）。冷却百分点数与背包相加，仍由 `RunGrowthRules` 封在 60%，同时缩短冲刺冷却和自动武器间隔。经验写入 `expGainMultiplier`，经验水晶按这个倍率结算，不再单独乘一遍背包。移速在 `UpdateMoveSpeed` 里加上 `MoveSpeedBonus`。
+
+测试：`GetActiveModifiers_ReturnsZeroWithoutCreatingTalentManager`，`RecalculateSecondaryStats_KeepsTalentBonusesThroughAnotherRecalc`。EditMode 过滤 `Game.Editor.GrowthLoopFixTests` 为 14/14 通过（2026-12-05 10:38:40Z，`Logs/editmode-talent.xml`）。这次没有重跑全量 PlayMode。
+
+合并 `liyuefeng/agy-unity-art` 时：
+
+- 删掉 `TalentStatModifiers.cs` 和它的 `.meta`。agy 把这三个类型写在 `TalentManager.cs` 里，留着会重复定义。
+- `TalentManager.cs` 的四个查询方法以 agy 为准。
+- `ApplyToPlayer` 以本分支为准：只加 `StartingLevelBonus`，再 `ApplyInventoryBonuses`。agy 那版在重算之后又写了一次攻击、生命和移速，合进来会再加一遍。
+- `CharacterStats`、`ExpCrystal`、`AutoWeaponSpawner` 的调用已经对着这四个方法，不用改。
+
 ## 未解决
 
 - PlayMode `ApplicationOfflineStartupTests.AudioInitializeFailure_CleansThroughSharedPartialStatePath` 和 `AudioShutdown_CleansPartiallyInitializedRuntimeState` 仍失败。音频由另一位在做，这次没有改。
-- `BattleCombatLoopTests.ParryCancelsActiveEliteComboAndLaterAttacksStillWork` 期望血量 120、实际 124。本机 PlayerPrefs（`DefaultCompany/JianGame`）里 `talent_shield_body` 为 1 级，最大生命 +15。开局把当前生命灌满发生在天赋之前，天赋只抬最大生命。等待 0.8 秒期间精神回复每秒 6，约 +4。这不是这次成长改动打出去的伤害。没有改 `TalentManager.ApplyToPlayer`，也没有改 `BattleSceneSetup` 的天赋段。
-- 天赋加在攻击、最大生命、移速上的扁平值，会在下一次 `RecalculateSecondaryStats` 时被清掉。这是原有行为，这次没有扩大范围。
-- 冲刺速度加成仍是升级成功时直接加到 `baseDashSpeed`，背包没有对应字段。
+- 全量 PlayMode 里 `BattleCombatLoopTests.ParryCancelsActiveEliteComboAndLaterAttacksStillWork` 曾期望血量 120、实际 124。原因是本机 `talent_shield_body` 1 级（最大生命 +15），旧的 `ApplyToPlayer` 只抬上限、不补当前生命，0.8 秒精神回复约 +4。这次开局若当时是满血，会补到带天赋的上限。还没有为这一项重跑全量 PlayMode。
+- 冲刺速度加成仍是升级成功时直接加到 `baseDashSpeed`，背包没有对应字段。天赋没有冲刺速度项。
 - EditMode 里 `Awake` / `OnEnable` 经常不跑。测试自己补默认库、武器间隔和受击盒。`-nographics` 下视觉测试 `Camera.Render` 会 SIGSEGV，全量 PlayMode 因此带图形。
 - 仓库里还没有 `Resources/ItemDatabase`。策划要调表时放上这份资产即可，缺省仍走 39 项硬编码。

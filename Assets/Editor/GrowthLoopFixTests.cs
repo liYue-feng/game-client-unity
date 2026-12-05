@@ -355,6 +355,91 @@ namespace Game.Editor
             Assert.That(boss.MovementSpeedScale, Is.EqualTo(0.7f).Within(0.001f));
         }
 
+        [Test]
+        public void GetActiveModifiers_ReturnsZeroWithoutCreatingTalentManager()
+        {
+            Assert.That(GameObject.Find("[TalentManager]"), Is.Null);
+            var modifiers = TalentManager.GetActiveModifiers();
+            Assert.That(modifiers.AttackBonus, Is.EqualTo(0));
+            Assert.That(modifiers.MaxHpBonus, Is.EqualTo(0));
+            Assert.That(modifiers.CritChanceBonus, Is.EqualTo(0f));
+            Assert.That(modifiers.LifestealRate, Is.EqualTo(0f));
+            Assert.That(modifiers.CooldownReductionRate, Is.EqualTo(0f));
+            Assert.That(modifiers.ExpGainMultiplier, Is.EqualTo(1f));
+            Assert.That(TalentManager.GetActiveModifier(TalentStatType.Attack).Flat, Is.EqualTo(0f));
+            Assert.That(GameObject.Find("[TalentManager]"), Is.Null);
+        }
+
+        [Test]
+        public void RecalculateSecondaryStats_KeepsTalentBonusesThroughAnotherRecalc()
+        {
+            var stats = CreateStats();
+            var bolts = stats.gameObject.AddComponent<InkBoltSpawner>();
+            bolts.attackSpeed = 1.2f;
+            bolts.RefreshAttackInterval();
+            var talent = TalentManager.Instance;
+            talent.AllTalents.Clear();
+            talent.AllTalents.Add(new TalentNode
+            {
+                id = "test_bundle",
+                currentLevel = 1,
+                attackPerLevel = 3,
+                maxHpPerLevel = 15,
+                moveSpeedPerLevel = 0.5f,
+                expGainPerLevel = 10,
+                critChancePerLevel = 1,
+                lifestealPerLevel = 2,
+                cooldownPerLevel = 10,
+                startingLevelPerLevel = 1
+            });
+
+            var modifiers = talent.GetModifiers();
+            Assert.That(modifiers.AttackBonus, Is.EqualTo(3));
+            Assert.That(modifiers.CritChanceBonus, Is.EqualTo(0.01f).Within(0.0001f));
+            Assert.That(modifiers.LifestealRate, Is.EqualTo(0.02f).Within(0.0001f));
+            Assert.That(modifiers.CooldownReductionRate, Is.EqualTo(0.1f).Within(0.0001f));
+            Assert.That(modifiers.ExpGainMultiplier, Is.EqualTo(1.1f).Within(0.0001f));
+            Assert.That(modifiers.StartingLevelBonus, Is.EqualTo(1));
+
+            stats.ApplyInventoryBonuses();
+            AssertTalentLayer(stats, bolts, level: 1);
+
+            stats.RecalculateSecondaryStats();
+            stats.UpdateMoveSpeed();
+            AssertTalentLayer(stats, bolts, level: 1);
+
+            stats.currentHp = 50;
+            stats.ApplyLifesteal(100);
+            Assert.That(stats.currentHp, Is.EqualTo(52));
+
+            int levelBefore = stats.level;
+            talent.ApplyToPlayer(stats);
+            Assert.That(stats.level, Is.EqualTo(levelBefore + 1));
+            AssertTalentLayer(stats, bolts, level: stats.level);
+            int attackOnce = stats.attack;
+            talent.ApplyToPlayer(stats);
+            Assert.That(stats.level, Is.EqualTo(levelBefore + 2));
+            Assert.That(stats.attack, Is.Not.EqualTo(attackOnce + 3),
+                "第二次开局应用不能把攻击扁平加成再加一遍。");
+            var expected = PrimaryAttributeConverter.Convert(stats.primary, stats.level);
+            Assert.That(stats.attack, Is.EqualTo(expected.GetAtk(stats.combatStyle) + 3));
+        }
+
+        static void AssertTalentLayer(CharacterStats stats, InkBoltSpawner bolts, int level)
+        {
+            bolts.RefreshAttackInterval();
+            var expected = PrimaryAttributeConverter.Convert(stats.primary, level);
+            int talentCrit = Mathf.RoundToInt(0.01f * DamageCalculator.CritLevelCoefficient(level));
+            Assert.That(stats.attack, Is.EqualTo(expected.GetAtk(stats.combatStyle) + 3));
+            Assert.That(stats.maxHp, Is.EqualTo(expected.maxHp + 15));
+            Assert.That(stats.extraCritValue, Is.EqualTo(talentCrit));
+            Assert.That(stats.lifestealPercent, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(stats.expGainMultiplier, Is.EqualTo(1.1f).Within(0.001f));
+            Assert.That(stats.moveSpeed, Is.EqualTo(5.5f).Within(0.001f));
+            Assert.That(stats.dashCooldown, Is.EqualTo(0.45f).Within(0.001f));
+            Assert.That(bolts.AttackInterval, Is.EqualTo(1.08f).Within(0.001f));
+        }
+
         private CharacterStats CreateStats()
         {
             var player = Track(new GameObject("growth-player"));

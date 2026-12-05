@@ -135,9 +135,9 @@ public abstract class AutoWeaponSpawner : MonoBehaviour
     {
         float playerAtkMult = playerStats != null ? Mathf.Max(0.1f, playerStats.attack / 10f) : 1f;
         finalAttackPower = Mathf.RoundToInt(baseAttackPower * playerAtkMult);
-        float cooldown = Inventory.ExistingInstance != null
-            ? Inventory.ExistingInstance.TotalCooldownBonus
-            : 0f;
+        float cooldown = playerStats != null
+            ? playerStats.CombinedCooldownPercent()
+            : (Inventory.ExistingInstance != null ? Inventory.ExistingInstance.TotalCooldownBonus : 0f);
         finalAttackSpeed = RunGrowthRules.AttackInterval(attackSpeed, cooldown);
     }
 

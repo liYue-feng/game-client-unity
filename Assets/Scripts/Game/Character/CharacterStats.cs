@@ -60,6 +60,12 @@ public class CharacterStats : MonoBehaviour
     [Tooltip("道具提供的暴击值加成")]
     public int extraCritValue = 0;
 
+    [Tooltip("吸血百分点数。2 表示 2%，由背包和天赋在重算时写入。")]
+    public float lifestealPercent;
+
+    [Tooltip("经验获取倍率。1 表示无加成，由背包和天赋在重算时写入。")]
+    public float expGainMultiplier = 1f;
+
     [Header("伤害减免")]
     [Tooltip("全局伤害减免（0-1）")]
     public float damageReduction = 0f;
@@ -145,6 +151,7 @@ public class CharacterStats : MonoBehaviour
         maxStamina = Secondary.maxStamina;
         staminaRegenRate = Secondary.staminaRegen;
         attack = Secondary.GetAtk(combatStyle);
+        ApplyLayeredBonuses();
 
         // HP 和耐力不低于基础值
         currentHp = Mathf.Min(currentHp, maxHp);
@@ -155,7 +162,69 @@ public class CharacterStats : MonoBehaviour
     }
 
     /// <summary>
-    /// 背包是一级属性和扁平加成的唯一来源。先重算二级属性，再叠一次背包。
+    /// 背包和天赋的扁平加成只在这里叠一次。升级重算会再次进入，天赋不会丢。
+    /// </summary>
+    void ApplyLayeredBonuses()
+    {
+        if (_baseDashCooldown < 0f)
+        {
+            _baseDashCooldown = dashCooldown;
+        }
+
+        var inventory = Inventory.ExistingInstance;
+        var talents = TalentManager.GetActiveModifiers();
+        if (inventory != null)
+        {
+            attack += Mathf.RoundToInt(inventory.TotalAttackBonus);
+            maxHp += Mathf.RoundToInt(inventory.TotalMaxHpBonus);
+            extraCritValue = Mathf.RoundToInt(inventory.TotalCritBonus);
+            critDamageBonus = inventory.TotalCritDamageBonus / 100f;
+        }
+        else
+        {
+            extraCritValue = 0;
+            critDamageBonus = 0f;
+        }
+
+        attack += talents.AttackBonus;
+        maxHp += talents.MaxHpBonus;
+        int talentCritPoints = Mathf.RoundToInt(
+            talents.CritChanceBonus * DamageCalculator.CritLevelCoefficient(Mathf.Max(1, level)));
+        extraCritValue += talentCritPoints;
+
+        float lifesteal = inventory != null ? inventory.TotalLifestealBonus : 0f;
+        lifesteal += talents.LifestealRate * 100f;
+        lifestealPercent = lifesteal;
+
+        float expMultiplier = 1f;
+        if (inventory != null)
+        {
+            expMultiplier += inventory.TotalExpBonus / 100f;
+        }
+
+        expMultiplier += talents.ExpGainMultiplier - 1f;
+        expGainMultiplier = expMultiplier;
+
+        float cooldown = RunGrowthRules.CooldownFraction(CombinedCooldownPercent());
+        dashCooldown = _baseDashCooldown * (1f - cooldown);
+    }
+
+    /// <summary>背包冷却百分点数，加上天赋冷却比例换算的百分点数。</summary>
+    public float CombinedCooldownPercent()
+    {
+        float percent = 0f;
+        var inventory = Inventory.ExistingInstance;
+        if (inventory != null)
+        {
+            percent += inventory.TotalCooldownBonus;
+        }
+
+        percent += TalentManager.GetActiveModifiers().CooldownReductionRate * 100f;
+        return percent;
+    }
+
+    /// <summary>
+    /// 先重算二级属性（其中已经包含背包和天赋），满血时把当前生命补到新上限。
     /// </summary>
     public void ApplyInventoryBonuses()
     {
@@ -166,24 +235,6 @@ public class CharacterStats : MonoBehaviour
 
         bool wasFull = maxHp > 0 && currentHp >= maxHp;
         RecalculateSecondaryStats();
-
-        var inventory = Inventory.ExistingInstance;
-        if (inventory != null)
-        {
-            attack += Mathf.RoundToInt(inventory.TotalAttackBonus);
-            maxHp += Mathf.RoundToInt(inventory.TotalMaxHpBonus);
-            extraCritValue = Mathf.RoundToInt(inventory.TotalCritBonus);
-            critDamageBonus = inventory.TotalCritDamageBonus / 100f;
-            float cooldown = RunGrowthRules.CooldownFraction(inventory.TotalCooldownBonus);
-            dashCooldown = _baseDashCooldown * (1f - cooldown);
-        }
-        else
-        {
-            extraCritValue = 0;
-            critDamageBonus = 0f;
-            dashCooldown = _baseDashCooldown;
-        }
-
         currentHp = wasFull ? maxHp : Mathf.Min(currentHp, maxHp);
         UpdateMoveSpeed();
         OnHpChanged?.Invoke(currentHp, maxHp);
@@ -283,22 +334,9 @@ public class CharacterStats : MonoBehaviour
     {
         if (IsDead || damageDealt <= 0) return;
 
-        float percent = 0f;
-        var inventory = Inventory.ExistingInstance;
-        if (inventory != null)
-        {
-            percent += inventory.TotalLifestealBonus;
-        }
+        if (lifestealPercent <= 0f) return;
 
-        var talents = TalentManager.ExistingInstance;
-        if (talents != null)
-        {
-            percent += talents.TotalLifestealPercent;
-        }
-
-        if (percent <= 0f) return;
-
-        int amount = Mathf.RoundToInt(damageDealt * percent / 100f);
+        int amount = Mathf.RoundToInt(damageDealt * lifestealPercent / 100f);
         if (amount > 0)
         {
             Heal(amount);
@@ -372,7 +410,14 @@ public class CharacterStats : MonoBehaviour
     /// <summary>更新移动速度（调用Inventory总加成）</summary>
     public void UpdateMoveSpeed()
     {
-        float bonus = Inventory.Instance != null ? Inventory.Instance.TotalSpeedBonus : 0f;
+        float bonus = 0f;
+        var inventory = Inventory.ExistingInstance;
+        if (inventory != null)
+        {
+            bonus += inventory.TotalSpeedBonus;
+        }
+
+        bonus += TalentManager.GetActiveModifiers().MoveSpeedBonus;
         moveSpeed = 5f + bonus;
     }
 }

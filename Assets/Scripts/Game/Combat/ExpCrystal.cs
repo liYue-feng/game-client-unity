@@ -135,10 +135,7 @@ public class ExpCrystal : MonoBehaviour
         _collected = true;
         if (_playerStats != null)
         {
-            int exp = expValue;
-            // 经验加成倍率
-            float expMult = 1f + (Inventory.Instance != null ? Inventory.Instance.TotalExpBonus / 100f : 0f);
-            exp = Mathf.RoundToInt(exp * expMult);
+            int exp = ScaledExp(expValue);
             _playerStats.AddExp(exp);
         }
         AudioManager.Instance?.PlaySFX("exp_pickup");
@@ -151,12 +148,17 @@ public class ExpCrystal : MonoBehaviour
         _collected = true;
         if (_playerStats != null)
         {
-            int exp = expValue;
-            float expMult = 1f + (Inventory.Instance != null ? Inventory.Instance.TotalExpBonus / 100f : 0f);
-            exp = Mathf.RoundToInt(exp * expMult);
-            _playerStats.AddExp(exp);
+            _playerStats.AddExp(ScaledExp(expValue));
         }
         if (gameObject != null) Destroy(gameObject);
+    }
+
+    int ScaledExp(int raw)
+    {
+        float multiplier = _playerStats != null && _playerStats.expGainMultiplier > 0f
+            ? _playerStats.expGainMultiplier
+            : 1f;
+        return Mathf.RoundToInt(raw * multiplier);
     }
 
     private void OnDrawGizmosSelected()
