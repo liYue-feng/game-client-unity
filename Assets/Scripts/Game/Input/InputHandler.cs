@@ -12,6 +12,7 @@ using UnityEngine;
 /// - L：冲刺
 /// - I：重击（长按I触发）
 /// </summary>
+[DefaultExecutionOrder(-60)]
 public class InputHandler : MonoBehaviour
 {
     [Header("按键绑定")]

@@ -21,6 +21,9 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     public int HighestWaveNumber { get; private set; }
     public int ErrorCount { get; private set; }
     public string Report { get; private set; } = string.Empty;
+    public int RemainingHp => _stats != null ? _stats.currentHp : 0;
+    public int MaxHp => _stats != null ? _stats.maxHp : 0;
+    public float ElapsedRealtime { get; private set; }
 
     private CharacterStats _stats;
     private InputMediator _input;
@@ -29,9 +32,11 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     private BattleRunController _run;
     private BattleTimeController _time;
     private LevelUpUI _levelUp;
+    private float _startedRealtime;
     private float _lastProgressRealtime;
     private int _lastAlive = int.MinValue;
     private int _lastWave = int.MinValue;
+    private int _lastEnemyHp = int.MinValue;
     private readonly List<string> _errors = new List<string>();
     private float _nextDashRealtime;
 
@@ -78,7 +83,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
             NoteWave(Mathf.Max(0, _spawner.CurrentWaveIndex));
         }
 
-        _lastProgressRealtime = Time.realtimeSinceStartup;
+        _startedRealtime = Time.realtimeSinceStartup;
+        _lastProgressRealtime = _startedRealtime;
     }
 
     private void OnDestroy()
@@ -228,10 +234,13 @@ public sealed class BattleAutoPlayer : MonoBehaviour
 
         var alive = _spawner != null ? _spawner.AliveEnemyCount : 0;
         var wave = _spawner != null ? _spawner.CurrentWaveIndex : 0;
-        if (alive != _lastAlive || wave != _lastWave)
+        var nearest = FindNearestLivingEnemy();
+        var enemyHp = nearest != null ? nearest.hp : int.MinValue;
+        if (alive != _lastAlive || wave != _lastWave || enemyHp != _lastEnemyHp)
         {
             _lastAlive = alive;
             _lastWave = wave;
+            _lastEnemyHp = enemyHp;
             _lastProgressRealtime = Time.realtimeSinceStartup;
             NoteWave(wave);
         }
@@ -270,6 +279,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         }
 
         Finished = true;
+        ElapsedRealtime = Mathf.Max(0f, Time.realtimeSinceStartup - _startedRealtime);
         if (_input != null)
         {
             _input.ScriptedInputSupplier = null;
@@ -295,6 +305,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     {
         var builder = new StringBuilder();
         builder.AppendLine("自动游玩结果: " + reason);
+        builder.AppendLine("关卡: " + Game.Gameplay.LevelRunContext.SelectedLevel);
+        builder.AppendLine("用时: " + ElapsedRealtime.ToString("F1") + "s");
         builder.AppendLine("卡死: " + Stalled);
         builder.AppendLine("胜利: " + Victory);
         builder.AppendLine("玩家阵亡: " + PlayerDied + " 波次: " + DeathWaveNumber);

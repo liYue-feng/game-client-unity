@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System;
+using Game.Gameplay;
 
 /// <summary>
 /// 水墨风格设置界面 — 音量 / 画质 / 操作说明
@@ -72,7 +73,7 @@ public class SettingsUI : MonoBehaviour
         maskRect.sizeDelta = Vector2.zero;
 
         // 设置面板
-        _root = CreatePanel(canvasGo.transform, "SettingsPanel", 700, 700);
+        _root = CreatePanel(canvasGo.transform, "SettingsPanel", 700, 780);
         _root.transform.localPosition = Vector3.zero;
 
         // 标题
@@ -115,13 +116,13 @@ public class SettingsUI : MonoBehaviour
         ctrlTitle.rectTransform.anchoredPosition = new Vector2(0, -100);
         ctrlTitle.rectTransform.sizeDelta = new Vector2(200, 50);
 
-        var guideText = CreateText(_root.transform, "Guide", "移动: A/D 或方向键\n轻击: J（长按为重击）\n重击: I\n冲刺: L\n弹反: K\n暂停: ESC\n背包: Tab", 22, TextAnchor.MiddleLeft);
+        var guideText = CreateText(_root.transform, "Guide", "移动: A/D 或方向键\n轻击: J    重击: I\n冲刺: L    弹反: K\n暂停: ESC    背包: Tab\n手机左半屏拖动行走\n右半屏轻点、上划、横划、长按", 16, TextAnchor.MiddleLeft);
         guideText.color = new Color(0.25f, 0.25f, 0.25f);
-        guideText.rectTransform.anchoredPosition = new Vector2(-100, -200);
-        guideText.rectTransform.sizeDelta = new Vector2(400, 150);
+        guideText.rectTransform.anchoredPosition = new Vector2(-96, -200);
+        guideText.rectTransform.sizeDelta = new Vector2(440, 104);
 
-        // 关闭按钮
-        CreateInkButton(_root.transform, "BtnClose", "关闭", Close, new Vector2(0, -280), 200, 50);
+        CreateInkButton(_root.transform, "BtnResetTutorial", "重看初阵指引", LevelProgressStore.ResetTutorial, new Vector2(0, -288), 280, 48);
+        CreateInkButton(_root.transform, "BtnClose", "关闭", Close, new Vector2(0, -352), 200, 48);
     }
 
     Text CreateVolumeRow(Transform parent, string label, float initialValue, Vector2 pos, Action<float> onChange)

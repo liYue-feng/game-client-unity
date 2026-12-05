@@ -8,10 +8,10 @@ using UnityEngine;
 /// 自动检测：优先用 NewInputHandler（新InputSystem），
 /// 如果没有则回退到老 InputHandler。
 /// </summary>
+[DefaultExecutionOrder(-40)]
 public class InputMediator : MonoBehaviour
 {
     private InputHandler _inputHandler;
-    // 阶段5: private GestureInput _gesture;
 
     /// <summary>水平移动输入 -1~1</summary>
     public float MoveInput { get; private set; }
@@ -36,7 +36,6 @@ public class InputMediator : MonoBehaviour
     private void Awake()
     {
         _inputHandler = GetComponent<InputHandler>();
-        // 阶段5: _gesture = GetComponent<GestureInput>();
     }
 
     private void Update()
@@ -71,20 +70,30 @@ public class InputMediator : MonoBehaviour
             HeavyAttackPressed = _inputHandler.HeavyAttackPressed;
         }
 
-        // 临时添加ESC和Tab检测 since old InputHandler doesn't have them
         if (Input.GetKeyDown(KeyCode.Escape))
             PausePressed = true;
         if (Input.GetKeyDown(KeyCode.Tab))
             InventoryPressed = true;
 
-        // 阶段5 加入手势时取消注释：
-        // if (_gesture != null)
-        // {
-        //     if (_gesture.AttackPressed) AttackPressed = true;
-        //     if (_gesture.ParryPressed) ParryPressed = true;
-        //     if (_gesture.DashPressed) DashPressed = true;
-        //     if (_gesture.HeavyAttackPressed) HeavyAttackPressed = true;
-        // }
+        // GestureInput 的旧语义（滑动冲刺、长按重击）不接入。触摸走 InkTouchControls。
+        var touch = InkTouchControls.Instance;
+        if (touch != null && touch.HasSample)
+        {
+            var sample = touch.Current;
+            if (Mathf.Abs(MoveInput) < 0.01f)
+            {
+                MoveInput = Mathf.Clamp(sample.Move, -1f, 1f);
+            }
+
+            AttackPressed |= sample.Attack;
+            HeavyAttackPressed |= sample.HeavyAttack;
+            ParryPressed |= sample.Parry;
+            DashPressed |= sample.Dash;
+            if (sample.Dash && sample.DashDirection != 0 && Mathf.Abs(MoveInput) < 0.01f)
+            {
+                MoveInput = sample.DashDirection;
+            }
+        }
     }
 }
 

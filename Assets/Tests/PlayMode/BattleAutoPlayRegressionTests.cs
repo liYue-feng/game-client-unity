@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
+using Game.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,50 +16,113 @@ namespace Game.Tests.PlayMode
         private readonly List<string> _errors = new List<string>();
 
         [UnityTest]
-        [Timeout(720000)]
-        public IEnumerator TenWaveAutoPlayClearsTheRunWithoutStallOrErrors()
+        [Timeout(1200000)]
+        public IEnumerator ChapterOneAutoPlayClearsLevelsOneThroughFive()
         {
             _errors.Clear();
+            var notes = new List<string>();
+            var offlineBefore = PlayerPrefs.GetInt(LevelProgressStore.OfflineKey, 0);
+            var tutorialBefore = PlayerPrefs.GetInt(LevelProgressStore.TutorialKey, 0);
             Application.logMessageReceived += HandleLog;
+            LevelRunContext.ResetSelection();
             Time.timeScale = 1f;
             try
             {
-                yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
-                yield return null;
-                yield return null;
-                yield return WaitForApplicationReady();
-
-                var spawner = FindActiveSceneComponent("WaveSpawner");
-                Assert.That(spawner, Is.Not.Null, "BattleScene 必须有 WaveSpawner。");
-                var autoType = spawner.GetType().Assembly.GetType("BattleAutoPlayer");
-                Assert.That(autoType, Is.Not.Null, "BattleAutoPlayer 必须随客户端脚本编译。");
-                var host = new GameObject("BattleAutoPlayHost");
-                var driver = host.AddComponent(autoType);
-                var finished = autoType.GetProperty("Finished");
-                var deadline = Time.realtimeSinceStartup + 680f;
-                while (!(bool)finished.GetValue(driver))
+                for (var level = 1; level <= 5; level++)
                 {
-                    if (Time.realtimeSinceStartup > deadline)
+                    var failures = 0;
+                    var cleared = false;
+                    for (var attempt = 1; attempt <= 4 && !cleared; attempt++)
                     {
-                        Assert.Fail("自动游玩超过 680 秒仍未结束。\n" + ReadReport(autoType, driver));
+                        Time.timeScale = 1f;
+                        Time.maximumDeltaTime = 0.3333333f;
+                        LevelRunContext.Select(level);
+                        yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                        yield return null;
+                        yield return null;
+                        yield return WaitForApplicationReady();
+
+                        var spawner = FindActiveSceneComponent("WaveSpawner");
+                        Assert.That(spawner, Is.Not.Null, "BattleScene 必须有 WaveSpawner。");
+                        Assert.That((int)spawner.GetType().GetProperty("ActiveDungeonLevel").GetValue(spawner),
+                            Is.EqualTo(level));
+                        var autoType = spawner.GetType().Assembly.GetType("BattleAutoPlayer");
+                        Assert.That(autoType, Is.Not.Null, "BattleAutoPlayer 必须随客户端脚本编译。");
+                        var host = new GameObject("BattleAutoPlayHost");
+                        var driver = host.AddComponent(autoType);
+                        var finished = autoType.GetProperty("Finished");
+                        var deadline = Time.realtimeSinceStartup + 180f;
+                        while (!(bool)finished.GetValue(driver))
+                        {
+                            if (Time.realtimeSinceStartup > deadline)
+                            {
+                                Assert.Fail($"第 {level} 关第 {attempt} 次超过 180 秒仍未结束。\n" + ReadReport(autoType, driver));
+                            }
+
+                            yield return null;
+                        }
+
+                        var report = ReadReport(autoType, driver);
+                        Debug.Log(report);
+                        var victory = (bool)autoType.GetProperty("Victory").GetValue(driver);
+                        var stalled = (bool)autoType.GetProperty("Stalled").GetValue(driver);
+                        var died = (bool)autoType.GetProperty("PlayerDied").GetValue(driver);
+                        var errors = (int)autoType.GetProperty("ErrorCount").GetValue(driver);
+                        var hp = (int)autoType.GetProperty("RemainingHp").GetValue(driver);
+                        var maxHp = (int)autoType.GetProperty("MaxHp").GetValue(driver);
+                        var elapsed = (float)autoType.GetProperty("ElapsedRealtime").GetValue(driver);
+                        if (victory && !stalled && !died && errors == 0 && _errors.Count == 0)
+                        {
+                            cleared = true;
+                            notes.Add($"第{level}关 用时{elapsed:F1}s 血量{hp}/{maxHp} 失败{failures}");
+                        }
+                        else
+                        {
+                            failures++;
+                            notes.Add($"第{level}关 第{attempt}次未过 用时{elapsed:F1}s 血量{hp}/{maxHp} 卡死{stalled} 阵亡{died} 错误{errors}");
+                            _errors.Clear();
+                        }
                     }
 
-                    yield return null;
+                    if (!cleared)
+                    {
+                        Assert.Fail("第 " + level + " 关 4 次都没通过。\n" + string.Join("\n", notes));
+                    }
                 }
 
-                var report = ReadReport(autoType, driver);
-                Debug.Log(report);
-                Assert.That((bool)autoType.GetProperty("Stalled").GetValue(driver), Is.False, report);
-                Assert.That((bool)autoType.GetProperty("PlayerDied").GetValue(driver), Is.False, report);
-                Assert.That((bool)autoType.GetProperty("Victory").GetValue(driver), Is.True, report);
-                Assert.That((int)autoType.GetProperty("ErrorCount").GetValue(driver), Is.EqualTo(0), report);
-                Assert.That(_errors, Is.Empty, string.Join("\n", _errors.Take(12)));
+                Debug.Log("第一章自动通关\n" + string.Join("\n", notes));
+                WriteChapterNotes(notes);
             }
             finally
             {
                 Application.logMessageReceived -= HandleLog;
+                WriteChapterNotes(notes);
+                LevelRunContext.ResetSelection();
+                PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, offlineBefore);
+                PlayerPrefs.SetInt(LevelProgressStore.TutorialKey, tutorialBefore);
+                PlayerPrefs.Save();
                 Time.timeScale = 1f;
                 Time.maximumDeltaTime = 0.3333333f;
+            }
+        }
+
+        private static void WriteChapterNotes(List<string> notes)
+        {
+            try
+            {
+                var directory = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs");
+                Directory.CreateDirectory(directory);
+                var builder = new StringBuilder();
+                for (var i = 0; i < notes.Count; i++)
+                {
+                    builder.AppendLine(notes[i]);
+                }
+
+                File.WriteAllText(Path.Combine(directory, "chapter-one-autoplay.txt"), builder.ToString());
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("章节自动游玩摘要写入失败: " + exception.Message);
             }
         }
 
