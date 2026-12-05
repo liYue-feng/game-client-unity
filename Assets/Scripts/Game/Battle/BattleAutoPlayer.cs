@@ -17,6 +17,8 @@ public enum BattleAutoPlayStyle
 /// </summary>
 public sealed class BattleAutoPlayer : MonoBehaviour
 {
+    // 命中距离内相近目标的轻微碰撞位移不应不断重置反应延迟。
+    private const float NormalTargetSwitchMargin = 0.10f;
     public float playbackMultiplier = 4f;
     public float stallRealtimeSeconds = 40f;
     public BattleAutoPlayStyle style = BattleAutoPlayStyle.Perfect;
@@ -48,6 +50,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     private float _startedGameTime;
     private float _lastProgressRealtime;
     private NormalPlayerBrain _normalBrain;
+    private EnemyBase _normalTarget;
     private int _lastAlive = int.MinValue;
     private int _lastWave = int.MinValue;
     private int _lastEnemyHp = int.MinValue;
@@ -157,9 +160,11 @@ public sealed class BattleAutoPlayer : MonoBehaviour
             return input;
         }
 
-        var enemy = FindNearestLivingEnemy();
+        var enemy = FindNearestLivingEnemy(_normalTarget, NormalTargetSwitchMargin);
+        _normalTarget = enemy;
         if (enemy == null)
         {
+            _normalBrain.Decide(default);
             return input;
         }
 
@@ -335,7 +340,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         return Mathf.Max(1, number);
     }
 
-    private EnemyBase FindNearestLivingEnemy()
+    private EnemyBase FindNearestLivingEnemy(EnemyBase previous = null, float switchMargin = 0f)
     {
         if (_stats == null)
         {
@@ -359,6 +364,12 @@ public sealed class BattleAutoPlayer : MonoBehaviour
                 best = distance;
                 nearest = enemy;
             }
+        }
+
+        if (previous != null && previous.gameObject.activeInHierarchy && !previous.IsDead
+            && Vector2.Distance(_stats.transform.position, previous.transform.position) <= best + switchMargin)
+        {
+            return previous;
         }
 
         return nearest;

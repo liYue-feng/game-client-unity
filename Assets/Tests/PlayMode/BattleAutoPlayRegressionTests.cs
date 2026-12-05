@@ -15,7 +15,77 @@ namespace Game.Tests.PlayMode
     public sealed class BattleAutoPlayRegressionTests
     {
         private const string CalibrationEnvironmentVariable = "GAME_CAMPAIGN_CALIBRATION";
+        private const string TempleStallEnvironmentVariable = "GAME_TEMPLE_STALL_PROBE";
         private readonly List<string> _errors = new List<string>();
+
+        [UnityTest]
+        public IEnumerator NormalPlayer_AttacksWhenTwoNearbyTargetsAlternateAsNearest()
+        {
+            var maximumBefore = Time.maximumDeltaTime;
+            var captureBefore = Time.captureDeltaTime;
+            GameObject host = null;
+            try
+            {
+                LevelRunContext.Select(8);
+                yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                yield return null;
+                yield return WaitForApplicationReady();
+                var spawner = FindActiveSceneComponent("WaveSpawner");
+                ((MonoBehaviour)spawner).StopAllCoroutines();
+                var assembly = spawner.GetType().Assembly;
+                var player = GameObject.FindGameObjectWithTag("Player");
+                var playerBody = player.GetComponent<Rigidbody2D>();
+                playerBody.simulated = false;
+                var enemyBase = assembly.GetType("EnemyBase");
+                foreach (Component existing in UnityEngine.Object.FindObjectsOfType(enemyBase))
+                    existing.gameObject.SetActive(false);
+
+                var spawn = spawner.GetType().GetMethod("SpawnEnemyAt",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var entry = Activator.CreateInstance(assembly.GetType("EnemySpawnEntry"));
+                entry.GetType().GetField("enemyType").SetValue(entry, "paper_doll");
+                var origin = player.transform.position;
+                spawn.Invoke(spawner, new object[] { entry, origin + Vector3.left * 0.49f });
+                spawn.Invoke(spawner, new object[] { entry, origin + Vector3.right * 0.51f });
+                var enemies = UnityEngine.Object.FindObjectsOfType(enemyBase).Cast<Component>()
+                    .OrderBy(c => c.transform.position.x).ToArray();
+                Assert.That(enemies.Length, Is.EqualTo(2));
+                foreach (var enemy in enemies)
+                {
+                    enemy.GetComponent<Rigidbody2D>().simulated = false;
+                    ((Behaviour)enemy).enabled = false;
+                }
+
+                var autoType = assembly.GetType("BattleAutoPlayer");
+                host = new GameObject("TargetChoiceProbe");
+                var driver = host.AddComponent(autoType);
+                autoType.GetField("style").SetValue(driver, Enum.Parse(assembly.GetType("BattleAutoPlayStyle"), "Normal"));
+                autoType.GetField("playbackMultiplier").SetValue(driver, 1f);
+                Time.captureDeltaTime = 0.025f;
+                var input = FindActiveSceneComponent("InputMediator");
+                var attack = input.GetType().GetProperty("AttackPressed");
+                var direction = 1f;
+                var until = Time.time + 1.5f;
+                var didAttack = false;
+                while (Time.time < until && !didAttack)
+                {
+                    enemies[0].transform.position = origin + Vector3.left * (0.50f + direction * 0.01f);
+                    enemies[1].transform.position = origin + Vector3.right * (0.50f - direction * 0.01f);
+                    yield return null;
+                    didAttack = (bool)attack.GetValue(input);
+                    direction = -direction;
+                }
+                Assert.That(didAttack, Is.True,
+                    "两只静止纸人交替处于玩家左右 0.49/0.51 的近身距离，不能无限重置反应计时。");
+            }
+            finally
+            {
+                if (host != null) UnityEngine.Object.Destroy(host);
+                LevelRunContext.ResetSelection();
+                Time.captureDeltaTime = captureBefore;
+                Time.maximumDeltaTime = maximumBefore;
+            }
+        }
 
         [UnityTest]
         [Timeout(1200000)]
@@ -119,6 +189,23 @@ namespace Game.Tests.PlayMode
                 Assert.Ignore("普通玩家难度校准须设置 " + CalibrationEnvironmentVariable + "=1 后单独运行。");
             }
 
+            yield return RunNormalCalibration(false);
+        }
+
+        [UnityTest]
+        [Timeout(90000)]
+        public IEnumerator NormalPlayer_TempleAmbushSeedsSettle()
+        {
+            if (Environment.GetEnvironmentVariable(TempleStallEnvironmentVariable) != "1")
+            {
+                Assert.Ignore("寺道卡局诊断须设置 " + TempleStallEnvironmentVariable + "=1 后单独运行。");
+            }
+
+            yield return RunNormalCalibration(true);
+        }
+
+        private static IEnumerator RunNormalCalibration(bool templeProbe)
+        {
             var notes = new List<string>();
             var samples = new List<CalibrationSample>();
             var offlineBefore = PlayerPrefs.GetInt(LevelProgressStore.OfflineKey, 0);
@@ -141,20 +228,27 @@ namespace Game.Tests.PlayMode
             {
                 foreach (var key in savedTalents.Keys) PlayerPrefs.DeleteKey(key);
                 talentType.GetMethod("ReloadSavedTalents").Invoke(talents, null);
-                for (var level = 1; level <= 10; level++)
+                for (var level = templeProbe ? 8 : 1; level <= (templeProbe ? 8 : 10); level++)
                 {
-                    var attempts = level == 2 ? 20 : 10;
-                    for (var seed = 1; seed <= attempts; seed++)
+                    var lastSeed = templeProbe ? 5 : level == 2 ? 20 : 10;
+                    for (var seed = templeProbe ? 4 : 1; seed <= lastSeed; seed++)
                     {
                         var sample = new CalibrationSample { Level = level, Seed = seed };
-                        yield return RunScriptedAttempt(level, "Normal", seed, sample);
+                        yield return RunScriptedAttempt(level, "Normal", seed, sample, templeProbe);
                         samples.Add(sample);
                         notes.Add(
                             $"普通 第{level}关 种子{seed} {(sample.Victory ? "胜利" : "失败")} "
                             + $"游戏用时{sample.GameSeconds:F1}s 血量{sample.Hp}/{sample.MaxHp} "
                             + $"墙钟{sample.RealSeconds:F1}s 卡死{sample.Stalled} 阵亡{sample.Died} 错误{sample.Errors}");
-                        WriteCalibrationNotes(notes);
+                        WriteNotes(notes, templeProbe ? "temple-stall-probe.txt" : "normal-player-calibration.txt");
                     }
+                }
+
+                if (templeProbe)
+                {
+                    Assert.That(samples.All(s => !s.Stalled && s.Errors == 0 && (s.Victory ^ s.Died)), Is.True,
+                        string.Join("\n", notes));
+                    yield break;
                 }
 
                 for (var level = 1; level <= 10; level++)
@@ -184,7 +278,7 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
-                WriteCalibrationNotes(notes);
+                WriteNotes(notes, templeProbe ? "temple-stall-probe.txt" : "normal-player-calibration.txt");
                 UnityEngine.Random.state = randomBefore;
                 Time.captureDeltaTime = captureBefore;
                 Time.maximumDeltaTime = maximumBefore;
@@ -209,7 +303,7 @@ namespace Game.Tests.PlayMode
             return samples.Average(sample => sample.MaxHp > 0 ? sample.Hp / (float)sample.MaxHp : 0f);
         }
 
-        private static IEnumerator RunScriptedAttempt(int level, string styleName, int seed, CalibrationSample sample)
+        private static IEnumerator RunScriptedAttempt(int level, string styleName, int seed, CalibrationSample sample, bool trace)
         {
             Time.timeScale = 1f;
             Time.maximumDeltaTime = 0.3333333f;
@@ -252,8 +346,14 @@ namespace Game.Tests.PlayMode
             var startGameTime = Time.time;
             var deadline = startRealtime + 240f;
             var gameDeadline = startGameTime + 600f;
+            var nextTrace = startGameTime + 30f;
             while (!(bool)finished.GetValue(driver))
             {
+                if (trace && Time.time >= nextTrace)
+                {
+                    Debug.Log($"[寺道探针 {seed}] {Time.time - startGameTime:F1}s " + DescribeBattle(spawner, playerState));
+                    nextTrace += 30f;
+                }
                 if (Time.realtimeSinceStartup > deadline || Time.time > gameDeadline)
                 {
                     sample.Stalled = true;
@@ -262,8 +362,7 @@ namespace Game.Tests.PlayMode
                     sample.GameSeconds = Time.time - startGameTime;
                     sample.RealSeconds = Time.realtimeSinceStartup - startRealtime;
                     sample.Errors = (int)autoType.GetProperty("ErrorCount").GetValue(driver);
-                    Debug.LogWarning($"第{level}关种子{seed}未结算，场上敌人数: "
-                        + spawner.GetType().GetProperty("AliveEnemyCount").GetValue(spawner));
+                    Debug.LogWarning($"第{level}关种子{seed}未结算: " + DescribeBattle(spawner, playerState));
                     yield break;
                 }
 
@@ -284,9 +383,26 @@ namespace Game.Tests.PlayMode
             Debug.Log($"[校准] {level},{seed},{sample.Victory},{sample.GameSeconds:F1},{sample.Hp},{sample.MaxHp}");
         }
 
-        private static void WriteCalibrationNotes(List<string> notes)
+        private static string DescribeBattle(Component spawner, Component playerState)
         {
-            WriteNotes(notes, "normal-player-calibration.txt");
+            var player = playerState.gameObject;
+            var input = player.GetComponents<Component>().First(c => c.GetType().Name == "InputMediator");
+            var stats = player.GetComponents<Component>().First(c => c.GetType().Name == "CharacterStats");
+            var controller = player.GetComponents<Component>().First(c => c.GetType().Name == "PlayerController");
+            var enemyBase = spawner.GetType().Assembly.GetType("EnemyBase");
+            var enemies = UnityEngine.Object.FindObjectsOfType(enemyBase).Cast<Component>()
+                .OrderBy(c => Vector2.Distance(c.transform.position, player.transform.position))
+                .Select(c => $"{c.GetType().Name}@{c.transform.position:F2} 状态{c.GetType().GetProperty("CurrentState").GetValue(c)}"
+                    + $" 血{enemyBase.GetField("hp").GetValue(c)} 格挡{c.GetType().GetProperty("BlockFeedbackCount")?.GetValue(c)}");
+            return $"波{spawner.GetType().GetProperty("CurrentWaveIndex").GetValue(spawner)} "
+                + $"场上{spawner.GetType().GetProperty("AliveEnemyCount").GetValue(spawner)} "
+                + $"玩家@{player.transform.position:F2} 速{player.GetComponent<Rigidbody2D>().velocity:F2} "
+                + $"状态{playerState.GetType().GetProperty("CurrentState").GetValue(playerState)} "
+                + $"朝向{controller.GetType().GetProperty("FacingDirection").GetValue(controller)} "
+                + $"耐力{stats.GetType().GetField("currentStamina").GetValue(stats)} "
+                + $"走{input.GetType().GetProperty("MoveInput").GetValue(input)} "
+                + $"攻{input.GetType().GetProperty("AttackPressed").GetValue(input)} "
+                + $"重{input.GetType().GetProperty("HeavyAttackPressed").GetValue(input)}: {string.Join("; ", enemies)}";
         }
 
         private static void WriteNotes(List<string> notes, string fileName)
