@@ -5,10 +5,11 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 主菜单水墨界面（960x540 参考分辨率，支持微信横屏/竖屏自适应）：
-/// - 宣纸留白底 + 统一后处理水墨主视觉插画（可通过替换 Sprites/UI/MainMenu_KeyArt.png 直接换图）；
-/// - 题字“剑”去除模糊竖晕，留白配可读朱砂篆刻方印“墨剑”；
-/// - 按钮统一采用 InkButton 主次样式（Primary 浓墨笔刷底+宣纸字 / Secondary 墨字+一笔淡墨）。
+/// 主菜单水墨界面（方案甲 · 泼墨强对比，960x540 参考分辨率，支持微信横屏与 540x960 竖屏自适应）：
+/// - 宣纸底 + 远山/淡朱砂日/中景竹瀑/前景礁石四层山水构图；
+/// - 左侧水墨大侠立绘（支持通过 SetKeyArt 或替换 Resources/Sprites/UI/MainMenu_KeyArt.png 直接换图）；
+/// - 右上墨笔题字框（frame-title）+ 志莽行书大题字“剑” + 朱砂方印“墨剑”；
+/// - 右侧朱砂重笔主按钮“开始战斗” + 淡墨飞白次按钮列（选关/天赋/成就/排行榜/设置/退出）。
 /// </summary>
 public sealed class MainMenuUI : MonoBehaviour
 {
@@ -20,26 +21,37 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private OnlineSessionHost _onlineSession;
     private RectTransform _canvasRect;
+    private Image _bgFarImage;
+    private Image _bgMidImage;
+    private Image _bgNearImage;
+    private Image _inkSunImage;
+    private RectTransform _inkSunRect;
     private Image _keyArtImage;
     private RectTransform _keyArtRect;
+    private RectTransform _titleFrameRect;
     private RectTransform _titleRect;
     private RectTransform _sealRect;
     private RectTransform _subtitleRect;
+    private RectTransform _sessionStripRect;
     private Text _nicknameText;
     private Text _statusText;
     private Button _startButton;
+    private Button _stageSelectButton;
     private Button _talentButton;
     private Button _achievementButton;
     private Button _rankButton;
     private Button _settingsButton;
     private Button _retryButton;
     private Button _quitButton;
+    private InkButton _stageSelectInkButton;
+    private InkButton _talentInkButton;
+    private InkButton _achievementInkButton;
     private InkButton _rankInkButton;
     private InkButton _settingsInkButton;
     private InkButton _quitInkButton;
 
     private Texture2D _paperTexture;
-    private Sprite _sealSprite;
+    private Sprite _sunSprite;
     private Vector2 _lastCanvasSize;
 
     private void Awake()
@@ -78,6 +90,7 @@ public sealed class MainMenuUI : MonoBehaviour
         }
 
         if (_startButton != null) _startButton.onClick.RemoveListener(StartGame);
+        if (_stageSelectButton != null) _stageSelectButton.onClick.RemoveListener(OpenStageSelect);
         if (_talentButton != null) _talentButton.onClick.RemoveListener(OpenTalent);
         if (_achievementButton != null) _achievementButton.onClick.RemoveListener(OpenAchievement);
         if (_settingsButton != null) _settingsButton.onClick.RemoveListener(OpenSettings);
@@ -86,11 +99,11 @@ public sealed class MainMenuUI : MonoBehaviour
         if (_quitButton != null) _quitButton.onClick.RemoveListener(QuitGame);
 
         if (_paperTexture != null) { Destroy(_paperTexture); _paperTexture = null; }
-        if (_sealSprite != null)
+        if (_sunSprite != null)
         {
-            if (_sealSprite.texture != null) Destroy(_sealSprite.texture);
-            Destroy(_sealSprite);
-            _sealSprite = null;
+            if (_sunSprite.texture != null) Destroy(_sunSprite.texture);
+            Destroy(_sunSprite);
+            _sunSprite = null;
         }
     }
 
@@ -98,6 +111,22 @@ public sealed class MainMenuUI : MonoBehaviour
     public void RefreshLayoutNow()
     {
         ApplyResponsiveLayout();
+    }
+
+    /// <summary>运行时替换主菜单左侧主视觉水墨立绘</summary>
+    public void SetKeyArt(Sprite sprite)
+    {
+        keyArtOverride = sprite;
+        if (_keyArtImage != null)
+        {
+            _keyArtImage.sprite = sprite != null ? sprite : LoadDefaultKeyArt();
+            _keyArtImage.enabled = _keyArtImage.sprite != null;
+        }
+    }
+
+    private static Sprite LoadDefaultKeyArt()
+    {
+        return Resources.Load<Sprite>(DefaultKeyArtResourcePath) ?? InkUiKitAssets.HeroStanding;
     }
 
     private void BuildUi()
@@ -122,102 +151,154 @@ public sealed class MainMenuUI : MonoBehaviour
         _paperTexture = InkUiArtFactory.CreateRicePaperTexture(256, 256);
         background.texture = _paperTexture;
         background.uvRect = new Rect(0f, 0f, 4f, 3f);
+        background.raycastTarget = false;
         Stretch(background.rectTransform);
 
-        // 2. 水墨主视觉插画槽位（直接替换 Assets/Resources/Sprites/UI/MainMenu_KeyArt.png 即可换图）
+        // 2. 分层山水背景（远山 -> 朱砂淡日 -> 竹林瀑布中景 -> 近景石竹）
+        BuildScenicBackgroundLayers(canvasObject.transform);
+
+        // 3. 左侧水墨大侠立绘
         var keyArtObj = new GameObject("MainMenuKeyArt");
         keyArtObj.transform.SetParent(canvasObject.transform, false);
         _keyArtRect = keyArtObj.AddComponent<RectTransform>();
         _keyArtImage = keyArtObj.AddComponent<Image>();
-        _keyArtImage.sprite = keyArtOverride != null
-            ? keyArtOverride
-            : Resources.Load<Sprite>(DefaultKeyArtResourcePath);
+        _keyArtImage.sprite = keyArtOverride != null ? keyArtOverride : LoadDefaultKeyArt();
         _keyArtImage.preserveAspect = true;
         _keyArtImage.color = Color.white;
         _keyArtImage.raycastTarget = false;
         _keyArtImage.enabled = _keyArtImage.sprite != null;
 
-        // 3. 大题字“剑”（纯粹宣纸留白，去掉模糊竖晕）
+        // 4. 墨笔题字框（frame-title）+ 志莽行书“剑” + 朱砂方印“墨剑”
+        var titleFrameObj = new GameObject("TitleCartouche");
+        titleFrameObj.transform.SetParent(canvasObject.transform, false);
+        _titleFrameRect = titleFrameObj.AddComponent<RectTransform>();
+        var titleFrameImg = titleFrameObj.AddComponent<Image>();
+        titleFrameImg.sprite = InkUiKitAssets.FrameTitle;
+        titleFrameImg.color = new Color(1f, 1f, 1f, 0.72f);
+        titleFrameImg.preserveAspect = false;
+        titleFrameImg.raycastTarget = false;
+        titleFrameImg.enabled = titleFrameImg.sprite != null;
+
         var title = CreateText(
             canvasObject.transform,
             "Title",
             "剑",
-            CombatUiFontProvider.FontSizeHero,
+            72,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
+            UiFontRole.HeroTitle);
         title.color = ShuiMoPalette.InkBlack;
+        title.raycastTarget = false;
         _titleRect = title.rectTransform;
 
-        // 真实可读朱砂篆刻方印“墨剑”
-        _sealRect = CreateTitleSeal(canvasObject.transform);
+        var sealBadge = SealBadge.Create(
+            canvasObject.transform,
+            "TitleSeal",
+            "墨\n剑",
+            SealShape.Square,
+            new Vector2(44f, 44f),
+            CombatUiFontProvider.FontSizeBody,
+            solidFill: true,
+            sealColor: ShuiMoPalette.Vermillion,
+            fontRole: UiFontRole.Calligraphy);
+        _sealRect = sealBadge.GetComponent<RectTransform>();
 
-        // 副题（16px 正文下限，清晰可读）
         var subtitle = CreateText(
             canvasObject.transform,
             "Subtitle",
             "水墨武侠 · 行于无尽",
             CombatUiFontProvider.FontSizeBody,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Regular);
-        subtitle.color = ShuiMoPalette.InkMedium;
+            UiFontRole.Body);
+        subtitle.color = ShuiMoPalette.InkDeep;
+        subtitle.raycastTarget = false;
         _subtitleRect = subtitle.rectTransform;
 
-        // 侠客名与联网状态
+        // 5. 侠客名与联网状态（柔和宣纸半透明底衬，避免被近景墨竹压字）
+        var sessionStrip = new GameObject("SessionStrip");
+        sessionStrip.transform.SetParent(canvasObject.transform, false);
+        _sessionStripRect = sessionStrip.AddComponent<RectTransform>();
+        var stripImg = sessionStrip.AddComponent<Image>();
+        stripImg.color = new Color(
+            ShuiMoPalette.RicePaper.r,
+            ShuiMoPalette.RicePaper.g,
+            ShuiMoPalette.RicePaper.b,
+            0.78f);
+        stripImg.raycastTarget = false;
+
         _nicknameText = CreateText(
-            canvasObject.transform,
+            sessionStrip.transform,
             "Nickname",
             "游侠",
             CombatUiFontProvider.FontSizeLabel,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
-        _nicknameText.color = ShuiMoPalette.InkDeep;
+            UiFontRole.Calligraphy);
+        _nicknameText.color = ShuiMoPalette.InkBlack;
+        _nicknameText.raycastTarget = false;
 
         _statusText = CreateText(
-            canvasObject.transform,
+            sessionStrip.transform,
             "Status",
             "离线游玩",
             CombatUiFontProvider.FontSizeBody,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Regular);
-        _statusText.color = ShuiMoPalette.FlowerBlue;
+            UiFontRole.Body);
+        _statusText.color = ShuiMoPalette.InkDeep;
+        _statusText.raycastTarget = false;
 
-        // 4. 统一主次按钮体系（InkButton.Primary 浓墨笔刷底+宣纸字 / InkButton.Secondary 墨字+一笔淡墨）
+        // 6. 右侧主次按钮区（朱砂毛笔主按钮“开始战斗” + 淡墨飞白次按钮）
         _startButton = InkButton.Create(
             canvasObject.transform,
             "BtnStart",
             "开始战斗",
-            InkButtonStyle.Primary,
-            new Vector2(240f, 56f),
+            InkButtonStyle.PrimaryVermilion,
+            new Vector2(248f, 56f),
             null,
             CombatUiFontProvider.FontSizeSubTitle,
             ShuiMoPalette.RicePaper);
         _startButton.onClick.AddListener(StartGame);
 
-        _talentButton = InkButton.Create(
+        _stageSelectButton = InkButton.Create(
             canvasObject.transform,
-            "BtnTalent",
-            "天 赋",
+            "BtnStageSelect",
+            "选  关",
             InkButtonStyle.Secondary,
-            new Vector2(112f, 44f),
+            new Vector2(116f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.InkBlack);
-        _talentButton.GetComponent<InkButton>().ConfigureStyle(
-            InkButtonStyle.Secondary, "天 赋", CombatUiFontProvider.FontSizeLabel,
+        _stageSelectInkButton = _stageSelectButton.GetComponent<InkButton>();
+        _stageSelectInkButton.ConfigureStyle(
+            InkButtonStyle.Secondary, "选  关", CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
+        _stageSelectButton.onClick.AddListener(OpenStageSelect);
+
+        _talentButton = InkButton.Create(
+            canvasObject.transform,
+            "BtnTalent",
+            "天  赋",
+            InkButtonStyle.Secondary,
+            new Vector2(116f, 40f),
+            null,
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        _talentInkButton = _talentButton.GetComponent<InkButton>();
+        _talentInkButton.ConfigureStyle(
+            InkButtonStyle.Secondary, "天  赋", CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
         _talentButton.onClick.AddListener(OpenTalent);
 
         _achievementButton = InkButton.Create(
             canvasObject.transform,
             "BtnAchievement",
-            "成 就",
+            "成  就",
             InkButtonStyle.Secondary,
-            new Vector2(112f, 44f),
+            new Vector2(116f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.InkBlack);
-        _achievementButton.GetComponent<InkButton>().ConfigureStyle(
-            InkButtonStyle.Secondary, "成 就", CombatUiFontProvider.FontSizeLabel,
+        _achievementInkButton = _achievementButton.GetComponent<InkButton>();
+        _achievementInkButton.ConfigureStyle(
+            InkButtonStyle.Secondary, "成  就", CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.InkBlack, TextAnchor.MiddleCenter, ShuiMoPalette.InkDeep);
         _achievementButton.onClick.AddListener(OpenAchievement);
 
@@ -226,11 +307,10 @@ public sealed class MainMenuUI : MonoBehaviour
             "BtnRank",
             "排行榜",
             InkButtonStyle.Secondary,
-            new Vector2(224f, 40f),
+            new Vector2(116f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkDeep,
-            TextAnchor.MiddleLeft);
+            ShuiMoPalette.InkDeep);
         _rankInkButton = _rankButton.GetComponent<InkButton>();
         _rankButton.onClick.AddListener(OpenRank);
 
@@ -239,11 +319,10 @@ public sealed class MainMenuUI : MonoBehaviour
             "BtnSettings",
             "设  置",
             InkButtonStyle.Secondary,
-            new Vector2(224f, 40f),
+            new Vector2(116f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkDeep,
-            TextAnchor.MiddleLeft);
+            ShuiMoPalette.InkDeep);
         _settingsInkButton = _settingsButton.GetComponent<InkButton>();
         _settingsButton.onClick.AddListener(OpenSettings);
 
@@ -252,11 +331,10 @@ public sealed class MainMenuUI : MonoBehaviour
             "BtnQuit",
             "退出游戏",
             InkButtonStyle.Secondary,
-            new Vector2(224f, 40f),
+            new Vector2(116f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
-            ShuiMoPalette.InkMedium,
-            TextAnchor.MiddleLeft);
+            ShuiMoPalette.InkMedium);
         _quitInkButton = _quitButton.GetComponent<InkButton>();
         _quitButton.onClick.AddListener(QuitGame);
 
@@ -265,7 +343,7 @@ public sealed class MainMenuUI : MonoBehaviour
             "BtnRetry",
             "重试连接",
             InkButtonStyle.Seal,
-            new Vector2(208f, 44f),
+            new Vector2(184f, 40f),
             null,
             CombatUiFontProvider.FontSizeLabel,
             ShuiMoPalette.RicePaper);
@@ -273,6 +351,75 @@ public sealed class MainMenuUI : MonoBehaviour
         _retryButton.gameObject.SetActive(false);
 
         ApplyResponsiveLayout();
+    }
+
+    private void BuildScenicBackgroundLayers(Transform parent)
+    {
+        // 远景山水
+        var farObj = new GameObject("BgFarMountain");
+        farObj.transform.SetParent(parent, false);
+        var farRt = farObj.AddComponent<RectTransform>();
+        Stretch(farRt);
+        _bgFarImage = farObj.AddComponent<Image>();
+        _bgFarImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "far");
+        _bgFarImage.color = new Color(1f, 1f, 1f, 0.72f);
+        _bgFarImage.preserveAspect = false;
+        _bgFarImage.raycastTarget = false;
+        _bgFarImage.enabled = _bgFarImage.sprite != null;
+
+        // 左上淡朱砂旭日（呼应方案甲主菜单概念图点睛朱砂红日）
+        var sunObj = new GameObject("InkSun");
+        sunObj.transform.SetParent(parent, false);
+        _inkSunRect = sunObj.AddComponent<RectTransform>();
+        _inkSunImage = sunObj.AddComponent<Image>();
+        _sunSprite = InkUiArtFactory.CreateInkSunSprite(128);
+        _inkSunImage.sprite = _sunSprite;
+        _inkSunImage.color = new Color(1f, 1f, 1f, 0.82f);
+        _inkSunImage.preserveAspect = true;
+        _inkSunImage.raycastTarget = false;
+
+        // 中景竹林瀑布
+        var midObj = new GameObject("BgMidBamboo");
+        midObj.transform.SetParent(parent, false);
+        var midRt = midObj.AddComponent<RectTransform>();
+        Stretch(midRt);
+        _bgMidImage = midObj.AddComponent<Image>();
+        _bgMidImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "mid");
+        _bgMidImage.color = new Color(1f, 1f, 1f, 0.56f);
+        _bgMidImage.preserveAspect = false;
+        _bgMidImage.raycastTarget = false;
+        _bgMidImage.enabled = _bgMidImage.sprite != null;
+
+        // 近景山石竹枝（贴底压住大侠脚下地面感）
+        var nearObj = new GameObject("BgNearForeground");
+        nearObj.transform.SetParent(parent, false);
+        var nearRt = nearObj.AddComponent<RectTransform>();
+        nearRt.anchorMin = new Vector2(0f, 0f);
+        nearRt.anchorMax = new Vector2(1f, 0.52f);
+        nearRt.offsetMin = Vector2.zero;
+        nearRt.offsetMax = Vector2.zero;
+        _bgNearImage = nearObj.AddComponent<Image>();
+        _bgNearImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "near");
+        _bgNearImage.color = new Color(1f, 1f, 1f, 0.68f);
+        _bgNearImage.preserveAspect = false;
+        _bgNearImage.raycastTarget = false;
+        _bgNearImage.enabled = _bgNearImage.sprite != null;
+
+        // 右侧柔和宣纸留白渐变衬底，保证按钮文字在山水之上始终有极高对比度
+        var rightVeilObj = new GameObject("MenuPaperVeil");
+        rightVeilObj.transform.SetParent(parent, false);
+        var veilRt = rightVeilObj.AddComponent<RectTransform>();
+        veilRt.anchorMin = new Vector2(0.48f, 0f);
+        veilRt.anchorMax = new Vector2(1f, 1f);
+        veilRt.offsetMin = Vector2.zero;
+        veilRt.offsetMax = Vector2.zero;
+        var veilImg = rightVeilObj.AddComponent<Image>();
+        veilImg.color = new Color(
+            ShuiMoPalette.RicePaper.r,
+            ShuiMoPalette.RicePaper.g,
+            ShuiMoPalette.RicePaper.b,
+            0.52f);
+        veilImg.raycastTarget = false;
     }
 
     private void ApplyResponsiveLayout()
@@ -287,99 +434,62 @@ public sealed class MainMenuUI : MonoBehaviour
 
         if (portrait)
         {
-            // 竖屏布局（如 540x960，逻辑画布 540x960，全部 8px 网格）
-            PlaceCenterOffset(_titleRect, new Vector2(-24f, 368f), new Vector2(112f, 88f));
-            PlaceCenterOffset(_sealRect, new Vector2(48f, 368f), new Vector2(48f, 48f));
-            PlaceCenterOffset(_subtitleRect, new Vector2(0f, 304f), new Vector2(360f, 28f));
+            // 竖屏布局（540x960，逻辑画布 540x960，全部 8px 网格）
+            PlaceCenterOffset(_inkSunRect, new Vector2(-152f, 360f), new Vector2(112f, 112f));
+            PlaceCenterOffset(_titleFrameRect, new Vector2(0f, 352f), new Vector2(272f, 112f));
+            PlaceCenterOffset(_titleRect, new Vector2(-24f, 356f), new Vector2(112f, 96f));
+            PlaceCenterOffset(_sealRect, new Vector2(48f, 352f), new Vector2(44f, 44f));
+            PlaceCenterOffset(_subtitleRect, new Vector2(0f, 280f), new Vector2(360f, 28f));
 
-            PlaceCenterOffset(_keyArtRect, new Vector2(0f, 112f), new Vector2(448f, 352f));
+            PlaceCenterOffset(_keyArtRect, new Vector2(0f, 88f), new Vector2(328f, 328f));
 
-            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(0f, -88f), new Vector2(320f, 32f));
-            PlaceCenterOffset(_statusText.rectTransform, new Vector2(0f, -120f), new Vector2(360f, 28f));
+            PlaceCenterOffset(_sessionStripRect, new Vector2(0f, -96f), new Vector2(320f, 40f));
+            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(-72f, 0f), new Vector2(140f, 32f));
+            PlaceCenterOffset(_statusText.rectTransform, new Vector2(72f, 0f), new Vector2(160f, 28f));
 
-            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(0f, -184f), new Vector2(264f, 56f));
-            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(-72f, -256f), new Vector2(120f, 44f));
-            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(72f, -256f), new Vector2(120f, 44f));
-
-            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(0f, -320f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(0f, -376f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(0f, -432f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(0f, -472f), new Vector2(208f, 40f));
-
-            SetSubButtonAlignment(TextAnchor.MiddleCenter);
+            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(0f, -160f), new Vector2(264f, 56f));
+            PlaceCenterOffset(_stageSelectButton.GetComponent<RectTransform>(), new Vector2(-72f, -232f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(72f, -232f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(-72f, -292f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(72f, -292f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(-72f, -352f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(72f, -352f), new Vector2(128f, 44f));
+            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(0f, -416f), new Vector2(200f, 40f));
         }
         else
         {
-            // 横屏布局（960x540，左图右钮非对称构图，全部 8px 网格）
-            const float leftAxisX = -208f;
-            const float rightAxisX = 248f;
+            // 横屏布局（960x540，方案甲左侠右题与右侧朱砂主按钮构图，全部 8px 网格）
+            const float leftHeroX = -224f;
+            const float rightAxisX = 216f;
 
-            PlaceCenterOffset(_titleRect, new Vector2(leftAxisX - 24f, 184f), new Vector2(112f, 88f));
-            PlaceCenterOffset(_sealRect, new Vector2(leftAxisX + 48f, 184f), new Vector2(48f, 48f));
-            PlaceCenterOffset(_subtitleRect, new Vector2(leftAxisX, 128f), new Vector2(320f, 28f));
+            // 左上红日 + 左侧大侠立绘
+            PlaceCenterOffset(_inkSunRect, new Vector2(-328f, 152f), new Vector2(120f, 120f));
+            PlaceCenterOffset(_keyArtRect, new Vector2(leftHeroX, -24f), new Vector2(344f, 368f));
 
-            // 左侧主视觉水墨插画，填实下半屏，羽化边缘融入宣纸
-            PlaceCenterOffset(_keyArtRect, new Vector2(leftAxisX, -40f), new Vector2(440f, 344f));
+            // 左下角侠客名与联网状态条
+            PlaceCenterOffset(_sessionStripRect, new Vector2(leftHeroX, -232f), new Vector2(304f, 36f));
+            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(-72f, 0f), new Vector2(136f, 28f));
+            PlaceCenterOffset(_statusText.rectTransform, new Vector2(68f, 0f), new Vector2(156f, 24f));
 
-            // 左下角侠客名与状态（贴合底部留白，不遮挡人物）
-            PlaceCenterOffset(_nicknameText.rectTransform, new Vector2(leftAxisX - 64f, -232f), new Vector2(160f, 32f));
-            PlaceCenterOffset(_statusText.rectTransform, new Vector2(leftAxisX + 80f, -232f), new Vector2(200f, 28f));
+            // 右上大题字“剑” + 墨笔云纹框 + 朱砂方印
+            PlaceCenterOffset(_titleFrameRect, new Vector2(rightAxisX, 168f), new Vector2(288f, 108f));
+            PlaceCenterOffset(_titleRect, new Vector2(rightAxisX - 24f, 172f), new Vector2(112f, 96f));
+            PlaceCenterOffset(_sealRect, new Vector2(rightAxisX + 48f, 168f), new Vector2(44f, 44f));
+            PlaceCenterOffset(_subtitleRect, new Vector2(rightAxisX, 104f), new Vector2(304f, 24f));
 
-            // 右侧主次分明按钮区
-            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, 120f), new Vector2(240f, 56f));
-            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 64f, 40f), new Vector2(112f, 44f));
-            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 64f, 40f), new Vector2(112f, 44f));
+            // 右侧朱砂重笔主按钮“开始战斗” + 3 行清爽次按钮
+            PlaceCenterOffset(_startButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, 44f), new Vector2(256f, 56f));
+            PlaceCenterOffset(_stageSelectButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -24f), new Vector2(120f, 40f));
+            PlaceCenterOffset(_talentButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -24f), new Vector2(120f, 40f));
 
-            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -32f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -88f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -144f), new Vector2(224f, 40f));
-            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -208f), new Vector2(208f, 44f));
+            PlaceCenterOffset(_achievementButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -80f), new Vector2(120f, 40f));
+            PlaceCenterOffset(_rankButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -80f), new Vector2(120f, 40f));
 
-            SetSubButtonAlignment(TextAnchor.MiddleLeft);
+            PlaceCenterOffset(_settingsButton.GetComponent<RectTransform>(), new Vector2(rightAxisX - 68f, -136f), new Vector2(120f, 40f));
+            PlaceCenterOffset(_quitButton.GetComponent<RectTransform>(), new Vector2(rightAxisX + 68f, -136f), new Vector2(120f, 40f));
+
+            PlaceCenterOffset(_retryButton.GetComponent<RectTransform>(), new Vector2(rightAxisX, -196f), new Vector2(184f, 40f));
         }
-    }
-
-    private void SetSubButtonAlignment(TextAnchor align)
-    {
-        if (_rankInkButton != null)
-        {
-            _rankInkButton.ConfigureStyle(InkButtonStyle.Secondary, "排行榜", CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkDeep, align);
-        }
-
-        if (_settingsInkButton != null)
-        {
-            _settingsInkButton.ConfigureStyle(InkButtonStyle.Secondary, "设  置", CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkDeep, align);
-        }
-
-        if (_quitInkButton != null)
-        {
-            _quitInkButton.ConfigureStyle(InkButtonStyle.Secondary, "退出游戏", CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkMedium, align);
-        }
-    }
-
-    private RectTransform CreateTitleSeal(Transform parent)
-    {
-        var sealObject = new GameObject("TitleSeal");
-        sealObject.transform.SetParent(parent, false);
-        var sealRect = sealObject.AddComponent<RectTransform>();
-        PlaceCenterOffset(sealRect, Vector2.zero, new Vector2(48f, 48f));
-
-        var sealImage = sealObject.AddComponent<Image>();
-        _sealSprite = InkUiArtFactory.CreateSealSprite(96, ShuiMoPalette.Vermillion);
-        sealImage.sprite = _sealSprite;
-
-        var sealText = CreateText(
-            sealObject.transform,
-            "SealText",
-            "墨\n剑",
-            CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
-        sealText.color = ShuiMoPalette.RicePaper;
-        sealText.lineSpacing = 0.88f;
-        sealText.verticalOverflow = VerticalWrapMode.Overflow;
-        Stretch(sealText.rectTransform);
-        return sealRect;
     }
 
     private void BindOnlineSession()
@@ -406,6 +516,7 @@ public sealed class MainMenuUI : MonoBehaviour
         {
             var nickname = _onlineSession?.Nickname;
             _nicknameText.text = string.IsNullOrWhiteSpace(nickname) ? "游侠" : nickname;
+            CombatUiFontProvider.ApplyRole(_nicknameText, UiFontRole.Calligraphy, FontStyle.Bold);
         }
 
         if (_statusText != null)
@@ -429,6 +540,12 @@ public sealed class MainMenuUI : MonoBehaviour
     private void StartGame()
     {
         SceneManager.LoadScene("BattleScene", LoadSceneMode.Single);
+    }
+
+    private void OpenStageSelect()
+    {
+        AudioManager.Instance?.PlaySFX("ui_click");
+        StageSelectUI.Show();
     }
 
     private void OpenTalent()
@@ -475,7 +592,7 @@ public sealed class MainMenuUI : MonoBehaviour
         string content,
         int fontSize,
         TextAnchor alignment,
-        UiFontWeight weight = UiFontWeight.Regular)
+        UiFontRole role)
     {
         var textObject = new GameObject(name);
         textObject.transform.SetParent(parent, false);
@@ -486,7 +603,7 @@ public sealed class MainMenuUI : MonoBehaviour
         text.text = content;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        CombatUiFontProvider.Apply(text, weight);
+        CombatUiFontProvider.ApplyRole(text, role);
         return text;
     }
 

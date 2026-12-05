@@ -6,28 +6,29 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 战斗结算弹窗（960x540 参考分辨率）：
-/// - 背后使用 InkModal 半透明淡墨晕染遮罩 + 200ms 墨晕淡入；
-/// - ResultPanel 保持 600x500 旧纸墨边面板，所有文字 >= 16px（标题 32、战绩/奖励/按钮 20、说明 16）；
-/// - 主按钮“再来一局”/“重试”采用浓墨笔刷底+宣纸字，次按钮“返回主菜单”采用墨字+下方一笔淡墨。
+/// 战斗结算弹窗（方案甲 · 泼墨强对比，960x540 参考分辨率）：
+/// - 背后使用 InkModal 暖宣半透明淡墨遮罩 + 200ms 墨晕淡入；
+/// - 主卡片采用手撕旧宣纸（panel-torn，保持 600x500 尺寸），左侧点缀主角水墨拔剑姿（严格不含多余猫/人物）；
+/// - 顶部墨笔云纹框 + 志莽行书“胜 利”/“落 败”大字 + 朱砂/焦墨方印；
+/// - 胜利态展示朱砂主按钮“下一关”、次按钮“再来一局”与“返回主菜单”；落败态展示朱砂主按钮“再来一局”与“返回主菜单”。
 /// </summary>
 public class GameOverUI : MonoBehaviour
 {
     public static GameOverUI Instance { get; private set; }
 
+    public event Action OnNextStage;
     public event Action OnRestart;
     public event Action OnBackToMenu;
     public event Func<bool> OnRetry;
 
     private GameObject _overlay;
-    private Text _resultText;
     private GameObject _canvasRoot;
+    private Image _heroAccentImage;
+    private Text _resultText;
     private InkModal _modal;
     private Texture2D _dividerTexture;
-    private Sprite _victorySealSprite;
-    private Sprite _defeatSealSprite;
-    private Image _resultSealImage;
-    private Text _resultSealGlyph;
+    private Texture2D _fallbackPanelTexture;
+    private SealBadge _resultSealBadge;
     private Text _killStatText;
     private Text _expStatText;
     private Text _comboStatText;
@@ -37,14 +38,17 @@ public class GameOverUI : MonoBehaviour
     private Text _statusText;
     private Text _serverSaveStatusText;
     private Text _rewardText;
+    private Button _nextStageButton;
     private Button _restartButton;
     private Button _menuButton;
     private Button _retryButton;
+    private InkButton _restartInkButton;
 
     private int _earnedTalentPoints;
     private readonly List<string> _unlockedAchievementNames = new List<string>();
     private bool _hasExplicitRunRewards;
     private bool _isOnlineSession;
+    private bool _lastVictory;
 
     public BattleSettlementState SettlementState { get; private set; }
 
@@ -70,9 +74,6 @@ public class GameOverUI : MonoBehaviour
         Instance.DisplayGameOver(victory, data);
     }
 
-    /// <summary>
-    /// 设置本局局外成长结算信息（获得的天赋点、新完成的成就与是否在线存档）。
-    /// </summary>
     public void SetRunRewards(
         int earnedTalentPoints,
         IReadOnlyList<Achievement> newlyCompletedAchievements,
@@ -94,9 +95,6 @@ public class GameOverUI : MonoBehaviour
         SetRunRewardsByName(earnedTalentPoints, names, isOnlineSession);
     }
 
-    /// <summary>
-    /// 设置本局局外成长结算信息（按成就名称列表）。
-    /// </summary>
     public void SetRunRewardsByName(
         int earnedTalentPoints,
         IReadOnlyList<string> unlockedAchievementNames,
@@ -127,6 +125,8 @@ public class GameOverUI : MonoBehaviour
             Build();
         }
 
+        _lastVictory = victory;
+
         if (!_hasExplicitRunRewards)
         {
             _isOnlineSession = OnlineSessionHost.Instance != null && OnlineSessionHost.Instance.IsOnlineReady;
@@ -138,10 +138,28 @@ public class GameOverUI : MonoBehaviour
 
         _resultText.text = victory ? "胜 利" : "落 败";
         _resultText.color = victory ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkBlack;
-        if (_resultSealImage != null && _resultSealGlyph != null)
+        CombatUiFontProvider.ApplyRole(_resultText, UiFontRole.HeroTitle);
+
+        if (_resultSealBadge != null)
         {
-            _resultSealImage.sprite = victory ? _victorySealSprite : _defeatSealSprite;
-            _resultSealGlyph.text = victory ? "胜" : "败";
+            _resultSealBadge.Configure(
+                victory ? "胜" : "败",
+                SealShape.Square,
+                new Vector2(44f, 44f),
+                CombatUiFontProvider.FontSizeLabel,
+                solidFill: true,
+                sealColor: victory ? ShuiMoPalette.Vermillion : ShuiMoPalette.InkDeep,
+                fontRole: UiFontRole.Calligraphy);
+        }
+
+        if (_heroAccentImage != null)
+        {
+            var heroSprite = victory ? InkUiKitAssets.HeroVictory : InkUiKitAssets.HeroStanding;
+            _heroAccentImage.sprite = heroSprite;
+            _heroAccentImage.color = victory
+                ? new Color(1f, 1f, 1f, 0.96f)
+                : new Color(0.75f, 0.72f, 0.68f, 0.72f);
+            _heroAccentImage.enabled = heroSprite != null;
         }
 
         RefreshCombatStats(data);
@@ -168,84 +186,112 @@ public class GameOverUI : MonoBehaviour
         _canvasRoot.AddComponent<GraphicRaycaster>();
 
         _dividerTexture = InkUiArtFactory.CreateInkDividerTexture(480, 10, ShuiMoPalette.InkLight, opacity: 0.72f);
-        _victorySealSprite = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.Vermillion);
-        _defeatSealSprite = InkUiArtFactory.CreateSealSprite(64, ShuiMoPalette.InkDeep);
 
-        // 保持 600 x 500 面板尺寸（960x540 参考分辨率下清晰饱满，且兼容既有测试断言）
-        var panel = CreatePanel(_canvasRoot.transform, "ResultPanel", 600, 500);
+        // 左侧主角水墨动态点缀（置于卡片外侧左侧，严格仅主角，无无关动物/人物）
+        var heroGo = new GameObject("HeroAccent");
+        heroGo.transform.SetParent(_canvasRoot.transform, false);
+        var heroRt = heroGo.AddComponent<RectTransform>();
+        heroRt.anchorMin = new Vector2(0.5f, 0.5f);
+        heroRt.anchorMax = new Vector2(0.5f, 0.5f);
+        heroRt.pivot = new Vector2(0.5f, 0.5f);
+        heroRt.anchoredPosition = new Vector2(-364f, -40f);
+        heroRt.sizeDelta = new Vector2(216f, 256f);
+        _heroAccentImage = heroGo.AddComponent<Image>();
+        _heroAccentImage.preserveAspect = true;
+        _heroAccentImage.raycastTarget = false;
+        _heroAccentImage.enabled = false;
+
+        // 主卡片：手撕毛边旧宣纸 panel-torn，保持 600x500 尺寸与单 RawImage 结构
+        var panel = CreateTornResultPanel(_canvasRoot.transform, "ResultPanel", 600, 500);
         panel.transform.localPosition = Vector3.zero;
 
-        // 统一淡墨晕染遮罩 + 200ms 墨晕淡入
+        // 统一暖宣淡墨遮罩 + 200ms 墨晕淡入
         _modal = InkModal.Attach(_canvasRoot.transform, panel, InkModal.DefaultFadeDuration, false, null, "DarkOverlay");
         _overlay = _modal.BackdropObject;
+        // 保证 HeroAccent 在遮罩之上、卡片之后
+        if (_overlay != null)
+        {
+            heroGo.transform.SetSiblingIndex(_overlay.transform.GetSiblingIndex() + 1);
+        }
 
-        // 标题 + 水墨方印
+        // 顶部墨笔题字框
+        var titleFrameGo = new GameObject("TitleCartouche");
+        titleFrameGo.transform.SetParent(panel.transform, false);
+        var tfRt = titleFrameGo.AddComponent<RectTransform>();
+        tfRt.anchoredPosition = new Vector2(0f, 196f);
+        tfRt.sizeDelta = new Vector2(288f, 76f);
+        var tfImg = titleFrameGo.AddComponent<Image>();
+        tfImg.sprite = InkUiKitAssets.FrameTitle;
+        tfImg.color = new Color(1f, 1f, 1f, 0.58f);
+        tfImg.raycastTarget = false;
+        tfImg.enabled = tfImg.sprite != null;
+
+        // 志莽行书大标题 + 朱砂/焦墨方印
         _resultText = CreateText(
             panel.transform,
             "Title",
             string.Empty,
-            CombatUiFontProvider.FontSizeTitle,
+            42,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
-        _resultText.rectTransform.anchoredPosition = new Vector2(-20f, 196f);
-        _resultText.rectTransform.sizeDelta = new Vector2(160f, 48f);
+            UiFontRole.HeroTitle);
+        _resultText.rectTransform.anchoredPosition = new Vector2(-22f, 196f);
+        _resultText.rectTransform.sizeDelta = new Vector2(180f, 56f);
 
-        var sealGo = new GameObject("ResultSeal");
-        sealGo.transform.SetParent(panel.transform, false);
-        var sealRt = sealGo.AddComponent<RectTransform>();
-        sealRt.anchoredPosition = new Vector2(68f, 196f);
-        sealRt.sizeDelta = new Vector2(40f, 40f);
-        _resultSealImage = sealGo.AddComponent<Image>();
-        _resultSealImage.sprite = _victorySealSprite;
-        _resultSealGlyph = CreateText(sealGo.transform, "SealGlyph", "胜", CombatUiFontProvider.FontSizeLabel, TextAnchor.MiddleCenter, UiFontWeight.Bold);
-        _resultSealGlyph.color = ShuiMoPalette.RicePaper;
-        _resultSealGlyph.rectTransform.anchorMin = Vector2.zero;
-        _resultSealGlyph.rectTransform.anchorMax = Vector2.one;
-        _resultSealGlyph.rectTransform.offsetMin = Vector2.zero;
-        _resultSealGlyph.rectTransform.offsetMax = Vector2.zero;
+        _resultSealBadge = SealBadge.Create(
+            panel.transform,
+            "ResultSeal",
+            "胜",
+            SealShape.Square,
+            new Vector2(44f, 44f),
+            CombatUiFontProvider.FontSizeLabel,
+            solidFill: true,
+            sealColor: ShuiMoPalette.Vermillion,
+            fontRole: UiFontRole.Calligraphy);
+        _resultSealBadge.GetComponent<RectTransform>().anchoredPosition = new Vector2(76f, 196f);
 
-        CreateDivider(panel.transform, "TitleDivider", new Vector2(0f, 156f), new Vector2(496f, 8f));
+        CreateDivider(panel.transform, "TitleDivider", new Vector2(0f, 152f), new Vector2(488f, 8f));
 
         // 战绩区（双列排布，20px 清晰可读）
-        _killStatText = CreateStatLine(panel.transform, "击杀数", "0", new Vector2(-128f, 120f));
-        _expStatText = CreateStatLine(panel.transform, "获得经验", "0", new Vector2(128f, 120f));
-        _comboStatText = CreateStatLine(panel.transform, "最大连击", "0", new Vector2(-128f, 80f));
-        _timeStatText = CreateStatLine(panel.transform, "存活时间", "00:00", new Vector2(128f, 80f));
+        _killStatText = CreateStatLine(panel.transform, "击杀数", "0", new Vector2(-128f, 116f));
+        _expStatText = CreateStatLine(panel.transform, "获得经验", "0", new Vector2(128f, 116f));
+        _comboStatText = CreateStatLine(panel.transform, "最大连击", "0", new Vector2(-128f, 76f));
+        _timeStatText = CreateStatLine(panel.transform, "存活时间", "00:00", new Vector2(128f, 76f));
 
-        CreateDivider(panel.transform, "StatsDivider", new Vector2(0f, 48f), new Vector2(496f, 8f));
+        CreateDivider(panel.transform, "StatsDivider", new Vector2(0f, 44f), new Vector2(488f, 8f));
 
-        // 局外成长收获区（20px + 16px）
+        // 局外成长收获区
         _talentRewardText = CreateText(
             panel.transform,
             "TalentReward",
             "获得天赋点：+0",
             CombatUiFontProvider.FontSizeLabel,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
+            UiFontRole.BodyBold);
         _talentRewardText.color = ShuiMoPalette.Vermillion;
-        _talentRewardText.rectTransform.anchoredPosition = new Vector2(0f, 16f);
-        _talentRewardText.rectTransform.sizeDelta = new Vector2(520f, 32f);
+        _talentRewardText.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+        _talentRewardText.rectTransform.sizeDelta = new Vector2(512f, 32f);
 
         _achievementRewardText = CreateText(
             panel.transform,
             "AchievementReward",
             "新达成成就：无",
             CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter);
+            TextAnchor.MiddleCenter,
+            UiFontRole.Body);
         _achievementRewardText.color = ShuiMoPalette.InkDeep;
         _achievementRewardText.rectTransform.anchoredPosition = new Vector2(0f, -20f);
-        _achievementRewardText.rectTransform.sizeDelta = new Vector2(520f, 28f);
+        _achievementRewardText.rectTransform.sizeDelta = new Vector2(512f, 28f);
 
-        // 结算与服务器存档状态区（20px / 16px / 20px）
+        // 结算与服务器存档状态区
         _statusText = CreateText(
             panel.transform,
             "SettlementStatus",
             string.Empty,
             CombatUiFontProvider.FontSizeLabel,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
-        _statusText.rectTransform.anchoredPosition = new Vector2(0f, -64f);
-        _statusText.rectTransform.sizeDelta = new Vector2(520f, 32f);
+            UiFontRole.Calligraphy);
+        _statusText.rectTransform.anchoredPosition = new Vector2(0f, -62f);
+        _statusText.rectTransform.sizeDelta = new Vector2(512f, 32f);
         _statusText.color = ShuiMoPalette.InkBlack;
 
         _serverSaveStatusText = CreateText(
@@ -253,9 +299,10 @@ public class GameOverUI : MonoBehaviour
             "ServerSaveStatus",
             string.Empty,
             CombatUiFontProvider.FontSizeBody,
-            TextAnchor.MiddleCenter);
-        _serverSaveStatusText.rectTransform.anchoredPosition = new Vector2(0f, -96f);
-        _serverSaveStatusText.rectTransform.sizeDelta = new Vector2(520f, 26f);
+            TextAnchor.MiddleCenter,
+            UiFontRole.Body);
+        _serverSaveStatusText.rectTransform.anchoredPosition = new Vector2(0f, -94f);
+        _serverSaveStatusText.rectTransform.sizeDelta = new Vector2(512f, 26f);
         _serverSaveStatusText.color = ShuiMoPalette.InkMedium;
 
         _rewardText = CreateText(
@@ -264,33 +311,85 @@ public class GameOverUI : MonoBehaviour
             string.Empty,
             CombatUiFontProvider.FontSizeLabel,
             TextAnchor.MiddleCenter,
-            UiFontWeight.Bold);
-        _rewardText.rectTransform.anchoredPosition = new Vector2(0f, -132f);
-        _rewardText.rectTransform.sizeDelta = new Vector2(520f, 32f);
+            UiFontRole.BodyBold);
+        _rewardText.rectTransform.anchoredPosition = new Vector2(0f, -128f);
+        _rewardText.rectTransform.sizeDelta = new Vector2(512f, 32f);
         _rewardText.color = ShuiMoPalette.BurntSienna;
 
         // 底部统一主次按钮（完整位于 600x500 面板内且互不重叠）
+        _nextStageButton = CreateActionButton(
+            panel.transform,
+            "BtnNextStage",
+            "下一关",
+            InkButtonStyle.PrimaryVermilion,
+            HandleNextStage,
+            new Vector2(-176f, -192f),
+            new Vector2(156f, 48f));
+        _nextStageButton.gameObject.SetActive(false);
+
         _restartButton = CreateActionButton(
             panel.transform,
             "BtnRestart",
             "再来一局",
-            InkButtonStyle.Primary,
+            InkButtonStyle.PrimaryVermilion,
             () => OnRestart?.Invoke(),
-            new Vector2(-128f, -196f));
+            new Vector2(-120f, -192f),
+            new Vector2(188f, 48f));
+        _restartInkButton = _restartButton.GetComponent<InkButton>();
+
         _menuButton = CreateActionButton(
             panel.transform,
             "BtnMainMenu",
             "返回主菜单",
             InkButtonStyle.Secondary,
             () => OnBackToMenu?.Invoke(),
-            new Vector2(128f, -196f));
+            new Vector2(120f, -192f),
+            new Vector2(188f, 44f));
+
         _retryButton = CreateActionButton(
             panel.transform,
             "BtnRetry",
             "重试",
-            InkButtonStyle.Primary,
+            InkButtonStyle.PrimaryVermilion,
             RetrySettlement,
-            new Vector2(0f, -196f));
+            new Vector2(0f, -192f),
+            new Vector2(200f, 48f));
+    }
+
+    private GameObject CreateTornResultPanel(Transform parent, string objectName, int width, int height)
+    {
+        var panel = new GameObject(objectName);
+        panel.transform.SetParent(parent, false);
+        var rt = panel.AddComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(width, height);
+
+        var rawImage = panel.AddComponent<RawImage>();
+        var tornSprite = InkUiKitAssets.PanelTorn;
+        if (tornSprite != null && tornSprite.texture != null)
+        {
+            rawImage.texture = tornSprite.texture;
+            rawImage.color = Color.white;
+        }
+        else
+        {
+            _fallbackPanelTexture = InkUiArtFactory.CreateAgedPaperPanelTexture(width, height);
+            rawImage.texture = _fallbackPanelTexture;
+            rawImage.color = Color.white;
+        }
+
+        return panel;
+    }
+
+    private void HandleNextStage()
+    {
+        if (OnNextStage != null)
+        {
+            OnNextStage.Invoke();
+        }
+        else
+        {
+            OnRestart?.Invoke();
+        }
     }
 
     private void CreateDivider(Transform parent, string name, Vector2 pos, Vector2 size)
@@ -364,28 +463,19 @@ public class GameOverUI : MonoBehaviour
         statObject.transform.SetParent(parent, false);
         var statRect = statObject.AddComponent<RectTransform>();
         statRect.anchoredPosition = position;
-        statRect.sizeDelta = new Vector2(248f, 32f);
+        statRect.sizeDelta = new Vector2(240f, 32f);
 
         var text = CreateText(
             statObject.transform,
             "T",
             $"{label}：{value}",
             CombatUiFontProvider.FontSizeLabel,
-            TextAnchor.MiddleCenter);
+            TextAnchor.MiddleCenter,
+            UiFontRole.Body);
         text.color = ShuiMoPalette.InkDeep;
         text.rectTransform.anchoredPosition = Vector2.zero;
-        text.rectTransform.sizeDelta = new Vector2(248f, 32f);
+        text.rectTransform.sizeDelta = new Vector2(240f, 32f);
         return text;
-    }
-
-    private static GameObject CreatePanel(Transform parent, string objectName, int width, int height)
-    {
-        var panel = new GameObject(objectName);
-        panel.transform.SetParent(parent, false);
-        panel.AddComponent<RectTransform>();
-        var inkPanel = panel.AddComponent<InkPanel>();
-        inkPanel.Configure(width, height);
-        return panel;
     }
 
     private static Text CreateText(
@@ -394,7 +484,7 @@ public class GameOverUI : MonoBehaviour
         string content,
         int fontSize,
         TextAnchor alignment,
-        UiFontWeight weight = UiFontWeight.Regular)
+        UiFontRole role = UiFontRole.Body)
     {
         var textObject = new GameObject(objectName);
         textObject.transform.SetParent(parent, false);
@@ -405,7 +495,7 @@ public class GameOverUI : MonoBehaviour
         text.alignment = alignment;
         text.verticalOverflow = VerticalWrapMode.Overflow;
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        CombatUiFontProvider.Apply(text, weight);
+        CombatUiFontProvider.ApplyRole(text, role);
         return text;
     }
 
@@ -415,14 +505,15 @@ public class GameOverUI : MonoBehaviour
         string label,
         InkButtonStyle style,
         Action callback,
-        Vector2 position)
+        Vector2 position,
+        Vector2 size)
     {
         var button = InkButton.Create(
             parent,
             objectName,
             label,
             style,
-            new Vector2(208f, 48f),
+            size,
             callback,
             CombatUiFontProvider.FontSizeLabel);
         var rect = button.GetComponent<RectTransform>();
@@ -433,19 +524,68 @@ public class GameOverUI : MonoBehaviour
         return button;
     }
 
+    private void LayoutBottomButtons(bool failed)
+    {
+        if (failed)
+        {
+            _nextStageButton.gameObject.SetActive(false);
+            _restartButton.gameObject.SetActive(false);
+            _menuButton.gameObject.SetActive(false);
+            _retryButton.gameObject.SetActive(true);
+            return;
+        }
+
+        _retryButton.gameObject.SetActive(false);
+        if (_lastVictory)
+        {
+            _nextStageButton.gameObject.SetActive(true);
+            _restartButton.gameObject.SetActive(true);
+            _menuButton.gameObject.SetActive(true);
+
+            var nextRt = _nextStageButton.GetComponent<RectTransform>();
+            nextRt.anchoredPosition = new Vector2(-176f, -192f);
+            nextRt.sizeDelta = new Vector2(156f, 48f);
+
+            var restartRt = _restartButton.GetComponent<RectTransform>();
+            restartRt.anchoredPosition = new Vector2(0f, -192f);
+            restartRt.sizeDelta = new Vector2(156f, 48f);
+            _restartInkButton?.ConfigureStyle(InkButtonStyle.Primary, "再来一局", CombatUiFontProvider.FontSizeLabel);
+
+            var menuRt = _menuButton.GetComponent<RectTransform>();
+            menuRt.anchoredPosition = new Vector2(176f, -192f);
+            menuRt.sizeDelta = new Vector2(156f, 44f);
+        }
+        else
+        {
+            _nextStageButton.gameObject.SetActive(false);
+            _restartButton.gameObject.SetActive(true);
+            _menuButton.gameObject.SetActive(true);
+
+            var restartRt = _restartButton.GetComponent<RectTransform>();
+            restartRt.anchoredPosition = new Vector2(-120f, -192f);
+            restartRt.sizeDelta = new Vector2(192f, 48f);
+            _restartInkButton?.ConfigureStyle(InkButtonStyle.PrimaryVermilion, "再来一局", CombatUiFontProvider.FontSizeLabel);
+
+            var menuRt = _menuButton.GetComponent<RectTransform>();
+            menuRt.anchoredPosition = new Vector2(120f, -192f);
+            menuRt.sizeDelta = new Vector2(192f, 44f);
+        }
+    }
+
     private void SetSettlementState(BattleSettlementState state, BattleSettlementResult result)
     {
         SettlementState = state;
         var saved = state == BattleSettlementState.Saved;
         var failed = state == BattleSettlementState.Failed;
+
+        LayoutBottomButtons(failed);
+        _nextStageButton.interactable = saved;
         _restartButton.interactable = saved;
         _menuButton.interactable = saved;
-        _restartButton.gameObject.SetActive(!failed);
-        _menuButton.gameObject.SetActive(!failed);
-        _retryButton.gameObject.SetActive(failed);
         _retryButton.interactable = failed;
+
         _statusText.text = saved ? "结算完成" : failed ? "结算失败" : "结算中";
-        _rewardText.text = saved ? $"金币 {result.RewardGold}  经验 {result.RewardExp}" : string.Empty;
+        _rewardText.text = saved && result != null ? $"金币 {result.RewardGold}  经验 {result.RewardExp}" : string.Empty;
 
         if (_serverSaveStatusText != null)
         {
@@ -480,27 +620,17 @@ public class GameOverUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnNextStage = null;
         OnRestart = null;
         OnBackToMenu = null;
         OnRetry = null;
 
         if (_dividerTexture != null) { Destroy(_dividerTexture); _dividerTexture = null; }
-        DestroySprite(ref _victorySealSprite);
-        DestroySprite(ref _defeatSealSprite);
+        if (_fallbackPanelTexture != null) { Destroy(_fallbackPanelTexture); _fallbackPanelTexture = null; }
 
         if (ReferenceEquals(Instance, this))
         {
             Instance = null;
-        }
-    }
-
-    private static void DestroySprite(ref Sprite sprite)
-    {
-        if (sprite != null)
-        {
-            if (sprite.texture != null) Destroy(sprite.texture);
-            Destroy(sprite);
-            sprite = null;
         }
     }
 }
