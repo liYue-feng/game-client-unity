@@ -401,7 +401,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         }
     }
 
-    protected bool TryStartPreparedAttack()
+    protected virtual bool TryStartPreparedAttack()
     {
         if (_attackRoutine != null || IsDead)
         {
@@ -565,6 +565,15 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         }
     }
 
+    public virtual EnemyIncomingHitAction EvaluateIncomingHit(CombatHit hit)
+    {
+        return EnemyIncomingHitAction.Apply;
+    }
+
+    public virtual void OnIncomingHitNegated(CombatHit hit)
+    {
+    }
+
     public virtual void TakeDamage(int amount, float knockbackDirX = 0f, float knockbackForce = 5f)
     {
         if (IsDead)
@@ -613,7 +622,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         _stateTimer = duration;
     }
 
-    public void OnParried()
+    public virtual void OnParried()
     {
         if (IsDead || CurrentState == EnemyState.Stunned)
         {
