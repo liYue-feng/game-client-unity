@@ -1,0 +1,1247 @@
+{
+  "files": [
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Archer/Attack.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 61470,
+      "metrics": {
+        "out_of_palette": 0.00078,
+        "high_saturation": 5e-05,
+        "cinnabar": 0.00538,
+        "fringe": 0.0,
+        "dirty_edge": 0.0007,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Archer/Die.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 55631,
+      "metrics": {
+        "out_of_palette": 0.00077,
+        "high_saturation": 0.00011,
+        "cinnabar": 0.00581,
+        "fringe": 0.0,
+        "dirty_edge": 0.00148,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Archer/Hurt.png",
+      "size": [
+        512,
+        256
+      ],
+      "opaque_pixels": 31610,
+      "metrics": {
+        "out_of_palette": 0.00035,
+        "high_saturation": 0.00019,
+        "cinnabar": 0.0074,
+        "fringe": 0.0,
+        "dirty_edge": 0.00078,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Archer/Idle.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 55903,
+      "metrics": {
+        "out_of_palette": 0.0008,
+        "high_saturation": 0.00014,
+        "cinnabar": 0.00596,
+        "fringe": 0.0,
+        "dirty_edge": 0.00071,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Boss/Attack.png",
+      "size": [
+        2304,
+        384
+      ],
+      "opaque_pixels": 361587,
+      "metrics": {
+        "out_of_palette": 0.0015,
+        "high_saturation": 0.00028,
+        "cinnabar": 0.0131,
+        "fringe": 0.0,
+        "dirty_edge": 0.00084,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Boss/Die.png",
+      "size": [
+        2304,
+        384
+      ],
+      "opaque_pixels": 331593,
+      "metrics": {
+        "out_of_palette": 0.00066,
+        "high_saturation": 0.00032,
+        "cinnabar": 0.00997,
+        "fringe": 0.0,
+        "dirty_edge": 0.00137,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Boss/Hurt.png",
+      "size": [
+        768,
+        384
+      ],
+      "opaque_pixels": 131407,
+      "metrics": {
+        "out_of_palette": 0.00103,
+        "high_saturation": 2e-05,
+        "cinnabar": 0.00902,
+        "fringe": 0.0,
+        "dirty_edge": 0.00083,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Boss/Idle.png",
+      "size": [
+        1536,
+        384
+      ],
+      "opaque_pixels": 286857,
+      "metrics": {
+        "out_of_palette": 0.00162,
+        "high_saturation": 0.00035,
+        "cinnabar": 0.01915,
+        "fringe": 0.0,
+        "dirty_edge": 0.00087,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Elite/Attack.png",
+      "size": [
+        1536,
+        384
+      ],
+      "opaque_pixels": 159573,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00368,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Elite/Die.png",
+      "size": [
+        1536,
+        384
+      ],
+      "opaque_pixels": 164323,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 2e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.00164,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Elite/Hurt.png",
+      "size": [
+        768,
+        384
+      ],
+      "opaque_pixels": 80154,
+      "metrics": {
+        "out_of_palette": 0.0001,
+        "high_saturation": 1e-05,
+        "cinnabar": 0.00091,
+        "fringe": 0.0,
+        "dirty_edge": 0.00107,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Elite/Idle.png",
+      "size": [
+        1536,
+        384
+      ],
+      "opaque_pixels": 145360,
+      "metrics": {
+        "out_of_palette": 1e-05,
+        "high_saturation": 0.0,
+        "cinnabar": 9e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.00098,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Grunt/Attack.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 62103,
+      "metrics": {
+        "out_of_palette": 3e-05,
+        "high_saturation": 2e-05,
+        "cinnabar": 0.00023,
+        "fringe": 0.0,
+        "dirty_edge": 0.00088,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Grunt/Die.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 63314,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 9e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.001,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Grunt/Hurt.png",
+      "size": [
+        512,
+        256
+      ],
+      "opaque_pixels": 31372,
+      "metrics": {
+        "out_of_palette": 3e-05,
+        "high_saturation": 3e-05,
+        "cinnabar": 0.00398,
+        "fringe": 0.0,
+        "dirty_edge": 0.00059,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Grunt/Idle.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 54804,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00059,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Enemies/Grunt/Walk.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 50168,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00088,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Attack.png",
+      "size": [
+        1536,
+        256
+      ],
+      "opaque_pixels": 82530,
+      "metrics": {
+        "out_of_palette": 4e-05,
+        "high_saturation": 0.0,
+        "cinnabar": 0.00053,
+        "fringe": 0.0,
+        "dirty_edge": 0.00117,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Dash.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 56112,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 7e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.00114,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Die.png",
+      "size": [
+        1536,
+        256
+      ],
+      "opaque_pixels": 72437,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00455,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/HeavyAttack.png",
+      "size": [
+        1536,
+        256
+      ],
+      "opaque_pixels": 87793,
+      "metrics": {
+        "out_of_palette": 0.00013,
+        "high_saturation": 1e-05,
+        "cinnabar": 0.00421,
+        "fringe": 0.0,
+        "dirty_edge": 0.00063,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Hurt.png",
+      "size": [
+        512,
+        256
+      ],
+      "opaque_pixels": 28569,
+      "metrics": {
+        "out_of_palette": 4e-05,
+        "high_saturation": 0.0,
+        "cinnabar": 0.00235,
+        "fringe": 0.0,
+        "dirty_edge": 0.00076,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Idle.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 51782,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00053,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Parry.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 54049,
+      "metrics": {
+        "out_of_palette": 4e-05,
+        "high_saturation": 2e-05,
+        "cinnabar": 0.001,
+        "fringe": 0.0,
+        "dirty_edge": 0.00104,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/ParrySuccess.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 59346,
+      "metrics": {
+        "out_of_palette": 3e-05,
+        "high_saturation": 2e-05,
+        "cinnabar": 0.00032,
+        "fringe": 0.0,
+        "dirty_edge": 0.00193,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/CombatArt/Player/Run.png",
+      "size": [
+        1536,
+        256
+      ],
+      "opaque_pixels": 82584,
+      "metrics": {
+        "out_of_palette": 1e-05,
+        "high_saturation": 0.0,
+        "cinnabar": 0.00025,
+        "fringe": 0.0,
+        "dirty_edge": 0.00069,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Characters/Player.png",
+      "size": [
+        256,
+        256
+      ],
+      "opaque_pixels": 12561,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0004,
+        "fringe": 0.0,
+        "dirty_edge": 0.00033,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Characters/TitleCharacter.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "opaque_pixels": 4194304,
+      "metrics": {
+        "out_of_palette": 9e-05,
+        "high_saturation": 6e-05,
+        "cinnabar": 0.0062,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.0004
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Enemies/Archer.png",
+      "size": [
+        256,
+        256
+      ],
+      "opaque_pixels": 14298,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.00629,
+        "fringe": 0.0,
+        "dirty_edge": 0.00057,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Enemies/Boss.png",
+      "size": [
+        384,
+        384
+      ],
+      "opaque_pixels": 70616,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.01975,
+        "fringe": 0.0,
+        "dirty_edge": 0.00014,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Enemies/Elite.png",
+      "size": [
+        384,
+        384
+      ],
+      "opaque_pixels": 34963,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.0006,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Enemies/Grunt.png",
+      "size": [
+        256,
+        256
+      ],
+      "opaque_pixels": 12381,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.00065,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/Arrow.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 119,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.04202,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/ArrowDeflected.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 570,
+      "metrics": {
+        "out_of_palette": 0.00175,
+        "high_saturation": 0.0,
+        "cinnabar": 0.02982,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/ExpCrystal.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 1724,
+      "metrics": {
+        "out_of_palette": 0.00174,
+        "high_saturation": 0.00058,
+        "cinnabar": 0.05742,
+        "fringe": 0.0,
+        "dirty_edge": 0.00139,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "warn",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "警告",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/InkBolt.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 273,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.00366,
+        "fringe": 0.0,
+        "dirty_edge": 0.00273,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/InkSlash.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 300,
+      "metrics": {
+        "out_of_palette": 0.00333,
+        "high_saturation": 0.00333,
+        "cinnabar": 0.00333,
+        "fringe": 0.0,
+        "dirty_edge": 0.00556,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/InkStrike.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 157,
+      "metrics": {
+        "out_of_palette": 0.00637,
+        "high_saturation": 0.00637,
+        "cinnabar": 0.01911,
+        "fringe": 0.0,
+        "dirty_edge": 0.00193,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Items/InkSwirl.png",
+      "size": [
+        64,
+        64
+      ],
+      "opaque_pixels": 726,
+      "metrics": {
+        "out_of_palette": 0.00138,
+        "high_saturation": 0.0,
+        "cinnabar": 0.02204,
+        "fringe": 0.0,
+        "dirty_edge": 0.0039,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/BG_FarMountains.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 262144,
+      "metrics": {
+        "out_of_palette": 0.00018,
+        "high_saturation": 0.00014,
+        "cinnabar": 0.00151,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00331
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/BG_MidForest.png",
+      "size": [
+        1024,
+        256
+      ],
+      "opaque_pixels": 262144,
+      "metrics": {
+        "out_of_palette": 2e-05,
+        "high_saturation": 1e-05,
+        "cinnabar": 3e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.01403
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "warn"
+      },
+      "verdict": "警告",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/BG_NearGround.png",
+      "size": [
+        1024,
+        128
+      ],
+      "opaque_pixels": 131072,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00463
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/BG_SkyGradient.png",
+      "size": [
+        1024,
+        512
+      ],
+      "opaque_pixels": 524288,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.0
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/GroundTiles.png",
+      "size": [
+        256,
+        64
+      ],
+      "opaque_pixels": 16384,
+      "metrics": {
+        "out_of_palette": 0.0,
+        "high_saturation": 0.0,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00909
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "warn"
+      },
+      "verdict": "警告",
+      "frames": []
+    },
+    {
+      "path": "Assets/Resources/Sprites/Environment/WallTiles.png",
+      "size": [
+        256,
+        64
+      ],
+      "opaque_pixels": 16384,
+      "metrics": {
+        "out_of_palette": 0.00079,
+        "high_saturation": 0.00073,
+        "cinnabar": 0.02924,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00604
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    }
+  ],
+  "groups": [
+    {
+      "name": "Archer",
+      "frames": 5,
+      "metrics": {
+        "line_width_cv": 0.07568,
+        "size_cv": 0.0
+      },
+      "levels": {
+        "line_width_cv": "pass",
+        "size_cv": "pass"
+      },
+      "verdict": "通过"
+    },
+    {
+      "name": "Boss",
+      "frames": 5,
+      "metrics": {
+        "line_width_cv": 0.16013,
+        "size_cv": 0.0
+      },
+      "levels": {
+        "line_width_cv": "pass",
+        "size_cv": "pass"
+      },
+      "verdict": "通过"
+    },
+    {
+      "name": "Elite",
+      "frames": 5,
+      "metrics": {
+        "line_width_cv": 0.08591,
+        "size_cv": 0.0
+      },
+      "levels": {
+        "line_width_cv": "pass",
+        "size_cv": "pass"
+      },
+      "verdict": "通过"
+    },
+    {
+      "name": "Grunt",
+      "frames": 6,
+      "metrics": {
+        "line_width_cv": 0.17301,
+        "size_cv": 0.0
+      },
+      "levels": {
+        "line_width_cv": "pass",
+        "size_cv": "pass"
+      },
+      "verdict": "通过"
+    },
+    {
+      "name": "Player",
+      "frames": 10,
+      "metrics": {
+        "line_width_cv": 0.23533,
+        "size_cv": 0.0
+      },
+      "levels": {
+        "line_width_cv": "pass",
+        "size_cv": "pass"
+      },
+      "verdict": "通过"
+    }
+  ],
+  "summary": {
+    "pass": 42,
+    "warn": 3,
+    "fail": 0,
+    "verdict": "警告"
+  }
+}

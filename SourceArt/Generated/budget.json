@@ -149,6 +149,367 @@
     }
   ],
   "notes": [
-    "2026-12-05 \u7528\u6237\u6279\u51c6 AI \u7f8e\u672f\u9884\u7b97\u63d0\u9ad8\u5230 60 \u7f8e\u5143\uff1b\u9884\u7559\u4e3a\u6bcf\u6b21\u8bf7\u6c42 1 \u7f8e\u5143\u7684\u4fdd\u5b88\u4f30\u8ba1\uff0c\u5931\u8d25\u8bf7\u6c42\u540c\u6837\u5360\u7528\u9884\u7559\u3002"
-  ]
+    "2026-12-05 用户批准 AI 美术预算提高到 60 美元；预留为每次请求 1 美元的保守估计，失败请求同样占用预留。"
+  ],
+  "redraw": {
+    "hard_limit_usd": "60.00",
+    "max_calls": 250,
+    "prices_usd": {
+      "low": "0.03",
+      "medium": "0.08",
+      "high": "0.25"
+    },
+    "reservations": [
+      {
+        "operation_id": "edit-probe-20261205190358-144301400",
+        "quality": "low",
+        "estimate_usd": "0.03"
+      },
+      {
+        "operation_id": "player-idle-20261205190859-487587300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "player-run-20261205191050-216882900",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-attack-20261205191154-592302300",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-heavyattack-20261205191257-975646600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-dash-20261205191415-179587600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-hurt-20261205191456-766734600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-die-20261205191540-861677800",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-parry-20261205191656-807581600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-parrysuccess-20261205191806-647439600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-static-20261205191946-937833200",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "player-die-20261205192057-808548600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-idle-20261205192215-086126300",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-attack-20261205192222-758150600",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-hurt-20261205192418-431427200",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-die-20261205192455-296746200",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-static-20261205192603-261332100",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-idle-20261205192714-382564300",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-attack-20261205192835-646012700",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-idle-20261205193350-506642500",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-attack-20261205193513-917496900",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-hurt-20261205193626-222045300",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "boss-die-20261205193712-866792800",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "grunt-idle-20261205194423-991585500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "grunt-walk-20261205194502-183216500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "grunt-attack-20261205194551-130485000",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "grunt-hurt-20261205194643-140277800",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "grunt-die-20261205194716-913171500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "grunt-static-20261205194813-133037500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-idle-20261205194845-168790200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-attack-20261205194945-823527300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-hurt-20261205195033-806752300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-die-20261205195127-377712000",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-static-20261205195213-400621200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-idle-20261205195253-590263000",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-attack-20261205195350-195947400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-hurt-20261205195422-239104600",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-die-20261205195533-844935200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-static-20261205195634-513621600",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-idle-20261205195803-703113300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-attack-20261205195854-450471400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-hurt-20261205200012-239163400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-die-20261205200049-551265500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "elite-attack-20261205200141-891512800",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "archer-attack-20261205200300-532706500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "title-20261205200356-258711900",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "item-arrow-20261205200625-118096400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-arrow-deflected-20261205200650-746514600",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-exp-crystal-20261205200741-402061200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-bolt-20261205200811-210792500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-swirl-20261205200833-816834400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-strike-20261205200858-176103300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-slash-20261205200925-264186300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-far-20261205200947-577337300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-mid-20261205201052-877192200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-near-20261205201140-668245400",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-sky-20261205201229-786458200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-ground-20261205201331-669125500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-wall-20261205201414-863410500",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "title-20261205201647-462686100",
+        "quality": "high",
+        "estimate_usd": "0.25"
+      },
+      {
+        "operation_id": "item-arrow-20261205201946-795167200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-arrow-deflected-20261205202028-009522000",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-exp-crystal-20261205202056-681242300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-bolt-20261205202132-453151900",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-swirl-20261205202214-925674000",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-strike-20261205202252-776590800",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "item-ink-slash-20261205202320-305128900",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-sky-20261205202350-452581300",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-ground-20261205202505-284044200",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      },
+      {
+        "operation_id": "env-wall-20261205202556-084742600",
+        "quality": "medium",
+        "estimate_usd": "0.08"
+      }
+    ]
+  }
 }

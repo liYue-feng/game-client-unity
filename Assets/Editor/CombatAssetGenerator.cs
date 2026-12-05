@@ -86,12 +86,12 @@ namespace Game.Editor
         public static void GenerateAll()
         {
             var createdSpritePaths = new List<string>();
-            if (WriteIfMissing(ArcherAssetPath, GenerateEnemyPng("Archer", 64, 64, ArcherPalette, 4101)))
+            if (WriteIfMissing(ArcherAssetPath, GenerateEnemyPng("Archer", CombatArtMetrics.NormalCell, CombatArtMetrics.NormalCell, ArcherPalette, 4101)))
             {
                 createdSpritePaths.Add(ArcherAssetPath);
             }
 
-            if (WriteIfMissing(EliteAssetPath, GenerateEnemyPng("Elite", 96, 96, ElitePalette, 4201)))
+            if (WriteIfMissing(EliteAssetPath, GenerateEnemyPng("Elite", CombatArtMetrics.LargeCell, CombatArtMetrics.LargeCell, ElitePalette, 4201)))
             {
                 createdSpritePaths.Add(EliteAssetPath);
             }
@@ -521,10 +521,28 @@ namespace Game.Editor
                 throw new InvalidOperationException($"TextureImporter not found for generated sprite: {assetPath}");
             }
 
+            var bytes = File.ReadAllBytes(assetPath);
+            var probe = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            int width;
+            try
+            {
+                if (!probe.LoadImage(bytes))
+                {
+                    throw new InvalidOperationException($"PNG load failed: {assetPath}");
+                }
+
+                width = probe.width;
+            }
+            finally
+            {
+                Object.DestroyImmediate(probe);
+            }
+
+            bool large = assetPath.Contains("Elite");
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = 64f;
-            importer.filterMode = FilterMode.Bilinear;
+            importer.spritePixelsPerUnit = CombatArtMetrics.PixelsPerUnitForCell(width, large);
+            importer.filterMode = CombatArtMetrics.SpriteFilter;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
@@ -540,10 +558,12 @@ namespace Game.Editor
                     $"Sprite failed Resources.Load<Sprite>: {resourcePath} ({assetPath})");
             }
 
-            if (!Mathf.Approximately(sprite.pixelsPerUnit, 64f))
+            bool large = assetPath.Contains("Elite");
+            float expected = CombatArtMetrics.PixelsPerUnitForCell(sprite.texture.width, large);
+            if (!Mathf.Approximately(sprite.pixelsPerUnit, expected))
             {
                 throw new InvalidOperationException(
-                    $"Sprite must use 64 PPU: {resourcePath} ({assetPath}), actual={sprite.pixelsPerUnit}");
+                    $"Sprite PPU mismatch: {resourcePath} ({assetPath}), expected={expected}, actual={sprite.pixelsPerUnit}");
             }
         }
     }

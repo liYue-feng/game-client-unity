@@ -1,0 +1,115 @@
+{
+  "files": [
+    {
+      "path": "AiRes/Q版水墨墨色幽灵.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "opaque_pixels": 4194304,
+      "metrics": {
+        "out_of_palette": 0.05294,
+        "high_saturation": 0.00196,
+        "cinnabar": 0.0,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00016
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    },
+    {
+      "path": "AiRes/Q版水墨武者对决.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "opaque_pixels": 4194304,
+      "metrics": {
+        "out_of_palette": 0.084,
+        "high_saturation": 0.03873,
+        "cinnabar": 0.00317,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.01476
+      },
+      "levels": {
+        "out_of_palette": "warn",
+        "high_saturation": "warn",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "warn"
+      },
+      "verdict": "警告",
+      "frames": []
+    },
+    {
+      "path": "AiRes/Q版水墨迷你僵尸.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "opaque_pixels": 4194304,
+      "metrics": {
+        "out_of_palette": 0.34564,
+        "high_saturation": 0.00252,
+        "cinnabar": 0.0006,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.0038
+      },
+      "levels": {
+        "out_of_palette": "fail",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "不通过",
+      "frames": []
+    },
+    {
+      "path": "AiRes/Q版水墨黑衣小剑客.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "opaque_pixels": 4194304,
+      "metrics": {
+        "out_of_palette": 0.00553,
+        "high_saturation": 0.0012,
+        "cinnabar": 1e-05,
+        "fringe": 0.0,
+        "dirty_edge": 0.0,
+        "highlight": 0.00341
+      },
+      "levels": {
+        "out_of_palette": "pass",
+        "high_saturation": "pass",
+        "cinnabar": "pass",
+        "fringe": "pass",
+        "dirty_edge": "pass",
+        "highlight": "pass"
+      },
+      "verdict": "通过",
+      "frames": []
+    }
+  ],
+  "groups": [],
+  "summary": {
+    "pass": 2,
+    "warn": 1,
+    "fail": 1,
+    "verdict": "不通过"
+  }
+}
