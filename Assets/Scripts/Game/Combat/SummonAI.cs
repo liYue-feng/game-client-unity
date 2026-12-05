@@ -270,7 +270,7 @@ public class SummonManager : MonoBehaviour
             if (_instance == null)
             {
                 var go = new GameObject("[SummonManager]");
-                DontDestroyOnLoad(go);
+                if (Application.isPlaying) DontDestroyOnLoad(go);
                 _instance = go.AddComponent<SummonManager>();
             }
             return _instance;
@@ -285,35 +285,67 @@ public class SummonManager : MonoBehaviour
     {
         if (_instance != null && _instance != this) { Destroy(gameObject); return; }
         _instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (Application.isPlaying) DontDestroyOnLoad(gameObject);
     }
 
-    /// <summary>根据背包初始化所有召唤物</summary>
+    /// <summary>根据背包初始化所有召唤物，并在局中获得新召唤时增量生成。</summary>
     public void InitializeForBattle(GameObject player)
     {
         _player = player;
         ClearAll();
 
-        for (int i = 0; i < Inventory.Instance.Count; i++)
-        {
-            var item = Inventory.Instance.Items[i];
-            if (item == null) continue;
+        var inventory = Inventory.Instance;
+        inventory.OnItemChanged -= HandleInventoryChanged;
+        inventory.OnItemChanged += HandleInventoryChanged;
 
-            switch (item.id)
-            {
-                case "summon_ink_spirit":
-                    SpawnInkSpirit(item.currentLevel);
-                    break;
-                case "summon_sword_spirit":
-                    SpawnSwordSpirit(item.currentLevel);
-                    break;
-                case "summon_ink_rain":
-                    // 墨雨不是持久召唤物，由Update驱动
-                    break;
-            }
+        for (int i = 0; i < inventory.Count; i++)
+        {
+            HandleInventoryChanged(i, inventory.Items[i]);
         }
 
         Debug.Log($"[SummonManager] 召唤物初始化完成: {_activeSummons.Count} 个");
+    }
+
+    void HandleInventoryChanged(int slot, PassiveItem item)
+    {
+        if (_player == null || item == null) return;
+
+        switch (item.id)
+        {
+            case "summon_ink_spirit":
+                UpsertSummon(SummonAI.SummonType.InkSpirit, item.currentLevel);
+                break;
+            case "summon_sword_spirit":
+                UpsertSummon(SummonAI.SummonType.SwordSpirit, item.currentLevel);
+                break;
+        }
+    }
+
+    void UpsertSummon(SummonAI.SummonType type, int level)
+    {
+        for (int i = _activeSummons.Count - 1; i >= 0; i--)
+        {
+            var existing = _activeSummons[i];
+            if (existing == null)
+            {
+                _activeSummons.RemoveAt(i);
+                continue;
+            }
+
+            var ai = existing.GetComponent<SummonAI>();
+            if (ai == null || ai.type != type) continue;
+            ApplySummonStats(ai, level);
+            return;
+        }
+
+        if (type == SummonAI.SummonType.InkSpirit)
+        {
+            SpawnInkSpirit(level);
+        }
+        else
+        {
+            SpawnSwordSpirit(level);
+        }
     }
 
     void SpawnInkSpirit(int level)
@@ -322,11 +354,9 @@ public class SummonManager : MonoBehaviour
         go.transform.position = _player.transform.position + Vector3.right;
         var ai = go.AddComponent<SummonAI>();
         ai.type = SummonAI.SummonType.InkSpirit;
-        ai.damage = 5 + level * 3;
-        ai.attackCooldown = Mathf.Max(0.3f, 0.8f - level * 0.1f);
         ai.orbitRadius = 1.5f;
         ai.summonColor = ShuiMoPalette.InkDeep;
-
+        ApplySummonStats(ai, level);
         _activeSummons.Add(go);
     }
 
@@ -336,13 +366,26 @@ public class SummonManager : MonoBehaviour
         go.transform.position = _player.transform.position + Vector3.up * 1.5f;
         var ai = go.AddComponent<SummonAI>();
         ai.type = SummonAI.SummonType.SwordSpirit;
+        ai.orbitRadius = 2f;
+        ai.summonColor = ShuiMoPalette.FlowerBlue;
+        ApplySummonStats(ai, level);
+        _activeSummons.Add(go);
+    }
+
+    static void ApplySummonStats(SummonAI ai, int level)
+    {
+        if (ai.type == SummonAI.SummonType.InkSpirit)
+        {
+            ai.damage = 5 + level * 3;
+            ai.attackCooldown = Mathf.Max(0.3f, 0.8f - level * 0.1f);
+            ai.gameObject.name = $"InkSpirit_Lv{level}";
+            return;
+        }
+
         ai.damage = 4 + level * 4;
         ai.attackCooldown = Mathf.Max(0.5f, 1.2f - level * 0.15f);
-        ai.orbitRadius = 2f;
         ai.orbitSpeed = 90f + level * 30f;
-        ai.summonColor = ShuiMoPalette.FlowerBlue;
-
-        _activeSummons.Add(go);
+        ai.gameObject.name = $"SwordSpirit_Lv{level}";
     }
 
     void Update()
@@ -469,6 +512,11 @@ public class SummonManager : MonoBehaviour
 
     void OnDestroy()
     {
+        if (Inventory.ExistingInstance != null)
+        {
+            Inventory.ExistingInstance.OnItemChanged -= HandleInventoryChanged;
+        }
+
         ClearAll();
     }
 }
