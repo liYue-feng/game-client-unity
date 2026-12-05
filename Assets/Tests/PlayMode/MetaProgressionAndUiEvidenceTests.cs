@@ -390,7 +390,12 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 var spawner = FindComponent("WaveSpawner");
                 Assert.That(GetProperty(spawner, "ActiveDungeonLevel"), Is.EqualTo(6));
-                Assert.That(GameObject.Find("InkBackdrop_far").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("bg2-far"));
+                var plate = GameObject.Find("BattlePlate").GetComponent<SpriteRenderer>();
+                Assert.That(plate.sprite.name, Is.EqualTo("plate-hud-ch2-final"));
+                var ground = GameObject.Find("Ground");
+                Assert.That(ground.GetComponent<SpriteRenderer>(), Is.Null);
+                Assert.That(ground.GetComponent<BoxCollider2D>(), Is.Not.Null);
+                Assert.That(Camera.main.WorldToViewportPoint(Vector3.zero).y, Is.EqualTo(0.274f).Within(0.002f));
                 yield return new WaitForSeconds(0.5f);
                 Assert.That(FindComponent("PaperDoll"), Is.Not.Null);
                 var hud = FindComponent("BattleHUD");

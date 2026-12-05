@@ -10,13 +10,12 @@ using UnityEngine.EventSystems;
 ///
 /// 创建内容：
 /// - 主相机（含屏幕震动 + 卡帧）
-/// - 地面平台（绿色矩形）
-/// - 玩家角色（蓝色矩形 + 全套组件）
-/// - 木桩敌人（红色矩形 + Hurtbox）
+/// - 宣纸与章节底图、不可见的地面碰撞体
+/// - 玩家和波次敌人
 /// </summary>
 public class BattleSceneSetup : MonoBehaviour
 {
-    private const float BattleCameraOrthographicSize = 4.45f;
+    private const float BattleCameraOrthographicSize = 2.5f;
 
     [Header("场景参数")]
     [Tooltip("地面宽度")]
@@ -89,7 +88,7 @@ public class BattleSceneSetup : MonoBehaviour
         BindBattleStyle();
         SummonManager.Instance.InitializeForBattle(_player);
         CreateWaveSpawner();
-        CreateChapterBackdrop(Camera.main, _waveSpawner.ActiveTheme == "rain_temple" ? 2 : 1);
+        _battleCameraRig.ConfigureBackdrop(_waveSpawner.ActiveTheme == "rain_temple" ? 2 : 1);
         AudioManager.Instance?.PlayBattleAmbience(_waveSpawner.ActiveTheme == "rain_temple" ? "ambient_rain" : "ambient_wind");
         CreateGameOverUI();
         CreateBattleRunController();
@@ -204,38 +203,12 @@ public class BattleSceneSetup : MonoBehaviour
         hitStopController.ConfigureBattleTimeController(_battleTimeController);
     }
 
-    private static void CreateChapterBackdrop(Camera camera, int chapter)
-    {
-        if (camera == null) return;
-        var layers = new[] { "far", "mid", "near" };
-        float height = camera.orthographicSize * 2f;
-        float width = height * camera.aspect;
-        for (int i = 0; i < layers.Length; i++)
-        {
-            var sprite = InkUiKitAssets.GetBackgroundLayer(chapter, layers[i]);
-            if (sprite == null) continue;
-            var layer = new GameObject("InkBackdrop_" + layers[i]);
-            layer.transform.SetParent(camera.transform, false);
-            layer.transform.localPosition = new Vector3(0f, 0f, 18f + i);
-            layer.transform.localScale = new Vector3(width / sprite.bounds.size.x, height / sprite.bounds.size.y, 1f);
-            var view = layer.AddComponent<SpriteRenderer>();
-            view.sprite = sprite;
-            view.sortingOrder = -30 + i;
-            view.color = new Color(1f, 1f, 1f, i == 0 ? 0.6f : 0.35f);
-        }
-    }
 
     /// <summary>创建地面平台</summary>
     private void CreateGround()
     {
         GameObject ground = new GameObject("Ground");
-        ground.transform.position = new Vector3(0f, -0.5f, 0f);
-
-        // 精灵
-        var sr = ground.AddComponent<SpriteRenderer>();
-        sr.sprite = AiSpriteLoader.InkGroundSprite((int)(groundWidth * 100), (int)(groundHeight * 100));
-        sr.drawMode = SpriteDrawMode.Sliced;
-        sr.size = new Vector2(groundWidth, groundHeight);
+        ground.transform.position = new Vector3(0f, -groundHeight * 0.5f, 0f);
 
         // 碰撞体
         var col = ground.AddComponent<BoxCollider2D>();

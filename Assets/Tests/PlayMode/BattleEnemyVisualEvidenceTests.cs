@@ -865,7 +865,7 @@ namespace Game.Tests.PlayMode
             Assert.That(ProjectedSpriteHeight(camera, boss.GetComponent<SpriteRenderer>()),
                 Is.GreaterThanOrEqualTo(24f));
 
-            var ground = GameObject.Find("Ground")?.GetComponent<SpriteRenderer>();
+            var ground = GameObject.Find("BattlePlate")?.GetComponent<SpriteRenderer>();
             Assert.That(ground, Is.Not.Null);
             Assert.That(GeometryUtility.TestPlanesAABB(
                 GeometryUtility.CalculateFrustumPlanes(camera), ground.bounds), Is.True);
