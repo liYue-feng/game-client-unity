@@ -10,6 +10,23 @@ from pathlib import Path
 
 INK_PALETTE = ((26, 25, 23), (46, 43, 40), (74, 70, 66), (138, 133, 126), (201, 195, 184))
 VERMILION = (184, 50, 42)
+WHITE_BACKGROUND_THRESHOLD = 252
+PAPER_TEXTURE = Path("SourceArt/Generated/VFX/paper-texture.png")
+
+
+def _is_white_background(red: int, green: int, blue: int) -> bool:
+    """识别接近白色的背景，同时保留清墨色板像素。"""
+    return min(red, green, blue) >= WHITE_BACKGROUND_THRESHOLD and max(red, green, blue) - min(red, green, blue) <= 2
+
+
+def _paper_texture(size: tuple[int, int]):
+    """读取统一宣纸纹理并按固定尺寸平铺。"""
+    from PIL import Image
+
+    if PAPER_TEXTURE.exists():
+        texture = Image.open(PAPER_TEXTURE).convert("RGB")
+        return texture.resize(size, Image.Resampling.BILINEAR)
+    return Image.new("RGB", size, (242, 236, 224))
 
 
 def generate(prompt: str, output: Path, quality: str, operation_id: str) -> None:
@@ -72,7 +89,7 @@ def remove_white_background(source: Path, destination: Path) -> dict:
     for y in range(image.height):
         for x in range(image.width):
             red, green, blue = pixels[x, y]
-            if min(red, green, blue) >= 248 and max(red, green, blue) - min(red, green, blue) <= 8:
+            if _is_white_background(red, green, blue):
                 result_pixels[x, y] = (0, 0, 0, 0)
                 continue
             alpha = 255 - min(red, green, blue)
@@ -80,8 +97,12 @@ def remove_white_background(source: Path, destination: Path) -> dict:
                 result_pixels[x, y] = (0, 0, 0, 0)
                 continue
             recovered = tuple(max(0, min(255, round(channel * 255 / alpha))) for channel in (red, green, blue))
-            palette = VERMILION if recovered[0] > recovered[1] * 1.35 and recovered[0] > recovered[2] * 1.35 else min(INK_PALETTE, key=lambda color: sum((recovered[i] - color[i]) ** 2 for i in range(3)))
-            ink = tuple((recovered[i] + palette[i]) // 2 for i in range(3))
+            if recovered[0] > recovered[1] * 1.35 and recovered[0] > recovered[2] * 1.35:
+                ink = VERMILION
+            else:
+                luminance = round(0.299 * recovered[0] + 0.587 * recovered[1] + 0.114 * recovered[2])
+                palette_luminance = (25, 43, 70, 134, 196)
+                ink = INK_PALETTE[min(range(len(palette_luminance)), key=lambda index: abs(luminance - palette_luminance[index]))]
             result_pixels[x, y] = (*ink, alpha)
             composed = tuple((ink[index] * alpha + paper[index] * (255 - alpha) + 127) // 255 for index in range(3))
             if composed[0] > paper[0] and composed[2] > paper[2] and composed[1] < paper[1]:
@@ -90,7 +111,7 @@ def remove_white_background(source: Path, destination: Path) -> dict:
                 magenta_count += 1
     destination.parent.mkdir(parents=True, exist_ok=True)
     output.save(destination)
-    composite = Image.new("RGBA", image.size, (*paper, 255))
+    composite = _paper_texture(image.size).convert("RGBA")
     composite.alpha_composite(output)
     composite_path = destination.with_name(destination.stem + "-paper-preview.png")
     composite.convert("RGB").save(composite_path)
@@ -105,8 +126,14 @@ def main() -> None:
     parser.add_argument("--operation-id", required=True)
     parser.add_argument("--white-source", type=Path)
     parser.add_argument("--alpha-output", type=Path)
+    parser.add_argument("--make-paper-texture", action="store_true")
     args = parser.parse_args()
-    if args.white_source and args.alpha_output:
+    if args.make_paper_texture:
+        from PIL import Image
+        PAPER_TEXTURE.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (256, 256), (242, 236, 224)).save(PAPER_TEXTURE)
+        print(PAPER_TEXTURE)
+    elif args.white_source and args.alpha_output:
         print(json.dumps(remove_white_background(args.white_source, args.alpha_output)))
     else:
         generate(args.prompt, args.output, args.quality, args.operation_id)

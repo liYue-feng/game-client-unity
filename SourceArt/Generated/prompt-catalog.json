@@ -318,7 +318,9 @@
       "target": "SourceArt/Generated/VFX/",
       "description": "轻击刀光弧，白底黑墨飞白笔触",
       "prompt": "1024x1024 2D game crescent slash brush stroke on pure white background, no text, no watermark",
-      "model": "Max JOJO relay / gpt-image-2"
+      "model": "Max JOJO relay / gpt-image-2",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
     },
     {
       "asset_id": "vfx-ripple",
@@ -326,7 +328,9 @@
       "target": "SourceArt/Generated/VFX/",
       "description": "朱红点缀墨晕扩散圆环",
       "prompt": "1024x1024 expressive circular Chinese ink wash ripple ring on pure white background, subtle vermilion accents, no paper grain, no text",
-      "model": "Max JOJO relay / gpt-image-2"
+      "model": "Max JOJO relay / gpt-image-2",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
     },
     {
       "asset_id": "vfx-splash-a",
@@ -334,7 +338,9 @@
       "target": "SourceArt/Generated/VFX/",
       "description": "命中泼墨变体 A",
       "prompt": "1024x1024 explosive black Chinese ink splash impact on pure white background, gray translucent edges, no text",
-      "model": "Max JOJO relay / gpt-image-2"
+      "model": "Max JOJO relay / gpt-image-2",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
     },
     {
       "asset_id": "vfx-drops",
@@ -342,7 +348,130 @@
       "target": "SourceArt/Generated/VFX/",
       "description": "墨滴碎点",
       "prompt": "1024x1024 isolated black ink droplets and dry brush flecks on pure white background, no text",
-      "model": "Max JOJO relay / gpt-image-2"
+      "model": "Max JOJO relay / gpt-image-2",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-slash-heavy",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/slash-heavy-white.png",
+      "description": "重击刀光弧",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "粗重浓墨新月刀光，笔触较轻击更厚，末端飞白，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-splash-b",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/splash-b-white.png",
+      "description": "命中泼墨变体 B",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "偏心浓墨团带方向性长笔触和稀疏墨滴，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-dash-trail",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/dash-trail-white.png",
+      "description": "冲刺残影墨痕",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "横向拖曳的断续飞白墨痕，少量墨点，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-parry-bloom",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/parry-bloom-white.png",
+      "description": "弹反成功墨花",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "不对称向外绽开的浓淡墨花和少量朱砂点，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-boss-telegraph-ring",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/boss-telegraph-ring-white.png",
+      "description": "Boss 预警墨圈",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "不规则警示圆环，黑墨主形，仅极少朱砂标记，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-swirl",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/swirl-white.png",
+      "description": "墨旋",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "具有提按变化的不对称旋转笔触，中心留白，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-bolt",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/bolt-white.png",
+      "description": "墨弹",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "紧凑墨团弹体带短促断续拖尾，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-enemy-death",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/enemy-death-white.png",
+      "description": "敌人死亡墨迹消散",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "由浓到淡向外消散的数片墨迹和墨点，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-level-up",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/level-up-white.png",
+      "description": "升级墨光",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "环绕向上舒展的淡墨笔触，不含发光高光，仅少量朱砂，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-xp-pickup",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/xp-pickup-white.png",
+      "description": "经验拾取墨点",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "数枚汇聚的清淡墨点与一片朱砂点睛，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
+    },
+    {
+      "asset_id": "vfx-boss-ground-wave",
+      "category": "vfx",
+      "target": "SourceArt/Generated/VFX/boss-ground-wave-white.png",
+      "description": "Boss 砸地墨浪",
+      "model": "Max JOJO relay / gpt-image-2",
+      "prompt": "贴地横向扩开的粗重墨浪，边缘飞白和飞散墨滴，纯白背景。",
+      "status": "pending: authorized Max JOJO endpoint TLS curl exit 35",
+      "background": "pure white RGB(255,255,255)",
+      "postprocess": "white un-multiply; fixed ink palette; shared paper texture"
     }
   ],
   "anchors": [

@@ -677,6 +677,81 @@
         "mipmap_enabled": false,
         "alpha_is_transparency": true
       }
+    },
+    {
+      "asset_id": "vfx-paper-texture",
+      "category": "vfx-review",
+      "target": "SourceArt/Generated/VFX/paper-texture.png",
+      "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
+      "model": "procedural fixed paper grain",
+      "sha256": "b96a206f695df6fd636c63da5db3b1d220298d2d17daf88c274b3660a346f06c",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-slash-light-alpha-paper-preview",
+      "category": "vfx-review",
+      "target": "SourceArt/Generated/VFX/ink-slash-light-alpha-paper-preview.png",
+      "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "3557f08817451d47e76cc1187be3e83be45416ad85b29f902d4e73a63e923dc2",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-ripple-alpha-paper-preview",
+      "category": "vfx-review",
+      "target": "SourceArt/Generated/VFX/ink-ripple-alpha-paper-preview.png",
+      "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "8de49ba007b4d7a9a50d28118d503aece67c84bc3fe69e3a4e5a60d8a79d4194",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-splash-a-paper-preview",
+      "category": "vfx-review",
+      "target": "SourceArt/Generated/VFX/ink-splash-a-paper-preview.png",
+      "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "7fae03dc04ff37cd60095e0559ea455537af29a97e88b9346f2ef83bd995314e",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
+    },
+    {
+      "asset_id": "vfx-ink-drops-alpha-paper-preview",
+      "category": "vfx-review",
+      "target": "SourceArt/Generated/VFX/ink-drops-alpha-paper-preview.png",
+      "description": "统一宣纸纹理或白底反乘色板映射水墨特效",
+      "model": "Max JOJO relay / gpt-image-2",
+      "sha256": "479b54d17b0075ec09df7858cea6dc3563a31bd12309717d65014c01d15a1f9f",
+      "import": {
+        "texture_type": "Sprite",
+        "filter_mode": "Bilinear",
+        "wrap_mode": "Clamp",
+        "mipmap_enabled": false,
+        "alpha_is_transparency": true
+      }
     }
   ],
   "static_sprites": [

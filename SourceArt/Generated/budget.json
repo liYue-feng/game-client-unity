@@ -34,6 +34,18 @@
     {
       "operation_id": "codex-ink-vfx-drops",
       "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-vfx-slash-heavy",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-vfx-slash-heavy-retry",
+      "estimate_usd": "1.00"
+    },
+    {
+      "operation_id": "codex-vfx-slash-heavy-third",
+      "estimate_usd": "1.00"
     }
   ]
 }
