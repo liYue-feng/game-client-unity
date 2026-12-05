@@ -21,7 +21,7 @@ public class Boss : EnemyBase
     public int CurrentPhase { get; private set; } = 1;
     public event System.Action<int> OnPhaseChanged;
 
-    protected override void Awake()
+    protected override void ApplyArchetypeStats()
     {
         hp = 300;
         maxHp = 300;
@@ -31,7 +31,6 @@ public class Boss : EnemyBase
         chaseRange = 12f;
         telegraphDuration = 0.8f;
         attackDuration = 0.5f;
-        base.Awake();
     }
 
     protected override void ResetSubclassState()

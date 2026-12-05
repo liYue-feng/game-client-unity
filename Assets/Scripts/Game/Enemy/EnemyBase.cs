@@ -59,13 +59,19 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
     private Coroutine _attackRoutine;
     private Coroutine _deathFadeRoutine;
     private bool _baselineInitialized;
+    private bool _suppressDrops;
     private Color _baselineColor;
     private bool _baselineParryable;
     private Matrix4x4 _currentAttackLocalToWorld;
     private bool _hasCurrentAttackLocalToWorld;
 
+    protected virtual void ApplyArchetypeStats()
+    {
+    }
+
     protected virtual void Awake()
     {
+        ApplyArchetypeStats();
         _rb = GetComponent<Rigidbody2D>();
         _sprite = GetComponent<SpriteRenderer>();
         _hurtbox = GetComponent<Hurtbox>();
@@ -103,7 +109,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
             return;
         }
 
-        RecalculateStats();
+        ApplyArchetypeStats();
         hp = maxHp;
         _baselineColor = _sprite != null ? _sprite.color : Color.white;
         _baselineParryable = isCurrentAttackParryable;
@@ -143,6 +149,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         _decisionTimer = 0f;
         _distanceToPlayer = 0f;
         _facingDirection = 1;
+        _suppressDrops = false;
 
         if (_sprite != null)
         {
@@ -215,6 +222,11 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
             return;
         }
 
+        if (TryApplyArenaFailsafe())
+        {
+            return;
+        }
+
         if (_player != null)
         {
             _distanceToPlayer = Vector2.Distance(transform.position, _player.position);
@@ -271,6 +283,15 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         {
             ChangeState(EnemyState.Chase);
             return;
+        }
+
+        if (transform.position.x >= BattleArenaSafety.SoftEdgeX)
+        {
+            _facingDirection = -1;
+        }
+        else if (transform.position.x <= -BattleArenaSafety.SoftEdgeX)
+        {
+            _facingDirection = 1;
         }
 
         _rb.velocity = new Vector2(_facingDirection * moveSpeed * 0.5f, _rb.velocity.y);
@@ -555,7 +576,7 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
     private void ApplyHitImpulse(float knockbackDirX, float knockbackForce)
     {
         _rb.velocity = Vector2.zero;
-        _rb.AddForce(new Vector2(knockbackDirX * knockbackForce, 2f), ForceMode2D.Impulse);
+        _rb.AddForce(new Vector2(knockbackDirX * knockbackForce, 0.25f), ForceMode2D.Impulse);
     }
 
     public virtual void Stun(float duration = 1f)
@@ -589,12 +610,40 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         CombatEvents.InvokeEnemyDeath(gameObject);
         OnDeath?.Invoke(this);
         DropExpCrystal();
-        _deathFadeRoutine = StartCoroutine(DieFadeCoroutine());
+        DropInkPot();
+        if (isActiveAndEnabled && Application.isPlaying)
+        {
+            _deathFadeRoutine = StartCoroutine(DieFadeCoroutine());
+        }
+    }
+
+    public bool TryApplyArenaFailsafe()
+    {
+        if (IsDead || !BattleArenaSafety.IsOutside(transform.position))
+        {
+            return false;
+        }
+
+        KillFromFall();
+        return true;
+    }
+
+    public void KillFromFall()
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        _suppressDrops = true;
+        hp = 0;
+        OnHealthChanged?.Invoke(hp, maxHp);
+        Die();
     }
 
     protected virtual void DropExpCrystal()
     {
-        if (expValue <= 0)
+        if (_suppressDrops || expValue <= 0)
         {
             return;
         }
@@ -603,6 +652,18 @@ public abstract class EnemyBase : MonoBehaviour, IParryResponder
         crystalObject.transform.position = transform.position + Vector3.up * 0.5f;
         var crystal = crystalObject.AddComponent<ExpCrystal>();
         crystal.expValue = expValue;
+    }
+
+    protected virtual void DropInkPot()
+    {
+        if (_suppressDrops || UnityEngine.Random.value >= BattleArenaSafety.InkPotDropChance)
+        {
+            return;
+        }
+
+        var potObject = new GameObject("InkPot");
+        potObject.transform.position = transform.position + Vector3.up * 0.5f;
+        potObject.AddComponent<InkPotPickup>();
     }
 
     public virtual void ResetForPool()

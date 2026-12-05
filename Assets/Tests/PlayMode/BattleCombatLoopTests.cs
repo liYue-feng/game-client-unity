@@ -257,7 +257,7 @@ namespace Game.Tests.PlayMode
                 yield return new WaitForSecondsRealtime(0.2f);
                 Assert.That(Time.timeScale, Is.EqualTo(1f).Within(0.0001f));
                 yield return new WaitForSeconds(0.4f);
-                Assert.That(GetIntField(stats, "currentHp"), Is.EqualTo(hpAtCompletion),
+                Assert.That(GetIntField(stats, "currentHp"), Is.GreaterThanOrEqualTo(hpAtCompletion),
                     "Victory cancellation must prevent the remaining Elite combo hits after time resumes.");
             }
             finally
@@ -304,7 +304,7 @@ namespace Game.Tests.PlayMode
                     "B2_TASK4_QUALITY_RED_TERMINAL_PROJECTILE: terminal cancellation must destroy detached Archer projectiles.");
                 ReleaseBattleResultTime(run, timeController);
                 yield return new WaitForSeconds(0.8f);
-                Assert.That(GetIntField(stats, "currentHp"), Is.EqualTo(hpAtCompletion),
+                Assert.That(GetIntField(stats, "currentHp"), Is.GreaterThanOrEqualTo(hpAtCompletion),
                     "A cancelled Archer projectile must not resume damage after BattleResult time is released.");
                 var ownedProjectiles = (IEnumerable)GetInheritedFieldValue(archer, "_ownedProjectiles");
                 Assert.That(ownedProjectiles.Cast<object>(), Is.Empty,
@@ -1703,7 +1703,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(damageCallbacks, Is.Zero,
                     "Cancelled combo strikes must not emit later player-damage callbacks.");
 
-                elite.transform.position = new Vector3(100f, 100f, 0f);
+                elite.transform.position = new Vector3(12f, 1f, 0f);
                 (elite as Behaviour).enabled = true;
                 yield return WaitForEnemyToLeaveState(elite, "Stunned", 240);
                 yield return WaitForPlayerIdle(stateMachine);

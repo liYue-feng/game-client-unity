@@ -13,7 +13,7 @@ public class Archer : EnemyBase
     private float _shootCooldownTimer;
     private readonly HashSet<Projectile> _ownedProjectiles = new HashSet<Projectile>();
 
-    protected override void Awake()
+    protected override void ApplyArchetypeStats()
     {
         hp = 20;
         maxHp = 20;
@@ -24,7 +24,6 @@ public class Archer : EnemyBase
         telegraphDuration = 0.6f;
         attackDuration = 0.2f;
         isCurrentAttackParryable = true;
-        base.Awake();
     }
 
     protected override void Update()
@@ -50,6 +49,12 @@ public class Archer : EnemyBase
         if (distance < preferredDistance - 1f)
         {
             var direction = _player.position.x > transform.position.x ? -1f : 1f;
+            float nextX = transform.position.x + direction * 0.35f;
+            if (nextX > BattleArenaSafety.SoftEdgeX || nextX < -BattleArenaSafety.SoftEdgeX)
+            {
+                direction = 0f;
+            }
+
             _rb.velocity = new Vector2(direction * moveSpeed, _rb.velocity.y);
         }
         else if (distance <= attackRange && _shootCooldownTimer <= 0f)

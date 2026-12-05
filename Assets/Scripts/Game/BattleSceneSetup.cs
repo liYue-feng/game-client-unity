@@ -219,6 +219,21 @@ public class BattleSceneSetup : MonoBehaviour
 
         // 设置层级为 Ground
         ground.layer = LayerMask.NameToLayer("Default");
+        CreateBoundaryWall("ArenaWallLeft", -groundWidth * 0.5f);
+        CreateBoundaryWall("ArenaWallRight", groundWidth * 0.5f);
+    }
+
+    private static void CreateBoundaryWall(string name, float innerX)
+    {
+        const float thickness = 0.5f;
+        const float height = 24f;
+        float centerX = innerX < 0f ? innerX - thickness * 0.5f : innerX + thickness * 0.5f;
+        var wall = new GameObject(name);
+        wall.transform.position = new Vector3(centerX, 11f, 0f);
+        var col = wall.AddComponent<BoxCollider2D>();
+        col.size = new Vector2(thickness, height);
+        var rb = wall.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Static;
     }
 
     /// <summary>创建玩家角色</summary>
@@ -250,6 +265,7 @@ public class BattleSceneSetup : MonoBehaviour
         _player.AddComponent<InputMediator>();
         _player.AddComponent<PlayerInputBridge>();
         var controller = _player.AddComponent<PlayerController>();
+        controller.rescuePoint = playerSpawnPos;
 
         // 受击判定
         var hurtbox = _player.AddComponent<Hurtbox>();
@@ -263,6 +279,7 @@ public class BattleSceneSetup : MonoBehaviour
         var hitboxCol = hitboxObj.AddComponent<BoxCollider2D>();
         var hitbox = hitboxObj.AddComponent<Hitbox>();
         hitbox.damage = 10;
+        hitbox.knockbackForce = 1.2f;
         hitbox.owner = _player;
         hitbox.autoDisableTime = 0f;
         hitboxCol.isTrigger = true;
@@ -320,6 +337,7 @@ public class BattleSceneSetup : MonoBehaviour
 
         // 配置波次（代码配置，无需场景文件）
         ConfigureWaves();
+        _waveSpawner.OnWaveCleared += HandleWaveCleared;
 
         var arenaBounds = new BattleArenaBounds(-groundWidth * 0.5f, groundWidth * 0.5f);
         var battleCamera = Camera.main;
@@ -378,66 +396,23 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void ConfigureWaves()
     {
-        var waves = new EnemySpawnGroup[10];
+        _waveSpawner.waves = BattleWaveCatalog.CreateDefaultCampaign();
+    }
 
-        // 简单的递增波次
-        for (int w = 0; w < waves.Length; w++)
+    private void HandleWaveCleared(int waveIndex)
+    {
+        if (_player == null)
         {
-            var wave = new EnemySpawnGroup();
-            wave.spawnDelay = Mathf.Max(0.3f, 0.8f - w * 0.05f);
-
-            int gruntCount = 3 + w * 2;
-            int archerCount = w >= 2 ? w : 0;
-            int eliteCount = w >= 5 ? (w - 4) : 0;
-            int bossCount = (w + 1) % 5 == 0 ? 1 : 0;
-
-            var entries = new System.Collections.Generic.List<EnemySpawnEntry>();
-            ArenaSpawnSide NextSide() => ((w + entries.Count) & 1) == 0
-                ? ArenaSpawnSide.Right
-                : ArenaSpawnSide.Left;
-
-            if (gruntCount > 0)
-            {
-                entries.Add(new EnemySpawnEntry
-                {
-                    enemyType = "grunt",
-                    count = gruntCount,
-                    preferredSide = NextSide()
-                });
-            }
-            if (archerCount > 0)
-            {
-                entries.Add(new EnemySpawnEntry
-                {
-                    enemyType = "archer",
-                    count = archerCount,
-                    preferredSide = NextSide()
-                });
-            }
-            if (eliteCount > 0)
-            {
-                entries.Add(new EnemySpawnEntry
-                {
-                    enemyType = "elite",
-                    count = eliteCount,
-                    preferredSide = NextSide()
-                });
-            }
-            if (bossCount > 0)
-            {
-                entries.Add(new EnemySpawnEntry
-                {
-                    enemyType = "boss",
-                    count = bossCount,
-                    preferredSide = NextSide()
-                });
-            }
-
-            wave.enemies = entries.ToArray();
-            waves[w] = wave;
+            return;
         }
 
-        _waveSpawner.waves = waves;
+        var stats = _player.GetComponent<CharacterStats>();
+        if (stats == null || stats.IsDead)
+        {
+            return;
+        }
+
+        stats.Heal(BattleArenaSafety.WaveHealAmount(stats.maxHp));
     }
 
     /// <summary>设置全局特效监听</summary>
@@ -594,6 +569,11 @@ public class BattleSceneSetup : MonoBehaviour
 
     private void UnsubscribeSceneListeners()
     {
+        if (_waveSpawner != null)
+        {
+            _waveSpawner.OnWaveCleared -= HandleWaveCleared;
+        }
+
         if (_combatEventsSubscribed)
         {
             CombatEvents.OnPlayerDeath -= HandlePlayerDeath;
