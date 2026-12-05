@@ -6,9 +6,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from collections import Counter
 
-from PIL import Image
+from PIL import Image, ImageDraw
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,13 +22,17 @@ SOFT_TRANSPARENT = {name for name in ("vig1-1", "vig1-2", "vig1-3", "vig1-4", "v
 
 
 def unpremultiply_white(source: Image.Image) -> Image.Image:
-    """用白底反乘公式提取连续 alpha，并还原透明像素颜色。"""
+    """从白底图提取 alpha，并按白底反乘公式恢复前景颜色。"""
     data = np.asarray(source.convert("RGB"), dtype=np.float32)
     alpha = 1.0 - np.min(data, axis=2) / 255.0
     alpha = np.clip(alpha, 0.0, 1.0)
     denominator = np.maximum(alpha[..., None], 1.0 / 255.0)
     color = np.clip(np.rint((data - 255.0 * (1.0 - alpha[..., None])) / denominator), 0, 255).astype(np.uint8)
-    rgba = np.dstack((color, np.rint(alpha * 255.0).astype(np.uint8)))
+    color[alpha <= 0.0] = 0
+    alpha_out = np.rint(alpha * 255.0).astype(np.uint8)
+    black_ink = np.max(data, axis=2) <= 12.0
+    alpha_out[black_ink] = np.maximum(alpha_out[black_ink], 235)
+    rgba = np.dstack((color, alpha_out))
     return Image.fromarray(rgba, "RGBA")
 
 
@@ -39,7 +42,12 @@ def process(source: Path, target: Path, asset_id: str) -> None:
     image = unpremultiply_white(original)
     if asset_id in MAPS:
         paper = Image.new("RGBA", image.size, (*PAPER, 255))
-        paper.alpha_composite(image)
+        source_rgb = np.asarray(original, dtype=np.float32)
+        base = np.asarray(PAPER, dtype=np.float32).reshape(1, 1, 3)
+        alpha = np.asarray(image.getchannel("A"), dtype=np.float32)[..., None] / 255.0
+        multiply = base * ((1.0 - alpha) + alpha * source_rgb / 255.0)
+        rgb = np.clip(np.rint(multiply), 0, 255).astype(np.uint8)
+        paper = Image.fromarray(np.dstack((rgb, np.full(alpha.shape[:2], 255, dtype=np.uint8))), "RGBA")
         image = paper
     elif asset_id in SCENES or asset_id in SOFT_TRANSPARENT:
         pass
@@ -48,9 +56,10 @@ def process(source: Path, target: Path, asset_id: str) -> None:
         alpha = data[..., 3]
         opaque = alpha > 0
         is_red = asset_id in {"btn-vermilion", "bar-hp", "seal-square", "seal-round", "seal-oval"}
-        colors = np.asarray(original, dtype=np.uint8).astype(np.int16)
-        red_mask = (colors[..., 0] - np.max(colors[..., 1:], axis=2) > 18) if is_red else np.zeros(alpha.shape, dtype=bool)
-        opaque &= (255 - np.max(colors, axis=2)) > 4
+        colors = data[..., :3].astype(np.int16)
+        black_ink = opaque & (np.max(colors, axis=2) <= 12)
+        colors[black_ink] = np.asarray(PALETTE[0], dtype=np.int16)
+        red_mask = opaque & (colors[..., 0] - np.max(colors[..., 1:], axis=2) > 18) if is_red else np.zeros(alpha.shape, dtype=bool)
         palette = np.asarray(PALETTE, dtype=np.int16)
         distances = ((colors[..., None, :] - palette[None, None, :, :]) ** 2).sum(axis=-1)
         mapped = palette[distances.argmin(axis=-1)].astype(np.uint8)
@@ -80,10 +89,42 @@ def color_lint(image_path: Path) -> float:
 def create_paper_tile(target: Path, size: int = 512) -> None:
     """生成可平铺的不透明宣纸底图，颜色接近规范宣纸色。"""
     rng = np.random.default_rng(20261205)
-    grain = rng.normal(0.0, 1.1, (size, size, 1))
+    grain = rng.normal(0.0, 0.7, (size, size, 1))
     base = np.asarray(PAPER, dtype=np.float32).reshape(1, 1, 3)
     pixels = np.clip(np.rint(base + grain), 0, 255).astype(np.uint8)
+    pixels[:, -1, :] = pixels[:, 0, :]
+    pixels[-1, :, :] = pixels[0, :, :]
     Image.fromarray(pixels, "RGB").save(target)
+
+
+def create_review_boards(assets: list[dict[str, str]]) -> None:
+    """将每类处理结果合成在宣纸底色上，生成目检对照板。"""
+    review_groups = {
+        "uikit-backgrounds": sorted(SCENES),
+        "uikit-maps": sorted(MAPS),
+        "uikit-vignettes": sorted(SOFT_TRANSPARENT - {"char-2b-elite", "char-3b-paper"}),
+        "uikit-characters": ["char-2b-elite", "char-3b-paper"],
+        "uikit-ui": [item["asset_id"] for item in assets if item["asset_id"] not in (SCENES | MAPS | SOFT_TRANSPARENT)],
+    }
+    paths = {item["asset_id"]: ROOT / item["path"] for item in assets}
+    review = ROOT / "SourceArt" / "Review"
+    review.mkdir(parents=True, exist_ok=True)
+    for board_name, asset_ids in review_groups.items():
+        cards = []
+        for asset_id in asset_ids:
+            with Image.open(paths[asset_id]) as source:
+                thumbnail = source.convert("RGBA")
+                thumbnail.thumbnail((220, 130))
+                card = Image.new("RGBA", (240, 165), (*PAPER, 255))
+                card.alpha_composite(thumbnail, ((240 - thumbnail.width) // 2, 5))
+                ImageDraw.Draw(card).text((6, 140), asset_id, fill=PALETTE[0])
+                cards.append(card.convert("RGB"))
+        columns = 4
+        rows = (len(cards) + columns - 1) // columns
+        sheet = Image.new("RGB", (columns * 240, rows * 165), (230, 221, 203))
+        for index, card in enumerate(cards):
+            sheet.paste(card, ((index % columns) * 240, (index // columns) * 165))
+        sheet.save(review / f"{board_name}.png")
 
 
 def main() -> None:
@@ -94,7 +135,6 @@ def main() -> None:
     manifest_path = ROOT / "SourceArt" / "Generated" / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     source_root = ROOT / "SourceArt"
-    raw_root = Path(r"F:\ui-concepts\uikit-raw")
     raw_root = Path(r"F:\ui-concepts\uikit-raw")
     catalog_path = ROOT / "SourceArt" / "Generated" / "prompt-catalog.json"
     jobs_path = Path(r"F:\ui-concepts\uikit-jobs.json")
@@ -114,8 +154,9 @@ def main() -> None:
         process(src, out, name)
         width, height = Image.open(out).size
         entry = {"asset_id": name, "path": out.relative_to(ROOT).as_posix(), "model": "Max JOJO relay / gpt-image-2，由协调方生成", "prompt": job["prompt"], "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "size": f"{width}x{height}", "border_lrtb": borders.get(name, [0,0,0,0])}
-        if name not in SCENES and name not in (MAPS | SOFT_TRANSPARENT):
+        if name in MAPS or name in SOFT_TRANSPARENT:
             entry["color_lint_ratio"] = round(color_lint(out), 5)
+            entry["color_lint_severity"] = "warning_only"
         entries.append(entry)
     manifest["uikit_assets"] = entries
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -123,6 +164,7 @@ def main() -> None:
     catalog["uikit_assets"] = [{"asset_id": e["asset_id"], "prompt": e["prompt"], "model": e["model"], "path": e["path"], "sha256": e["sha256"], "size": e["size"], "border_lrtb": e["border_lrtb"]} for e in entries]
     catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
     create_paper_tile(source_root / "Backgrounds" / "paper-tile.png")
+    create_review_boards(entries)
 
 
 if __name__ == "__main__":

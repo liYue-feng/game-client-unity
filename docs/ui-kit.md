@@ -1,6 +1,6 @@
 # UI 素材包导入说明
 
-本包图片以协调方提供的 48 张 Max JOJO relay / gpt-image-2 原图为来源。处理脚本以 `F:\ui-concepts\uikit-raw\` 为唯一输入，避免把已处理图误当原图。处理脚本 `tools/art/process_uikit.py` 对白底执行反乘式去背和规范色板映射。背景分层与小景使用白底反乘透明通道，不做色板硬映射；地图与透明墨层合成到不透明宣纸底图。宣纸平铺素材为 `SourceArt/Backgrounds/paper-tile.png`。UI 素材仅对非透明像素映射固定色板。原始图和提示词清单位于 `F:\ui-concepts\uikit-raw\` 与 `F:\ui-concepts\uikit-jobs.json`。
+本包图片以协调方提供的 48 张 Max JOJO relay / gpt-image-2 原图为来源。处理脚本以 `F:\ui-concepts\uikit-raw\` 为唯一输入，避免把已处理图误当原图。处理脚本 `tools/art/process_uikit.py` 按用途处理三类图。白底公式按 `alpha = 1 - min(R,G,B)/255` 计算，前景颜色按 alpha 反推。背景和小景不做色板硬映射或阈值裁切，保留连续 alpha 与原图颜色。地图墨层与宣纸底色按正片叠底公式合成，输出不透明图。UI 先反乘去白底，再仅对非透明像素映射规范色板，白色区域保持透明。宣纸平铺素材为 `SourceArt/Backgrounds/paper-tile.png`。UI 素材仅对非透明像素映射固定色板。原始图和提示词清单位于 `F:\ui-concepts\uikit-raw\` 与 `F:\ui-concepts\uikit-jobs.json`。
 
 ## Unity 通用导入
 
@@ -8,7 +8,7 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 ## UI 素材
 
-按钮对应 sheet-A 的主菜单和 HUD。浓墨主按钮两变体、朱砂主按钮、淡墨下划线两变体、按下墨晕分别为 `btn-ink-a/b`、`btn-vermilion`、`btn-sub-a/b`、`btn-press`，位于 `SourceArt/UIKit/buttons/`。按钮最终尺寸见 manifest。按钮的九宫格边界 L/R/T/B 逐项登记在 manifest 与 prompt-catalog 的 `border_lrtb` 字段。
+按钮对应 sheet-A 的主菜单和 HUD。浓墨主按钮两变体、朱砂主按钮、淡墨下划线两变体、按下墨晕分别为 `btn-ink-a/b`、`btn-vermilion`、`btn-sub-a/b`、`btn-press`，位于 `SourceArt/UIKit/buttons/`。按钮最终尺寸见 manifest。按钮的九宫格边界 L/R/T/B 逐项登记在 manifest 与 prompt-catalog 的 `border_lrtb` 字段。UI 白底透明度按白底反乘公式生成，未达到纯黑阈值的颜色仅用于色板映射，Alpha 保持不变。
 
 血条和气条位于 bars，分别用于战斗 HUD 的槽、生命、气与经验显示。四张最终尺寸见 manifest，九宫格边界逐项登记在 `border_lrtb`。
 
@@ -24,7 +24,7 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 六张背景分别位于 `SourceArt/Backgrounds/ch1/` 和 `ch2/`，far、mid、near 三层独立透明 PNG，按照远中近顺序叠放并以不同速度横向滚动。第 1 章为竹林瀑布，第 2 章为雨夜古寺。地图长卷位于 `SourceArt/Maps/`，十张节点小景位于 `vignettes/`。敌人重画素材位于 `SourceArt/Generated/Characters/`。
 
-背景层、小景和敌人重画图通过连续 alpha 保留柔和透明边缘，地图长卷将同一透明墨层合成在纸色底上。背景远景、近景的 alpha 作为视差叠加通道。地图节点留白区域叠加 Unity 节点组件。色板 lint 比例写入 manifest，非 UI 色差仅作为警告。
+背景层、小景和敌人重画图通过连续 alpha 保留柔和透明边缘，地图长卷将同一透明墨层合成在纸色底上。背景远景、近景的 alpha 作为视差叠加通道。地图节点留白区域叠加 Unity 节点组件。地图、小景与敌人重画图的色板 lint 比例写入 manifest，并以 `warning_only` 标记为非阻断警告，不自动改色。宣纸平铺底图为 512×512 的 `SourceArt/Backgrounds/paper-tile.png`，四边像素可无缝衔接。
 
 ## 字体
 
@@ -32,4 +32,4 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 ## 目检记录
 
-对照板位于 `SourceArt/Review/uikit-*.png`。逐张核查规范第 3、9、11 节，重点检查中式建筑与器物、鸟居及和风纹样、伪字、挂锁、箭头、多余人物、白边和透明脏边。自动脚本可检查文件、尺寸和透明通道，图像内容禁用项仍需人工复核。
+每次运行处理脚本会更新 UI、背景、地图、小景与敌人图五张宣纸底对照板，位于 `SourceArt/Review/uikit-*.png`。逐张核查规范第 3、9、11 节，重点检查中式建筑与器物、鸟居及和风纹样、伪字、挂锁、箭头、多余人物、白边和透明脏边。自动脚本可检查文件、尺寸和透明通道，图像内容禁用项仍需人工复核。
