@@ -28,7 +28,7 @@ public class BossHPBar : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    public void BindBoss(Boss boss, string bossName = "Boss")
+    public void BindBoss(Boss boss, string bossName = "墨兽")
     {
         UnbindBoss();
         if (boss == null)

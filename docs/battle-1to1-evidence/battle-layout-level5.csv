@@ -1,0 +1,9 @@
+element,x0,y0,x1,y1,maxDeviation
+StatusPanel/AvatarCluster,2.08,3.70,7.08,14.07,0.03
+StatusPanel/HPBar,7.71,4.44,29.58,8.70,0.10
+StatusPanel/StaminaBar,7.71,9.63,28.33,13.70,0.10
+WaveObjectiveView,36.72,3.33,63.28,12.96,0.07
+BtnPause,88.96,2.59,98.54,10.74,4.08
+VirtualJoystick,2.50,68.15,17.50,94.81,1.30
+ExpPanel/LevelSeal,27.81,89.07,31.35,95.74,0.17
+ExpPanel/ExpBar,31.56,90.65,73.33,94.17,0.12

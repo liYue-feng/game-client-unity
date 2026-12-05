@@ -450,7 +450,13 @@ namespace Game.Tests.PlayMode
                     Assert.That(player.GetComponent<SpriteRenderer>().sprite.rect.height, Is.EqualTo(512));
                     yield return CaptureCanvas(hud.GetComponent<Canvas>(), camera, $"battle-1to1-ch{(level == 5 ? 1 : 2)}-1920x1080.png", 1920, 1080,
                         () => Invoke(hud, "RefreshLayoutNow"),
-                        () => WriteBattleFraming(level, camera, player));
+                        () =>
+                        {
+                            WriteBattleFraming(level, camera, player);
+                            AssertBattleHudLayout(level, (RectTransform)hud.transform);
+                            var bossName = hud.GetComponentsInChildren<Text>(true).Single(text => text.name == "BossName");
+                            Assert.That(bossName.text, Is.EqualTo(level == 5 ? "墨兽" : "钟魂"));
+                        });
                 }
             }
             finally
@@ -472,6 +478,42 @@ namespace Game.Tests.PlayMode
             });
             var dir = Path.Combine(Application.dataPath, "..", "Logs");
             File.WriteAllLines(Path.Combine(dir, $"battle-framing-level{level}.csv"), rows);
+        }
+
+        private static void AssertBattleHudLayout(int level, RectTransform canvas)
+        {
+            // 规格 §2，左上原点，分别按实际画布宽、高归一化。
+            var targets = new[]
+            {
+                ("StatusPanel/AvatarCluster", 2.1f, 3.7f, 7.1f, 14.1f),
+                ("StatusPanel/HPBar", 7.7f, 4.4f, 29.6f, 8.6f),
+                ("StatusPanel/StaminaBar", 7.7f, 9.6f, 28.3f, 13.6f),
+                ("WaveObjectiveView", 36.7f, 3.3f, 63.3f, 13.0f),
+                ("BtnPause", 92.7f, 3.7f, 98.2f, 13.3f),
+                ("VirtualJoystick", 2.5f, 68.1f, 18.8f, 94.8f),
+                ("ExpPanel/LevelSeal", 27.8f, 88.9f, 31.3f, 95.6f),
+                ("ExpPanel/ExpBar", 31.5f, 90.7f, 73.3f, 94.1f),
+            };
+            var rows = new List<string> { "element,x0,y0,x1,y1,maxDeviation" };
+            var errors = new List<string>();
+            var screen = canvas.rect;
+            foreach (var (path, x0, y0, x1, y1) in targets)
+            {
+                var child = canvas.Find(path) as RectTransform;
+                Assert.That(child, Is.Not.Null, path);
+                var box = BoundsInParent(child, canvas);
+                var left = (box.xMin - screen.xMin) / screen.width * 100f;
+                var top = (screen.yMax - box.yMax) / screen.height * 100f;
+                var right = (box.xMax - screen.xMin) / screen.width * 100f;
+                var bottom = (screen.yMax - box.yMin) / screen.height * 100f;
+                var deviation = Mathf.Max(Mathf.Abs(left - x0), Mathf.Abs(top - y0), Mathf.Abs(right - x1),
+                    Mathf.Abs(bottom - y1), Mathf.Abs(right - left - (x1 - x0)), Mathf.Abs(bottom - top - (y1 - y0)));
+                rows.Add(FormattableString.Invariant($"{path},{left:F2},{top:F2},{right:F2},{bottom:F2},{deviation:F2}"));
+                if (deviation > 5f) errors.Add($"{path}: {deviation:F2}");
+            }
+            var dir = Path.Combine(Application.dataPath, "..", "Logs");
+            File.WriteAllLines(Path.Combine(dir, $"battle-layout-level{level}.csv"), rows);
+            Assert.That(errors, Is.Empty);
         }
 
         private static IEnumerator CaptureCanvas(
