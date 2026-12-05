@@ -468,6 +468,7 @@ public class BattleSceneSetup : MonoBehaviour
     {
         var managerObj = new GameObject("UpgradeManager");
         _upgradeManager = managerObj.AddComponent<UpgradeManager>();
+        _upgradeManager.PrepareNewBattle();
     }
 
     /// <summary>

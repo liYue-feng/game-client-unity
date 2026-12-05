@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
 /// 升级管理器：生成3选1升级选项，应用加成到玩家。
@@ -30,7 +29,42 @@ public class UpgradeManager : MonoBehaviour
 
     void Awake()
     {
+        EnsureDefaultItems();
+        LoadItemDatabaseFromResources();
+    }
+
+    /// <summary>硬编码库只填一次。编辑器测试里 Awake 不一定会跑。</summary>
+    public void EnsureDefaultItems()
+    {
+        if (defaultItems.Count > 0)
+        {
+            return;
+        }
+
         InitializeDefaultItems();
+    }
+
+    /// <summary>
+    /// 新开一局。清掉上一局 DontDestroyOnLoad 背包，并重新读数据表。
+    /// 必须在创建玩家之前调用，否则角色会吃到上一局属性。
+    /// </summary>
+    public void PrepareNewBattle()
+    {
+        EnsureDefaultItems();
+        Inventory.Instance.Reset();
+        LoadItemDatabaseFromResources();
+    }
+
+    public void LoadItemDatabaseFromResources()
+    {
+        var asset = Resources.Load<ItemDatabaseAsset>("ItemDatabase");
+        if (asset != null && asset.items != null && asset.items.Count > 0)
+        {
+            SetItemDatabase(asset.items);
+            return;
+        }
+
+        _itemDatabase.Clear();
     }
 
     public void Initialize(CharacterStats playerStats)
@@ -65,76 +99,95 @@ public class UpgradeManager : MonoBehaviour
             slotCount = 4;
         }
 
-        var options = GenerateRandomOptions(slotCount);
+        var options = CreateUpgradeOptions(slotCount);
         OnBeforeGenerateOptions?.Invoke(options);
         levelUpUI.Show(options);
     }
 
-    List<ItemData> GenerateRandomOptions(int count)
+    /// <summary>按武器比例和稀有度权重抽出未满级选项。</summary>
+    public List<ItemData> CreateUpgradeOptions(int count)
     {
         var result = new List<ItemData>();
-        var pool = new List<ItemData>(_itemDatabase.Count > 0 ? _itemDatabase : defaultItems);
-
-        if (pool.Count == 0)
+        var source = _itemDatabase.Count > 0 ? _itemDatabase : defaultItems;
+        if (source.Count == 0 || count <= 0)
         {
             Debug.LogWarning("[UpgradeManager] 无可用升级选项");
             return result;
         }
 
-        // 分为武器池和道具池
         var weaponPool = new List<ItemData>();
         var itemPool = new List<ItemData>();
-        foreach (var it in pool)
+        for (int i = 0; i < source.Count; i++)
         {
+            var it = source[i];
+            if (it == null || IsAtMaxLevel(it)) continue;
             if (it.isWeapon) weaponPool.Add(it);
             else itemPool.Add(it);
         }
 
-        // 计算武器槽位数量（至少 1 个如果武器池不为空）
         int weaponCount = weaponPool.Count > 0 ? Mathf.Max(1, Mathf.RoundToInt(count * weaponRatio)) : 0;
         int itemCount = count - weaponCount;
-        if (weaponPool.Count < weaponCount) { itemCount += weaponCount - weaponPool.Count; weaponCount = weaponPool.Count; }
-        if (itemPool.Count < itemCount) { weaponCount += itemCount - itemPool.Count; itemCount = itemPool.Count; }
-
-        // 从各池选（去重品类）
-        Shuffle(weaponPool);
-        Shuffle(itemPool);
-        var usedCategories = new HashSet<ItemData.ItemType>();
-
-        foreach (var w in weaponPool)
+        if (weaponPool.Count < weaponCount)
         {
-            if (result.Count >= count) break;
-            if (!usedCategories.Contains(w.type) || result.Count >= count - 1)
-            {
-                result.Add(w);
-                usedCategories.Add(w.type);
-            }
+            itemCount += weaponCount - weaponPool.Count;
+            weaponCount = weaponPool.Count;
         }
-        foreach (var it in itemPool)
+        if (itemPool.Count < itemCount)
         {
-            if (result.Count >= count) break;
-            if (!usedCategories.Contains(it.type) || result.Count >= count - 1)
-            {
-                result.Add(it);
-                usedCategories.Add(it.type);
-            }
+            weaponCount += itemCount - itemPool.Count;
+            itemCount = itemPool.Count;
+            weaponCount = Mathf.Min(weaponCount, weaponPool.Count);
         }
 
-        // 按稀有度排序展示（Epic 排前面）
-        result.Sort((a, b) => b.rarity.CompareTo(a.rarity));
-
+        PickWeightedInto(result, weaponPool, weaponCount, count);
+        PickWeightedInto(result, itemPool, itemCount, count);
+        // 抽取已经按权重决定内容。打乱展示顺序，避免第一张永远是武器。
+        for (int i = result.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            var tmp = result[i];
+            result[i] = result[j];
+            result[j] = tmp;
+        }
         return result;
     }
 
-    void Shuffle(List<ItemData> list)
+    static void PickWeightedInto(List<ItemData> result, List<ItemData> pool, int want, int totalCap)
     {
-        for (int i = list.Count - 1; i > 0; i--)
+        var remaining = new List<ItemData>(pool);
+        int picked = 0;
+        while (picked < want && result.Count < totalCap && remaining.Count > 0)
         {
-            int j = Random.Range(0, i + 1);
-            var tmp = list[i];
-            list[i] = list[j];
-            list[j] = tmp;
+            var choice = RunGrowthRules.PickWeighted(remaining, Random.value);
+            if (choice == null) break;
+            remaining.Remove(choice);
+            result.Add(choice);
+            picked++;
         }
+    }
+
+    bool IsAtMaxLevel(ItemData item)
+    {
+        if (item == null || item.maxLevel <= 0) return true;
+        var inventory = Inventory.ExistingInstance;
+        if (inventory == null) return false;
+
+        if (item.isWeapon && !string.IsNullOrEmpty(item.weaponBehaviourId))
+        {
+            return inventory.GetWeaponLevel(item.weaponBehaviourId) >= item.maxLevel;
+        }
+
+        string id = item.UniqueId;
+        for (int i = 0; i < inventory.Count; i++)
+        {
+            var owned = inventory.Items[i];
+            if (owned != null && owned.id == id && owned.currentLevel >= item.maxLevel)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>武器激活/升级事件 (weaponId, level)</summary>
@@ -143,42 +196,23 @@ public class UpgradeManager : MonoBehaviour
     /// <summary>应用升级加成到玩家并存入背包</summary>
     public void ApplyUpgrade(ItemData item, int level = 1)
     {
-        if (_playerStats == null) return;
+        if (_playerStats == null || item == null) return;
 
-        // 武器类型：调用武器系统
         if (item.isWeapon && !string.IsNullOrEmpty(item.weaponBehaviourId))
         {
-            var inv = Inventory.Instance;
-            int currentLevel = inv.AddWeapon(item.weaponBehaviourId, item.itemName, item.maxLevel);
+            var weapons = Inventory.Instance;
+            if (weapons.GetWeaponLevel(item.weaponBehaviourId) >= item.maxLevel)
+            {
+                return;
+            }
+
+            int currentLevel = weapons.AddWeapon(item.weaponBehaviourId, item.itemName, item.maxLevel);
             OnWeaponActivated?.Invoke(item.weaponBehaviourId, currentLevel);
             Debug.Log($"[UpgradeManager] 武器激活: {item.itemName} ({item.weaponBehaviourId}) Lv.{currentLevel}");
             return;
         }
 
-        // 一级属性加成（设计文档规范，优先使用）
-        bool hasPrimaryBonus = item.strengthBonus != 0 || item.innerForceBonus != 0
-            || item.vitalityBonus != 0 || item.spiritBonus != 0 || item.comprehensionBonus != 0;
-
-        if (hasPrimaryBonus)
-        {
-            _playerStats.AddPrimaryBonus(
-                item.strengthBonus, item.innerForceBonus,
-                item.vitalityBonus, item.spiritBonus, item.comprehensionBonus);
-        }
-        else
-        {
-            // 传统扁平属性加成（向后兼容）
-            _playerStats.attack += item.attackBonus;
-            _playerStats.maxHp += item.maxHpBonus;
-            _playerStats.moveSpeed += item.moveSpeedBonus;
-            _playerStats.UpdateMoveSpeed();
-            _playerStats.baseDashSpeed += item.dashSpeedBonus;
-        }
-
-        _playerStats.critDamageBonus += item.critDamageBonus / 100f;
-        _playerStats.extraCritValue += Mathf.RoundToInt(item.critChanceBonus);
-
-        Inventory.Instance.AddOrUpgrade(
+        bool added = Inventory.Instance.AddOrUpgrade(
             id: item.UniqueId,
             displayName: item.itemName,
             description: item.description,
@@ -197,13 +231,21 @@ public class UpgradeManager : MonoBehaviour
             innerPer: item.innerForceBonus,
             vitPer: item.vitalityBonus,
             spiPer: item.spiritBonus,
-            compPer: item.comprehensionBonus
-        );
+            compPer: item.comprehensionBonus,
+            pickupPer: item.pickupRangeBonus,
+            critDamagePer: item.critDamageBonus);
+        if (!added)
+        {
+            return;
+        }
 
-        Debug.Log($"[UpgradeManager] 升级: {item.itemName} "
-            + (hasPrimaryBonus
-                ? $"力+{item.strengthBonus} 内+{item.innerForceBonus} 体+{item.vitalityBonus} 精+{item.spiritBonus} 悟+{item.comprehensionBonus}"
-                : $"atk+{item.attackBonus} hp+{item.maxHpBonus} spd+{item.moveSpeedBonus}"));
+        if (item.dashSpeedBonus != 0f)
+        {
+            _playerStats.baseDashSpeed += item.dashSpeedBonus;
+        }
+
+        _playerStats.ApplyInventoryBonuses();
+        Debug.Log($"[UpgradeManager] 升级: {item.itemName} Lv 写入背包");
     }
 
     string GetFlavorText(ItemData.ItemType type)
@@ -280,8 +322,8 @@ public class UpgradeManager : MonoBehaviour
             isWeapon: true, weaponId: "ink_slash", rare: ItemData.Rarity.Rare);
 
         // 稀有类 2种（低概率出现的强力道具）
-        AddItem("天书", "全属性 +10%", ItemData.ItemType.Utility, attack: 5, hp: 10, moveSpd: 0.3f, crit: 5, maxLvl: 1, id: "rare_heavenly_book");
-        AddItem("墨宝", "攻击 +20，暴击伤害 +30%", ItemData.ItemType.Attack, attack: 20, critDmg: 30, maxLvl: 1, id: "rare_ink_treasure");
+        AddItem("天书", "全属性 +10%", ItemData.ItemType.Utility, attack: 5, hp: 10, moveSpd: 0.3f, crit: 5, maxLvl: 1, id: "rare_heavenly_book", rare: ItemData.Rarity.Epic);
+        AddItem("墨宝", "攻击 +20，暴击伤害 +30%", ItemData.ItemType.Attack, attack: 20, critDmg: 30, maxLvl: 1, id: "rare_ink_treasure", rare: ItemData.Rarity.Epic);
 
         Debug.Log($"[UpgradeManager] 默认升级库: {defaultItems.Count} 种 (攻/御/速/辅/元/召)");
     }
