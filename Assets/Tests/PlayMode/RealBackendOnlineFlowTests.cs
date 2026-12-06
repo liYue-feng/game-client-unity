@@ -150,6 +150,9 @@ namespace Game.Tests.PlayMode
         public IEnumerator OnlineVictory_PersistsTwoRealWavesAndReloadsSameSession()
         {
             RequireIntegrationOptIn();
+            const string AchievementPrefsKey = "ach_data";
+            var hadAchievements = PlayerPrefs.HasKey(AchievementPrefsKey);
+            var previousAchievements = PlayerPrefs.GetString(AchievementPrefsKey);
             OnlineSessionHost host = null;
             Action archiveSavedHandler = null;
             Action archiveReloadedHandler = null;
@@ -162,6 +165,9 @@ namespace Game.Tests.PlayMode
                 yield return StartOnlineSession("integration-battle-victory");
                 host = _onlineHost;
                 AssertNewOnlineSession(host);
+                // 称号存在本机；新服务端账号本身不会清除旧测试留下的连击称号。
+                var achievements = FindComponent(GameObject.Find("[AchievementManager]"), "AchievementManager");
+                Invoke(achievements, "ResetAll");
                 var client = NetworkClient.Instance;
                 var uid = client.UID;
                 var token = client.Token;
@@ -247,7 +253,6 @@ namespace Game.Tests.PlayMode
                 Assert.That(host.Progress.SchemaVersion, Is.EqualTo(1));
                 Assert.That(host.Progress.TalentPoints, Is.EqualTo(pointsBefore + 5));
                 Assert.That(host.Progress.UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
-                var achievements = FindComponent(GameObject.Find("[AchievementManager]"), "AchievementManager");
                 Assert.That(Invoke(achievements, "ClaimReward", "level_10"), Is.False);
                 Assert.That(Invoke(achievements, "ClaimReward", "combo_50"), Is.False);
                 Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
@@ -259,6 +264,7 @@ namespace Game.Tests.PlayMode
                 var titleLabel = FindDescendant(titleRow.transform, "RewardText").GetComponent<Text>();
                 Assert.That(titleLabel.text, Is.EqualTo("在线仅称号"));
                 Assert.That(titleLabel.font.name, Is.EqualTo("MaShanZheng-Regular"));
+                Assert.That(FindDescendant(titleRow.transform, "Status").GetComponent<Text>().text, Is.EqualTo("已达成"));
                 Assert.That(titleRow.GetComponentsInChildren<Button>(true), Is.Empty);
                 Assert.That(host.Progress.UnlockedStyles, Does.Contain(1));
                 Assert.That(host.Progress.LastStyleId, Is.EqualTo(1));
@@ -283,7 +289,12 @@ namespace Game.Tests.PlayMode
                 }
 
                 frameTracker.Dispose();
-                RestoreOfflineRuntime();
+                RestoreOfflineRuntime(() =>
+                {
+                    if (hadAchievements) PlayerPrefs.SetString(AchievementPrefsKey, previousAchievements);
+                    else PlayerPrefs.DeleteKey(AchievementPrefsKey);
+                    PlayerPrefs.Save();
+                });
             }
 
             yield return FinishOfflineCleanup();
@@ -615,7 +626,7 @@ namespace Game.Tests.PlayMode
                    actualStyles.Cast<int>().SequenceEqual(expectedStyles.Cast<int>());
         }
 
-        private void RestoreOfflineRuntime()
+        private void RestoreOfflineRuntime(Action afterShutdown = null)
         {
             Time.timeScale = 1f;
             if (_activeSettings == null || _activeSettings.Restored)
@@ -625,6 +636,7 @@ namespace Game.Tests.PlayMode
 
             _activeSettings.Restore();
             ShutdownApplication(FindApplication());
+            afterShutdown?.Invoke();
             InvokeEnsureApplication(_activeSettings.ApplicationAssembly);
         }
 
