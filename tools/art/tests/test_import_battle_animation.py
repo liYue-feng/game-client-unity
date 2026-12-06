@@ -39,3 +39,21 @@ def test_canvas_uses_union_scale_and_a_shared_baseline():
     assert first.height == 512
     assert first.getbbox()[3] == second.getbbox()[3] == 512
     assert second.getbbox()[1] > 170
+
+
+def test_body_scale_preserves_collapse_and_ground_line():
+    def frame(size, box):
+        image = Image.new('RGBA', size)
+        ImageDraw.Draw(image).rectangle(box, fill=(10, 10, 10, 255))
+        return image
+
+    idle = frame((60, 75), (20, 10, 39, 49))
+    hurt = frame((90, 110), (18, 30, 57, 109))
+    ink = frame((80, 120), (10, 90, 69, 109))
+    output = align_frames([idle, hurt, ink], 512, scales=[1.0, 0.5, 0.5])
+    assert len({sprite.size for sprite in output}) == 1
+    bounds = [sprite.getchannel('A').getbbox() for sprite in output]
+    assert bounds[0] == bounds[1]
+    assert [bottom for _, _, _, bottom in bounds] == [512, 512, 512]
+    assert [bottom - top for _, top, _, bottom in bounds] == [512, 512, 128]
+    assert [right - left for left, _, right, _ in bounds] == [256, 256, 384]

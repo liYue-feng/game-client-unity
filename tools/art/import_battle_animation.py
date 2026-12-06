@@ -27,6 +27,9 @@ SHEETS = {
 ANCHORS = {'elite-attack': (235, 464, 734, 987, 1260), 'bell-ring': (231, 473, 719, 974, 1294),
            'monk-attack': (250, 470, 719, 1030, 1295)}
 ACTION_NAMES = {'heavy': 'HeavyAttack', 'parry-success': 'ParrySuccess'}
+# 从切帧原稿量取圆团躯干（不含烟尾、飞墨及手脚）的代表高度，单位为像素。
+# 死亡只量第一帧；整条沿用这一倍率，保留其余帧的塌陷和消散。
+GRUNT_BODY_HEIGHTS = {'idle': 202, 'walk': 160, 'attack': 190, 'hurt': 324, 'die': 190}
 
 
 def split_row(source: Image.Image, count: int, anchors: tuple[int, ...] = ()) -> list[Image.Image]:
@@ -110,10 +113,12 @@ def remove_white(source: Image.Image) -> Image.Image:
     return Image.frombytes('RGBA', source.size, bytes(out))
 
 
-def align_frames(frames: list[Image.Image], height: int) -> list[Image.Image]:
-    """共享同一缩放系数与锚点空间。以可见轮廓的接地点而非原图分格底部为准。"""
+def align_frames(frames: list[Image.Image], height: int, *, scales: list[float] | None = None) -> list[Image.Image]:
+    """共享画布与脚底基线，可先应用按动作测出的原稿比例修正。"""
+    if scales is not None and (len(scales) != len(frames) or any(scale <= 0 for scale in scales)):
+        raise ValueError('每帧必须有一个正的比例修正值')
     entries = []
-    for frame in frames:
+    for i, frame in enumerate(frames):
         alpha = frame.getchannel('A')
         bounds = alpha.point([0]*21 + [255]*235).getbbox()
         if bounds is None:
@@ -124,13 +129,24 @@ def align_frames(frames: list[Image.Image], height: int) -> list[Image.Image]:
         band_pixels = band.tobytes()
         weights = [sum(band_pixels[x::band.width]) for x in range(band.width)]
         center = left + round(sum(x*w for x, w in enumerate(weights))/max(1, sum(weights)))
-        entries.append((frame.crop(bounds), center-left, right-center, bottom-top))
+        correction = scales[i] if scales is not None else 1
+        entries.append((frame.crop(bounds), (center-left)*correction, (right-center)*correction,
+                        (bottom-top)*correction))
     max_half = max(max(left, right) for _, left, right, _ in entries)
     max_height = max(h for _, _, _, h in entries)
     scale = height / max_height
     width = 2 * max_half
     output = []
-    for image, left, _, content_height in entries:
+    for image, left, right, content_height in entries:
+        if scales is not None:
+            # 直接缩放到成品像素，避免不同原稿的缩放被重采样两次。
+            canvas = Image.new('RGBA', (2 * round(max_half*scale), height))
+            left_px, right_px = round(left*scale), round(right*scale)
+            content_px = round(content_height*scale)
+            image = image.resize((left_px+right_px, content_px), Image.Resampling.LANCZOS)
+            canvas.paste(image, (canvas.width//2-left_px, height-content_px))
+            output.append(canvas)
+            continue
         canvas = Image.new('RGBA', (width, max_height))
         canvas.paste(image, (max_half-left, max_height-content_height))
         output.append(canvas.resize((round(width*scale), height), Image.Resampling.LANCZOS))
@@ -225,7 +241,11 @@ def main() -> None:
             name = f'{role}-{action}'
             with Image.open(source / f'{name}.png') as strip:
                 decoded.extend(remove_white(frame) for frame in split_row(strip, count, ANCHORS.get(name, ())))
-        frames = align_frames(decoded, height)
+        scales = None
+        if role == 'grunt':
+            scales = [GRUNT_BODY_HEIGHTS['idle'] / GRUNT_BODY_HEIGHTS[action]
+                      for action, count in actions.items() for _ in range(count)]
+        frames = align_frames(decoded, height, scales=scales)
         idle_heights = []
         for frame in frames[:actions['idle']]:
             box = frame.getchannel('A').point([0]*41 + [255]*215).getbbox()
