@@ -5,6 +5,7 @@ using Game.Core;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Windows 64 位正式独立包批处理构建入口。
@@ -14,11 +15,77 @@ using UnityEngine;
 public static class WindowsReleaseBuilder
 {
     private const string RuntimeSettingsAssetPath = "Assets/Resources/GameRuntimeSettings.asset";
+    private const string GraphicsSettingsAssetPath = "ProjectSettings/GraphicsSettings.asset";
     private const string ExecutableName = "JianGame.exe";
+
+    private static readonly string[] RequiredAlwaysIncludedShaders =
+    {
+        "UI/Default",
+        "UI/DefaultETC1",
+        "UI/Default Font",
+        "Sprites/Default",
+        "Sprites/Mask",
+        "Particles/Standard Unlit",
+        "Legacy Shaders/Particles/Alpha Blended",
+        "Legacy Shaders/Diffuse"
+    };
+
+    public static void EnsureAlwaysIncludedShaders()
+    {
+        var graphicsSettings = AssetDatabase.LoadAssetAtPath<GraphicsSettings>(GraphicsSettingsAssetPath);
+        if (graphicsSettings == null)
+        {
+            throw new InvalidOperationException($"找不到图形配置资产：{GraphicsSettingsAssetPath}");
+        }
+
+        var so = new SerializedObject(graphicsSettings);
+        var prop = so.FindProperty("m_AlwaysIncludedShaders");
+        if (prop == null || !prop.isArray)
+        {
+            throw new InvalidOperationException("GraphicsSettings 缺少 m_AlwaysIncludedShaders 字段。");
+        }
+
+        var changed = false;
+        foreach (var shaderName in RequiredAlwaysIncludedShaders)
+        {
+            var shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                Debug.LogWarning($"[WindowsReleaseBuilder] 未找到内置着色器：{shaderName}");
+                continue;
+            }
+
+            var exists = false;
+            for (var i = 0; i < prop.arraySize; i++)
+            {
+                if (prop.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists)
+            {
+                var idx = prop.arraySize;
+                prop.InsertArrayElementAtIndex(idx);
+                prop.GetArrayElementAtIndex(idx).objectReferenceValue = shader;
+                changed = true;
+                Debug.Log($"[WindowsReleaseBuilder] 已将必需着色器加入 AlwaysIncludedShaders：{shaderName}");
+            }
+        }
+
+        if (changed)
+        {
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+    }
 
     [MenuItem("Build/Build Windows x64 Release")]
     public static void BuildWin64()
     {
+        EnsureAlwaysIncludedShaders();
         var outputDir = ResolveOutputDirectory();
         Directory.CreateDirectory(outputDir);
         var executablePath = Path.Combine(outputDir, ExecutableName);
