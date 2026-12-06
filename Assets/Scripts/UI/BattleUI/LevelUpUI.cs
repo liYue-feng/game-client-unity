@@ -203,7 +203,7 @@ public class LevelUpUI : MonoBehaviour
         button.onClick.AddListener(() => OnOptionSelected(capture));
 
         var rect = go.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(280, 200);
+        rect.sizeDelta = new Vector2(240, 210);
 
         // 武器标记线（右侧竖线）
         if (item.isWeapon)
@@ -252,8 +252,8 @@ public class LevelUpUI : MonoBehaviour
         nameRect.anchorMin = new Vector2(0.5f, 1f);
         nameRect.anchorMax = new Vector2(0.5f, 1f);
         nameRect.pivot = new Vector2(0.5f, 1f);
-        nameRect.anchoredPosition = new Vector2(0, -30);
-        nameRect.sizeDelta = new Vector2(260, 40);
+        nameRect.anchoredPosition = new Vector2(0, -24);
+        nameRect.sizeDelta = new Vector2(220, 36);
 
         // 物品描述
         var descObj = new GameObject("Description");
@@ -384,6 +384,15 @@ public class LevelUpUI : MonoBehaviour
 
     private void CreateUI()
     {
+        if (GetComponentInParent<Canvas>() == null && GetComponent<Canvas>() == null)
+        {
+            var canvas = gameObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 80;
+            InkUiLayout.EnsureCanvasScaler(gameObject);
+            gameObject.AddComponent<GraphicRaycaster>();
+        }
+
         if (panel == null)
         {
             panel = new GameObject("LevelUpPanel");
@@ -391,21 +400,21 @@ public class LevelUpUI : MonoBehaviour
             panel.transform.SetParent(transform, false);
 
             var bgImg = panel.AddComponent<Image>();
-            bgImg.sprite = PlaceholderSpriteFactory.CreateInkPanelSprite(900, 400);
+            bgImg.sprite = PlaceholderSpriteFactory.CreateInkPanelSprite(900, 460);
             bgImg.type = Image.Type.Sliced;
-            bgImg.color = new Color(0.96f, 0.94f, 0.89f, 0.95f);
+            bgImg.color = new Color(0.96f, 0.94f, 0.89f, 0.96f);
 
             var panelRect = panel.GetComponent<RectTransform>();
             panelRect.anchorMin = Vector2.zero;
             panelRect.anchorMax = Vector2.one;
-            panelRect.offsetMin = new Vector2(100, 100);
-            panelRect.offsetMax = new Vector2(-100, -100);
+            panelRect.offsetMin = new Vector2(48, 36);
+            panelRect.offsetMax = new Vector2(-48, -36);
 
             var titleObj = new GameObject("Title");
             titleObj.transform.SetParent(panel.transform, false);
             var titleText = titleObj.AddComponent<Text>();
             titleText.text = "升级！选择强化";
-            CombatUiFontProvider.Apply(titleText, UiFontWeight.Bold, FontStyle.Bold);
+            CombatUiFontProvider.ApplyRole(titleText, UiFontRole.Calligraphy, FontStyle.Bold);
             titleText.fontSize = CombatUiFontProvider.FontSizeTitle;
             titleText.color = ShuiMoPalette.CinnabarRed;
             titleText.alignment = TextAnchor.MiddleCenter;
@@ -413,23 +422,23 @@ public class LevelUpUI : MonoBehaviour
             titleRect.anchorMin = new Vector2(0.5f, 1f);
             titleRect.anchorMax = new Vector2(0.5f, 1f);
             titleRect.pivot = new Vector2(0.5f, 1f);
-            titleRect.anchoredPosition = new Vector2(0, -40);
-            titleRect.sizeDelta = new Vector2(600, 60);
+            titleRect.anchoredPosition = new Vector2(0, -16);
+            titleRect.sizeDelta = new Vector2(600, 44);
 
             var containerObj = new GameObject("OptionContainer");
             containerObj.transform.SetParent(panel.transform, false);
             var containerRect = containerObj.AddComponent<RectTransform>();
             containerRect.anchorMin = Vector2.zero;
             containerRect.anchorMax = Vector2.one;
-            containerRect.offsetMin = new Vector2(30, 100);
-            containerRect.offsetMax = new Vector2(-30, 30);
+            containerRect.offsetMin = new Vector2(24, 24);
+            containerRect.offsetMax = new Vector2(-24, -144);
 
             var layout = containerObj.AddComponent<HorizontalLayoutGroup>();
             layout.childControlWidth = false;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            layout.spacing = 30;
+            layout.spacing = 24;
             layout.childAlignment = TextAnchor.MiddleCenter;
 
             optionContainer = containerObj.transform;

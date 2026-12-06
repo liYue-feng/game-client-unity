@@ -73,10 +73,15 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 var tutorialCanvas = GameObject.Find("TutorialCanvas");
                 Assert.That(tutorialCanvas, Is.Not.Null, "第 1 关应显示操作指引。");
-                var hint = tutorialCanvas.GetComponentInChildren<Text>(true);
+                var hint = tutorialCanvas.GetComponentsInChildren<Text>(true)
+                    .FirstOrDefault(t => t.gameObject.name == "Hint");
                 Assert.That(hint, Is.Not.Null);
-                Assert.That(hint.text, Does.Contain("行走"));
-                Assert.That(hint.text, Does.Contain("A D"));
+                Assert.That(hint.text, Does.Contain("方向键"));
+                var keycaps = tutorialCanvas.GetComponentsInChildren<Text>(true)
+                    .Select(t => t.text).ToArray();
+                Assert.That(keycaps.Any(t => t.Contains("A / D")), Is.True);
+                var overlay = tutorialHost.GetComponentInChildren(ClientType("OnboardingOverlayView"), true);
+                overlay?.GetType().GetMethod("SnapVisibleForCapture")?.Invoke(overlay, null);
                 yield return Capture(GameObject.Find("TutorialCanvas").GetComponent<Canvas>(), "level1-tutorial.png");
 
                 SetStatic("InkTouchControls", "ForceMobileChrome", true);
@@ -85,7 +90,7 @@ namespace Game.Tests.PlayMode
                 var origin = GameObject.Find("JoystickOrigin");
                 Assert.That(origin, Is.Not.Null);
                 Assert.That(origin.activeInHierarchy, Is.True);
-                Assert.That(hint.text, Does.Contain("左半屏"));
+                Assert.That(hint.text, Does.Contain("拖动左侧墨点"));
                 yield return Capture(GameObject.Find("InkTouchCanvas").GetComponent<Canvas>(), "mobile-controls.png");
 
                 var gameOver = FindSceneComponent("GameOverUI");

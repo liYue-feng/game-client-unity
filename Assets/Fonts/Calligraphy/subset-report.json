@@ -2,10 +2,10 @@
   "license": "SIL Open Font License 1.1",
   "fallback_policy": "Missing punctuation (such as U+00B7 '·') falls back to Source Han Serif CN at runtime.",
   "charset_stats": {
-    "scanned_project_chars": 928,
+    "scanned_project_chars": 1086,
     "curated_extra_chars": 214,
     "ascii_chars": 95,
-    "merged_total_chars": 951
+    "merged_total_chars": 1093
   },
   "fonts": [
     {
@@ -14,13 +14,15 @@
       "source_sha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
       "source_glyph_count": 7017,
       "output_file": "ZhiMangXing-Regular.ttf",
-      "output_bytes": 458716,
-      "output_sha256": "315cbd0e0b0fd8db42913f6c4a6105bda92f55487b5b7c02270e468059688001",
-      "output_glyph_count": 942,
-      "size_reduction_percent": 88.71,
-      "covered_count": 940,
+      "output_bytes": 532180,
+      "output_sha256": "ab64ea17cae4b79518c1e0a898312cc31923af9851fc1ce0a07afb2872a9a49b",
+      "output_glyph_count": 1081,
+      "size_reduction_percent": 86.9,
+      "covered_count": 1079,
       "missing_from_source": [
+        "U+00A7 (§)",
         "U+00B7 (·)",
+        "U+2190 (←)",
         "U+2192 (→)",
         "U+21BB (↻)",
         "U+25CF (●)",
@@ -30,6 +32,7 @@
         "U+2713 (✓)",
         "U+2715 (✕)",
         "U+2744 (❄)",
+        "U+9FA5 (龥)",
         "U+1F525 (🔥)"
       ]
     },
@@ -39,13 +42,15 @@
       "source_sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
       "source_glyph_count": 7017,
       "output_file": "MaShanZheng-Regular.ttf",
-      "output_bytes": 641460,
-      "output_sha256": "39a0e2774ff5cd82390b3f3620ff1b9fa53378b944e541c1f81d59b8a4ee680e",
-      "output_glyph_count": 942,
-      "size_reduction_percent": 89.05,
-      "covered_count": 940,
+      "output_bytes": 745652,
+      "output_sha256": "ab047589683f7ab223e8d8d0f623990a8ab8d86cd34556fce97dcae44a42816b",
+      "output_glyph_count": 1081,
+      "size_reduction_percent": 87.27,
+      "covered_count": 1079,
       "missing_from_source": [
+        "U+00A7 (§)",
         "U+00B7 (·)",
+        "U+2190 (←)",
         "U+2192 (→)",
         "U+21BB (↻)",
         "U+25CF (●)",
@@ -55,6 +60,7 @@
         "U+2713 (✓)",
         "U+2715 (✕)",
         "U+2744 (❄)",
+        "U+9FA5 (龥)",
         "U+1F525 (🔥)"
       ]
     }

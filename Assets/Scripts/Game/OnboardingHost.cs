@@ -69,6 +69,9 @@ public sealed class OnboardingHost : MonoBehaviour
     private CombatStyleID? _newlyUnlockedStyle;
     private AchievementManager _boundAchievementManager;
     private CombatManager _boundCombatManager;
+    private OnboardingOverlayView _metaOverlay;
+
+    public OnboardingOverlayView MetaOverlay => _metaOverlay;
 
     public OnboardingDirector Director
     {
@@ -169,6 +172,11 @@ public sealed class OnboardingHost : MonoBehaviour
             _store,
             automated: _isAutomated,
             legacyTutorialStep: LevelProgressStore.SavedTutorialStep);
+        if (_metaOverlay == null)
+        {
+            _metaOverlay = gameObject.AddComponent<OnboardingOverlayView>();
+            _metaOverlay.Configure("OnboardingCanvas", 160, isBattleView: false);
+        }
         BindExternalManagersIfAvailable();
     }
 
