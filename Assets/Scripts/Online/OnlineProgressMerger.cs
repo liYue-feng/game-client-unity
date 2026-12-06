@@ -83,8 +83,8 @@ namespace Game.Online
 
     /// <summary>
     /// 在线进度合并与客户端可写字段回写工具。
-    /// 服务端权威字段（Gold/Exp/BestScore/TotalKills/TotalGames/HighestClearedDungeon）保持服务端值不变；
-    /// 客户端可写字段（TalentPoints/UnlockedStyles/LastStyleId）在线模式以服务器为准，首次登录执行一次性合并。
+    /// 在线余额在首次登录时也以服务器为准；客户端回写 TalentPoints 只用于消费。
+    /// 此处保留既有的流派迁移与默认流派选择流程。
     /// </summary>
     public static class OnlineProgressMerger
     {
@@ -98,13 +98,11 @@ namespace Game.Online
             var serverPoints = Math.Max(0, server.TalentPoints);
             var serverStyles = LocalProgressSnapshot.NormalizeStyles(server.UnlockedStyles);
 
-            int mergedPoints;
             int[] mergedStyles;
             bool shouldMarkMigrated;
 
             if (!localSnapshot.HasMigrated)
             {
-                mergedPoints = Math.Max(serverPoints, localSnapshot.AvailableTalentPoints);
                 var styleSet = new SortedSet<int>(serverStyles);
                 var localStyles = localSnapshot.UnlockedStyles;
                 for (var i = 0; i < localStyles.Count; i++)
@@ -126,7 +124,6 @@ namespace Game.Online
             }
             else
             {
-                mergedPoints = serverPoints;
                 mergedStyles = serverStyles.Length > 0
                     ? serverStyles
                     : new[] { DefaultStyleId };
@@ -135,12 +132,11 @@ namespace Game.Online
 
             var mergedLastStyleId = ResolveLastStyleId(server.LastStyleId, localSnapshot.LastStyleId, mergedStyles);
             var shouldSaveToServer =
-                mergedPoints != server.TalentPoints ||
                 mergedLastStyleId != server.LastStyleId ||
                 !StylesEqual(serverStyles, mergedStyles);
 
             return new ProgressMergeResult(
-                mergedPoints,
+                serverPoints,
                 mergedStyles,
                 mergedLastStyleId,
                 shouldSaveToServer,

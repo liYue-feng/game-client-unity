@@ -35,6 +35,12 @@ namespace Game.Editor
                 Assert.That(manager.ClaimReward(achievementId), Is.False);
                 Assert.That(talent.AvailablePoints, Is.EqualTo(expectedPoints));
                 Assert.That(completed.Exists(achievement => achievement.id == "level_10"), Is.EqualTo(!online));
+                if (online)
+                {
+                    talent.ApplySyncedAvailablePoints(19, onlineAuthoritative: true);
+                    talent.SetOfflineMode();
+                    Assert.That(talent.AvailablePoints, Is.EqualTo(7), "在线余额不能覆盖离线余额。");
+                }
             }
             finally
             {

@@ -8,7 +8,7 @@ namespace Game.Tests.EditMode.Online
     public sealed class OnlineProgressMergerTests
     {
         [Test]
-        public void Merge_FirstMigrationIntoFreshServerArchive_CarriesLocalTalentPointsAndStyles()
+        public void Merge_FirstMigrationIntoFreshServerArchive_DoesNotImportLocalTalentPoints()
         {
             var server = PlayerProgressState.FromArchive(new PlayerArchive
             {
@@ -27,7 +27,7 @@ namespace Game.Tests.EditMode.Online
 
             var result = OnlineProgressMerger.Merge(server, local);
 
-            Assert.That(result.MergedTalentPoints, Is.EqualTo(8));
+            Assert.That(result.MergedTalentPoints, Is.Zero);
             Assert.That(result.MergedUnlockedStyles, Is.EqualTo(new[] { 1, 3 }));
             Assert.That(result.MergedLastStyleId, Is.EqualTo(3));
             Assert.That(result.ShouldSaveToServer, Is.True);
@@ -35,7 +35,7 @@ namespace Game.Tests.EditMode.Online
         }
 
         [Test]
-        public void Merge_FirstMigrationWithExistingServerProgress_TakesMaxWithoutDuplicatingPoints()
+        public void Merge_FirstMigrationWithExistingServerProgress_PreservesServerBalance()
         {
             var serverArchive = new PlayerArchive
             {
@@ -48,7 +48,7 @@ namespace Game.Tests.EditMode.Online
             serverArchive.UnlockedStyles.Add(new[] { 1, 2 });
             var server = PlayerProgressState.FromArchive(serverArchive);
             var local = new LocalProgressSnapshot(
-                availableTalentPoints: 5,
+                availableTalentPoints: 15,
                 spentTalentPoints: 0,
                 unlockedStyles: new[] { 1, 4 },
                 lastStyleId: 1,

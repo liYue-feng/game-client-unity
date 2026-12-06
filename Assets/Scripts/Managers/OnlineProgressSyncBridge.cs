@@ -299,13 +299,6 @@ public sealed class OnlineProgressSyncBridge : MonoBehaviour, IGameService, IBat
         {
             SyncFromOnlineSession();
         }
-        else if (state == OnlineSessionState.Stopped || state == OnlineSessionState.Failed)
-        {
-            if (TalentManager.HasInstance)
-            {
-                TalentManager.CurrentInstance.SetOfflineMode();
-            }
-        }
     }
 
     private void HandleArchiveReloaded()

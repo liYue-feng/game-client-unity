@@ -96,6 +96,10 @@ namespace Game.Tests.PlayMode
                 host.ArchiveSaved += archiveSavedHandler;
                 host.ArchiveReloaded += archiveReloadedHandler;
 
+                // 显式保存合法选项，不依赖首次登录迁移恰好已写入默认流派。
+                Assert.That(host.SaveArchive(new PlayerArchive { SchemaVersion = 2, LastStyleId = 1 }), Is.True);
+                yield return WaitUntilRealtime(() => archiveSaved, "default style save acknowledgement");
+                archiveSaved = false;
                 var awards = expectedArchive.GetType().GetProperty("UnlockedAchievements")?.GetValue(expectedArchive) as IList;
                 Assert.That(awards, Is.Not.Null);
                 awards.Add("level_10");
@@ -202,6 +206,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(secondEnemy.GetType().Name, Is.EqualTo("Archer"));
                 var talent = FindComponent(GameObject.Find("[TalentManager]"), "TalentManager");
                 var pointsBefore = (int)GetProperty(talent, "AvailablePoints");
+                Assert.That(pointsBefore, Is.Zero, "新在线账号不能继承离线初始天赋点。");
                 DamageToDeath(secondEnemy);
 
                 var pendingObserved = false;
@@ -246,6 +251,15 @@ namespace Game.Tests.PlayMode
                 Assert.That(Invoke(achievements, "ClaimReward", "level_10"), Is.False);
                 Assert.That(Invoke(achievements, "ClaimReward", "combo_50"), Is.False);
                 Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
+                FindActiveSceneButton("BtnAchievement").onClick.Invoke();
+                var achievementUi = FindActiveSceneComponent("AchievementUI");
+                var serverRow = FindDescendant(achievementUi.transform, "Ach_level_10");
+                Assert.That(FindDescendant(serverRow.transform, "Status").GetComponent<Text>().text, Is.EqualTo("已到账"));
+                var titleRow = FindDescendant(achievementUi.transform, "Ach_combo_50");
+                var titleLabel = FindDescendant(titleRow.transform, "RewardText").GetComponent<Text>();
+                Assert.That(titleLabel.text, Is.EqualTo("在线仅称号"));
+                Assert.That(titleLabel.font.name, Is.EqualTo("MaShanZheng-Regular"));
+                Assert.That(titleRow.GetComponentsInChildren<Button>(true), Is.Empty);
                 Assert.That(host.Progress.UnlockedStyles, Does.Contain(1));
                 Assert.That(host.Progress.LastStyleId, Is.EqualTo(1));
                 Assert.That(NetworkClient.Instance.UID, Is.EqualTo(uid));
