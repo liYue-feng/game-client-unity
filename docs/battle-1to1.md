@@ -45,6 +45,8 @@
 - [五动作对照拼图](grunt-frames-contact.png)：同倍率观察轮廓、落脚线与透明边缘；死亡最后两帧只剩残墨和淡烟。
 - [第一章战斗截图（1920×1080）](grunt-battle-ch1-1920x1080.png)：由 `CaptureChapterOneWithGruntsWalkingAndAttacking` 在第 1 关正式波次捕获。画面可见朝主角扑咬、行走的小墨团，同屏另有正在落下的敌人；测试在拍摄前核验新帧纹理、行走速度与新图翻转方向。
 
+验证（Unity 2022.3.62f2）：EditMode 434/434；PlayMode 131 通过、0 失败、5 项按设计跳过（普通玩家校准、寺道诊断、真实后端三例）。完美机器人在全量 PlayMode 中两章 10 关均首过、满血。`UiOneToOneAcceptanceTests` 单独复跑 4/4，随后以 `--player-height 29.84` 运行 `accept_5pct.py`，41 项通过；最大布局偏差 1.5 个百分点，最大色调偏差 4.2 个百分点。Python 美术工具测试 63/63，Unity 资源完整性检查通过。原始验证记录见 `Logs/Grunt/`。
+
 底图调色可复跑：`python tools/art/battle_plate_review.py --grade`。截图统计及并排图：`python tools/art/battle_plate_review.py --compare Logs/battle-1to1-ch1-1920x1080.png Logs/battle-1to1-ch2-1920x1080.png`。
 
 ## 难度测量口径
