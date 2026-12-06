@@ -86,7 +86,11 @@ namespace Game.Tests.PlayMode
                 var origin = touchCanvas.transform.Find("JoystickOrigin");
                 Assert.That(origin, Is.Not.Null);
                 Assert.That(origin.gameObject.activeInHierarchy, Is.False, "待机只显示固定 HUD 摇杆，不叠加浮动圈。");
-                Assert.That(GameObject.Find("VirtualJoystick")?.transform.Find("PaperWash"), Is.Not.Null);
+                var fixedJoystick = GameObject.Find("VirtualJoystick");
+                Assert.That(fixedJoystick?.transform.Find("PaperWash"), Is.Not.Null);
+                var inputMediator = FindSceneComponent("InputMediator");
+                Assert.That(inputMediator.GetType().GetProperty("HudJoystick").GetValue(inputMediator),
+                    Is.SameAs(fixedJoystick.GetComponent(ClientType("InkVirtualJoystick"))));
                 Assert.That(hint.text, Does.Contain("左半屏"));
                 yield return Capture(touchCanvas.GetComponent<Canvas>(), "mobile-controls.png");
 
