@@ -19,8 +19,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
     public const string MentorWarnResource = "Onboarding/mentor-warn";
 
     private const float StripWidth = 368f;
-    private const float StripHeightNormal = 76f;
-    private const float StripHeightWithSub = 96f;
+    private const float StripHeightNormal = 72f;
+    private const float StripHeightWithSub = 94f;
     private const float FadeDurationSeconds = 0.20f;
     private const float SafeMargin = 16f;
 
@@ -68,6 +68,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
     private Texture2D _keycapTex;
     private Texture2D _ringTex;
     private Texture2D _warnRingTex;
+    private Texture2D _wideRingTex;
+    private Texture2D _warnWideRingTex;
     private Sprite _sealNeutralSprite;
     private Sprite _sealApproveSprite;
     private Sprite _sealWarnSprite;
@@ -800,18 +802,24 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         else if (_activeStep.Id == OnboardingStepId.FirstBoss)
         {
             // 墨兽登场：右上安全位，紧贴 Boss 血条右下方，避开 Boss 血条、暂停印章与主角
-            topLeftPos = new Vector2(cw - size.x - 24f, 144f);
+            topLeftPos = new Vector2(cw - size.x - 16f, 138f);
         }
         else if (_activeStep.Id == OnboardingStepId.FirstStyleSwitch)
         {
-            // 换流派：紧挨左侧流派印章列右侧（x=84，避开血条 y<=78 与主角 y>=232）
-            topLeftPos = new Vector2(84f, 96f);
+            // 换流派：避开左侧流派印章列及右侧「毒液 XX」浮标
+            topLeftPos = new Vector2(148f, 88f);
+        }
+        else if (_activeStep.Id == OnboardingStepId.LowHealth)
+        {
+            // 低血量：若场上同时存在 Boss 血条则移至其下方左侧，避免压住 Boss 血条
+            bool bossBarVisible = FindActiveRect("BossHPBar") != null;
+            topLeftPos = bossBarVisible ? new Vector2(128f, 144f) : new Vector2(80f, 84f);
         }
         else if (_isBattleView)
         {
             // 战斗常规位：严格避让 spec-1to1 第 2 节全部元素
-            // 左上血气条 y<=78，左侧流派印章 x<=60，主角 y>=232，左下摇杆 y>=368，右下技能 x>=787
-            topLeftPos = new Vector2(80f, 88f);
+            // 左上血气条 y<=78，左侧流派印章 x<=60，主角发髻 y>=215，左下摇杆 y>=368，右下技能 x>=787
+            topLeftPos = new Vector2(80f, 84f);
         }
         else
         {
@@ -835,7 +843,7 @@ public sealed class OnboardingOverlayView : MonoBehaviour
             _keycapsRect.pivot = new Vector2(0f, 1f);
             _keycapsRect.anchoredPosition = new Vector2(
                 Mathf.Round(topLeftPos.x + 8f),
-                -Mathf.Round(topLeftPos.y + size.y + 8f));
+                -Mathf.Round(topLeftPos.y + size.y + 6f));
         }
     }
 
@@ -867,21 +875,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
             return new Vector2(cw - size.x - 24f, 100f);
         }
 
-        // 主菜单：按钮列位于右侧 57.5%..89.2%，纸条贴在目标左侧留白区，完全不遮挡按钮与小剑客面部
-        if (_resolvedTarget != null && TryGetTargetRectInCanvas(_resolvedTarget, out var rect))
-        {
-            float targetLeft = rect.xMin + cw * 0.5f;
-            float targetCenterYFromTop = ch * 0.5f - rect.center.y;
-            float candidateX = targetLeft - size.x - 24f;
-            if (candidateX < SafeMargin)
-            {
-                candidateX = SafeMargin;
-            }
-            float candidateY = targetCenterYFromTop - size.y * 0.5f;
-            return new Vector2(candidateX, candidateY);
-        }
-
-        return new Vector2(cw * 0.16f, ch * 0.50f);
+        // 主菜单：置于中下石坡留白区，完整露出小剑客面部与长剑、红日、标题及右侧全部按钮
+        return new Vector2(184f, ch - size.y - 56f);
     }
 
     private void UpdateEliteMarkerProjection()
@@ -937,16 +932,12 @@ public sealed class OnboardingOverlayView : MonoBehaviour
 
         bool warnRing = _activeStep != null && (ResolveMood(_activeStep, _lastLingering) == MentorMood.Warn
             || _activeStep.Id == OnboardingStepId.MainMenu);
-        if (_pointerRingImage != null)
-        {
-            _pointerRingImage.texture = warnRing ? _warnRingTex : _ringTex;
-        }
 
-        ApplyRingToTarget(_pointerRingRect, _resolvedTarget, pad: 14f);
-        ApplyRingToTarget(_secondaryRingRect, _resolvedSecondaryTarget, pad: 10f);
+        ApplyRingToTarget(_pointerRingRect, _pointerRingImage, _resolvedTarget, pad: 14f, warnRing);
+        ApplyRingToTarget(_secondaryRingRect, _secondaryRingImage, _resolvedSecondaryTarget, pad: 10f, warnRing: false);
     }
 
-    private void ApplyRingToTarget(RectTransform ringRect, RectTransform target, float pad)
+    private void ApplyRingToTarget(RectTransform ringRect, RawImage ringImage, RectTransform target, float pad, bool warnRing)
     {
         if (ringRect == null)
         {
@@ -974,8 +965,23 @@ public sealed class OnboardingOverlayView : MonoBehaviour
             return;
         }
 
-        float w = Mathf.Clamp(bounds.width + pad * 2f, 44f, canvasBounds.width * 0.88f);
-        float h = Mathf.Clamp(bounds.height + pad * 2f, 44f, canvasBounds.height * 0.72f);
+        bool isWide = bounds.width > bounds.height * 1.65f;
+        if (ringImage != null)
+        {
+            if (isWide)
+            {
+                ringImage.texture = warnRing ? _warnWideRingTex : _wideRingTex;
+            }
+            else
+            {
+                ringImage.texture = warnRing ? _warnRingTex : _ringTex;
+            }
+        }
+
+        float padX = isWide ? pad + 10f : pad;
+        float padY = isWide ? pad + 6f : pad;
+        float w = Mathf.Clamp(bounds.width + padX * 2f, 44f, canvasBounds.width * 0.92f);
+        float h = Mathf.Clamp(bounds.height + padY * 2f, 38f, canvasBounds.height * 0.72f);
         ringRect.anchoredPosition = bounds.center;
         ringRect.sizeDelta = new Vector2(w, h);
         if (!ringRect.gameObject.activeSelf)
@@ -1278,8 +1284,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         subRt.anchorMin = new Vector2(0f, 0f);
         subRt.anchorMax = new Vector2(1f, 0f);
         subRt.pivot = new Vector2(0f, 0f);
-        subRt.offsetMin = new Vector2(72f, 10f);
-        subRt.offsetMax = new Vector2(-16f, 32f);
+        subRt.offsetMin = new Vector2(72f, 8f);
+        subRt.offsetMax = new Vector2(-16f, 34f);
         _subInfoText = subObj.AddComponent<Text>();
         _subInfoText.text = string.Empty;
         _subInfoText.fontSize = 16;
@@ -1287,6 +1293,7 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         _subInfoText.color = InkArtColors.Mid;
         _subInfoText.raycastTarget = false;
         _subInfoText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _subInfoText.verticalOverflow = VerticalWrapMode.Overflow;
         CombatUiFontProvider.ApplyRole(_subInfoText, UiFontRole.BodyBold);
         subObj.SetActive(false);
 
@@ -1343,6 +1350,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         _keycapTex = CreateInkKeycapTexture(96, 40);
         _ringTex = CreateOpenInkBrushRingTexture(128, InkArtColors.Dense, accentVermilion: false);
         _warnRingTex = CreateOpenInkBrushRingTexture(128, InkArtColors.Dense, accentVermilion: true);
+        _wideRingTex = CreateOpenInkRoundedStrokeTexture(256, 96, InkArtColors.Dense, accentVermilion: false);
+        _warnWideRingTex = CreateOpenInkRoundedStrokeTexture(256, 96, InkArtColors.Dense, accentVermilion: true);
 
         _sealNeutralSprite = InkUiArtFactory.CreateSealSprite(96, ShuiMoPalette.Vermillion);
         _sealApproveSprite = InkUiArtFactory.CreateSealSprite(96, Color.Lerp(ShuiMoPalette.Vermillion, ShuiMoPalette.BurntSienna, 0.22f));
@@ -1555,12 +1564,98 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         return tex;
     }
 
+    /// <summary>生成宽条形目标专用的毛笔不闭合圆角墨圈，沿外缘勾勒不压挡内部卡片或数值。</summary>
+    private static Texture2D CreateOpenInkRoundedStrokeTexture(int width, int height, Color32 baseInk, bool accentVermilion)
+    {
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        var pixels = new Color32[width * height];
+
+        Color inkCol = baseInk;
+        Color cinnabar = InkArtColors.Cinnabar;
+        float halfW = (width - 1) * 0.5f;
+        float halfH = (height - 1) * 0.5f;
+        float boxHalfW = halfW - 10f;
+        float boxHalfH = halfH - 10f;
+        float cornerR = Mathf.Min(boxHalfW, boxHalfH) * 0.42f;
+
+        const float startDeg = 68f;
+        const float sweepDeg = 310f;
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                float px = x - halfW;
+                float py = y - halfH;
+                float angleDeg = Mathf.Atan2(py / Mathf.Max(1f, halfH), px / Mathf.Max(1f, halfW)) * Mathf.Rad2Deg;
+                if (angleDeg < 0f) angleDeg += 360f;
+                float along = angleDeg - startDeg;
+                if (along < 0f) along += 360f;
+                if (along > sweepDeg)
+                {
+                    pixels[y * width + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                float qx = Mathf.Abs(px) - (boxHalfW - cornerR);
+                float qy = Mathf.Abs(py) - (boxHalfH - cornerR);
+                float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+                float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
+                float sdf = outside + inside - cornerR;
+
+                float nx = x / (float)(width - 1);
+                float ny = y / (float)(height - 1);
+                float wobble = (Mathf.PerlinNoise(nx * 10f + 2.3f, ny * 6f + 4.1f) - 0.5f) * 3.0f;
+                float progress = along / sweepDeg;
+                float halfStroke = progress < 0.08f
+                    ? Mathf.Lerp(2.2f, 3.8f, progress / 0.08f)
+                    : progress > 0.78f
+                        ? Mathf.Lerp(3.2f, 1.3f, (progress - 0.78f) / 0.22f)
+                        : 3.1f + 0.6f * Mathf.Sin(progress * Mathf.PI * 4f);
+
+                float dist = Mathf.Abs(sdf + wobble);
+                if (dist >= halfStroke)
+                {
+                    pixels[y * width + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                float radialAlpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - dist / halfStroke));
+                float dryGrain = Mathf.PerlinNoise(nx * 28f + 5.1f, ny * 16f + 1.9f);
+                float flyingWhite = progress > 0.68f
+                    ? Mathf.Clamp01(1f - (progress - 0.68f) / 0.32f * (1.1f - dryGrain))
+                    : Mathf.Clamp01(0.76f + dryGrain * 0.32f);
+                float endTaper = progress < 0.03f
+                    ? progress / 0.03f
+                    : progress > 0.94f
+                        ? (1f - progress) / 0.06f
+                        : 1f;
+
+                float alpha = Mathf.Clamp01(radialAlpha * flyingWhite * endTaper * 0.92f);
+                Color col = accentVermilion ? Color.Lerp(inkCol, cinnabar, 0.56f) : inkCol;
+                pixels[y * width + x] = new Color32(
+                    (byte)Mathf.RoundToInt(col.r * 255f),
+                    (byte)Mathf.RoundToInt(col.g * 255f),
+                    (byte)Mathf.RoundToInt(col.b * 255f),
+                    (byte)Mathf.RoundToInt(alpha * 255f));
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply(false, false);
+        return tex;
+    }
+
     private void DestroyOwnedResources()
     {
         if (_paperTex != null) { Destroy(_paperTex); _paperTex = null; }
         if (_keycapTex != null) { Destroy(_keycapTex); _keycapTex = null; }
         if (_ringTex != null) { Destroy(_ringTex); _ringTex = null; }
         if (_warnRingTex != null) { Destroy(_warnRingTex); _warnRingTex = null; }
+        if (_wideRingTex != null) { Destroy(_wideRingTex); _wideRingTex = null; }
+        if (_warnWideRingTex != null) { Destroy(_warnWideRingTex); _warnWideRingTex = null; }
         DestroySprite(ref _sealNeutralSprite);
         DestroySprite(ref _sealApproveSprite);
         DestroySprite(ref _sealWarnSprite);
