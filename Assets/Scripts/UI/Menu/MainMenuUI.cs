@@ -422,9 +422,9 @@ public sealed class MainMenuUI : MonoBehaviour
             InkUiLayout.ApplyScreenPercentRect(_rankButton.GetComponent<RectTransform>(), 64.8f, 81.0f, 81.3f, 86.2f);
 
             // 右下留白处小角标（流派 / 设置 / 退出），不增加次按钮行且在浅宣纸底上高对比可读
-            InkUiLayout.ApplyScreenPercentRect(_stylesButton.GetComponent<RectTransform>(), 59.0f, 90.5f, 66.5f, 96.5f);
-            InkUiLayout.ApplyScreenPercentRect(_settingsButton.GetComponent<RectTransform>(), 68.0f, 90.5f, 75.5f, 96.5f);
-            InkUiLayout.ApplyScreenPercentRect(_quitButton.GetComponent<RectTransform>(), 77.0f, 90.5f, 84.5f, 96.5f);
+            InkUiLayout.ApplyScreenPercentRect(_stylesButton.GetComponent<RectTransform>(), 58.5f, 90.5f, 64.5f, 96.5f);
+            InkUiLayout.ApplyScreenPercentRect(_settingsButton.GetComponent<RectTransform>(), 65.5f, 90.5f, 71.5f, 96.5f);
+            InkUiLayout.ApplyScreenPercentRect(_quitButton.GetComponent<RectTransform>(), 72.5f, 90.5f, 78.5f, 96.5f);
 
             InkUiLayout.ApplyScreenPercentRect(_retryButton.GetComponent<RectTransform>(), 64.8f, 88.0f, 81.3f, 94.0f);
 

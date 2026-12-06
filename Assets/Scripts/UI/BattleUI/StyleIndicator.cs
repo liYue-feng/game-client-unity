@@ -20,7 +20,12 @@ public class StyleIndicator : MonoBehaviour
     [Tooltip("特殊资源滑块")]
     public Slider resourceSlider;
 
+    private const float SealSize = 32f;
+    private const float SealSpacing = 36f;
+    private const float CaptionOffsetX = SealSize * 0.5f + 6f;
+
     private Text _caption;
+    private RectTransform _captionRect;
     private Image[] _seals;
     private Text[] _sealLabels;
     private Sprite _activeSealSprite;
@@ -135,8 +140,8 @@ public class StyleIndicator : MonoBehaviour
             sealRect.anchorMin = new Vector2(0.5f, 1f);
             sealRect.anchorMax = new Vector2(0.5f, 1f);
             sealRect.pivot = new Vector2(0.5f, 1f);
-            sealRect.anchoredPosition = new Vector2(0f, -i * 36f);
-            sealRect.sizeDelta = new Vector2(32f, 32f);
+            sealRect.anchoredPosition = new Vector2(0f, -i * SealSpacing);
+            sealRect.sizeDelta = new Vector2(SealSize, SealSize);
 
             var image = seal.AddComponent<Image>();
             image.sprite = _unlockedSealSprite;
@@ -170,15 +175,16 @@ public class StyleIndicator : MonoBehaviour
             _sealLabels[i] = label;
         }
 
-        // 流派资源轻提示（紧贴印章列下方，无厚重框体，保持 16px 清晰可读）
+        // 流派资源轻提示：只在资源大于 0 时贴在当前印章右侧，不在底图上单独悬一行字
+        // （概念稿 HUD 没有这行说明，常驻显示会压在背景的篱笆、竹林上）。
         var captionObject = new GameObject("Caption");
         captionObject.transform.SetParent(parent, false);
-        var captionRect = captionObject.AddComponent<RectTransform>();
-        captionRect.anchorMin = new Vector2(0f, 1f);
-        captionRect.anchorMax = new Vector2(0f, 1f);
-        captionRect.pivot = new Vector2(0f, 1f);
-        captionRect.anchoredPosition = new Vector2(0f, -184f);
-        captionRect.sizeDelta = new Vector2(180f, 22f);
+        _captionRect = captionObject.AddComponent<RectTransform>();
+        _captionRect.anchorMin = new Vector2(0.5f, 1f);
+        _captionRect.anchorMax = new Vector2(0.5f, 1f);
+        _captionRect.pivot = new Vector2(0f, 0.5f);
+        _captionRect.anchoredPosition = new Vector2(CaptionOffsetX, -SealSize * 0.5f);
+        _captionRect.sizeDelta = new Vector2(120f, 22f);
 
         _caption = captionObject.AddComponent<Text>();
         CombatUiFontProvider.ApplyRole(_caption, UiFontRole.BodyBold);
@@ -188,6 +194,10 @@ public class StyleIndicator : MonoBehaviour
         _caption.horizontalOverflow = HorizontalWrapMode.Overflow;
         _caption.verticalOverflow = VerticalWrapMode.Overflow;
         _caption.raycastTarget = false;
+        var outline = captionObject.AddComponent<Outline>();
+        outline.effectColor = new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.85f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        captionObject.SetActive(false);
     }
 
     private void UpdateDisplay(CombatStyleID currentStyle)
@@ -228,9 +238,20 @@ public class StyleIndicator : MonoBehaviour
             }
         }
 
-        if (_caption != null && data != null && styles != null)
+        if (_caption != null)
         {
-            _caption.text = data.styleName + " · " + data.specialResourceName + " " + styles.SpecialResource + "/" + data.specialResourceMax;
+            bool showResource = data != null && styles != null && styles.SpecialResource > 0;
+            if (showResource)
+            {
+                _caption.text = data.specialResourceName + " " + styles.SpecialResource;
+                int index = Mathf.Clamp((int)currentStyle - 1, 0, 4);
+                _captionRect.anchoredPosition = new Vector2(CaptionOffsetX, -index * SealSpacing - SealSize * 0.5f);
+            }
+
+            if (_caption.gameObject.activeSelf != showResource)
+            {
+                _caption.gameObject.SetActive(showResource);
+            }
         }
 
         if (resourceSlider != null && data != null && styles != null)
