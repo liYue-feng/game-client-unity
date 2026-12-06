@@ -115,16 +115,21 @@ namespace Game
                 }
             }
 
-            if (!string.Equals(SceneManager.GetActiveScene().name, _settings.StartupSceneName, StringComparison.Ordinal))
+            var startupScene = _settings.StartupSceneName;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Browser builds open the menu before any battle bundle is downloaded.
+            if (_settings.RuntimeMode == RuntimeMode.Offline) startupScene = "MenuScene";
+#endif
+            if (!string.Equals(SceneManager.GetActiveScene().name, startupScene, StringComparison.Ordinal))
             {
                 FailureStage = "Scene.Load";
                 AsyncOperation loadOperation;
                 try
                 {
-                    loadOperation = SceneManager.LoadSceneAsync(_settings.StartupSceneName, LoadSceneMode.Single);
+                    loadOperation = SceneManager.LoadSceneAsync(startupScene, LoadSceneMode.Single);
                     if (loadOperation == null)
                     {
-                        throw new InvalidOperationException($"Failed to start loading scene '{_settings.StartupSceneName}'.");
+                        throw new InvalidOperationException($"Failed to start loading scene '{startupScene}'.");
                     }
                 }
                 catch (Exception exception)
@@ -138,9 +143,9 @@ namespace Game
                     yield return null;
                 }
 
-                if (!string.Equals(SceneManager.GetActiveScene().name, _settings.StartupSceneName, StringComparison.Ordinal))
+                if (!string.Equals(SceneManager.GetActiveScene().name, startupScene, StringComparison.Ordinal))
                 {
-                    FailInitialization(new InvalidOperationException($"Scene '{_settings.StartupSceneName}' did not become active."));
+                    FailInitialization(new InvalidOperationException($"Scene '{startupScene}' did not become active."));
                     yield break;
                 }
             }

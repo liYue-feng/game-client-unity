@@ -42,7 +42,7 @@ def main() -> None:
     if args.grade:
         for chapter, name in enumerate(('plate-hud.png', 'plate-hud-ch2-final.png'), 1):
             with Image.open(args.concepts/'plates'/name) as image:
-                grade_plate(image, chapter).save(Path('Assets/Resources/BattlePlates')/name)
+                grade_plate(image, chapter).save(Path('Assets/DeferredAssets/BattlePlates')/name)
     if args.compare:
         args.out.mkdir(parents=True, exist_ok=True)
         reference = Image.open(args.concepts/'mockups'/'A-splash_2-hud.png').convert('RGB')

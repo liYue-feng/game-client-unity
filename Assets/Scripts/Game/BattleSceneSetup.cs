@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -62,7 +63,30 @@ public class BattleSceneSetup : MonoBehaviour
 
     public bool BattleHotkeysEnabled { get; set; } = true;
 
-    private void Start()
+    private System.Collections.IEnumerator Start()
+    {
+        var catalog = LevelCatalog.LoadProduction();
+        var level = catalog.Find(LevelRunContext.SelectedLevel) ?? catalog.Find(catalog.FirstLevel);
+        var groups = DeferredGameAssets.BattleGroups(level?.chapter ?? 1).ToArray();
+        if (System.Array.Exists(groups, group => !DeferredGameAssets.IsReady(group)))
+        {
+            var loading = RequireService(LoadingScreen.Instance, nameof(LoadingScreen));
+            loading.ShowAndWait(0f);
+            yield return null;
+            yield return DeferredGameAssets.EnsureAll(this, groups);
+            // A failed download is retryable; remain out of combat rather than
+            // starting a run with a partially loaded scene and invisible art.
+            if (System.Array.Exists(groups, group => !DeferredGameAssets.IsReady(group)))
+            {
+                loading.Hide();
+                SceneTransitionManager.Instance.GoToMainMenu();
+                yield break;
+            }
+        }
+        InitializeBattle();
+    }
+
+    private void InitializeBattle()
     {
         _startTime = Time.time;
 

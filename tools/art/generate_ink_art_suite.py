@@ -26,7 +26,7 @@ from tools.art.validate_combat_art import validate_asset
 
 ROOT = Path(__file__).resolve().parents[2]
 GEN_DIR = ROOT / "SourceArt" / "Generated"
-COMBAT_ART_DIR = ROOT / "Assets" / "Resources" / "CombatArt"
+COMBAT_ART_DIR = ROOT / "Assets" / "DeferredAssets" / "CombatArt"
 SPRITES_DIR = ROOT / "Assets" / "Resources" / "Sprites"
 
 # Palette aligned with ShuiMoPalette.cs
@@ -1121,7 +1121,7 @@ def main() -> None:
     for idx_a, (asset_id, role, action, frames, rows, cols, cell, desc) in enumerate(action_catalog):
         cfg = anchors[role]
         rel_dir = "Player" if role == "Player" else f"Enemies/{role}"
-        target_rel = f"Assets/Resources/CombatArt/{rel_dir}/{action}.png"
+        target_rel = f"Assets/DeferredAssets/CombatArt/{rel_dir}/{action}.png"
         target_path = ROOT / target_rel
         target_path.parent.mkdir(parents=True, exist_ok=True)
 

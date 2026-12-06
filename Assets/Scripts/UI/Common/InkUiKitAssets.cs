@@ -31,10 +31,15 @@ public static class InkUiKitAssets
         }
 
         Attempted.Add(relativePath);
-        var loaded = Resources.Load<Sprite>(RootPath + relativePath);
+        var loaded = DeferredGameAssets.Load<Sprite>(RootPath + relativePath);
         if (loaded != null)
         {
             Cache[relativePath] = loaded;
+        }
+        else if (DeferredGameAssets.GroupFor(RootPath + relativePath) != null)
+        {
+            // This miss may be from an unloaded bundle, not a missing asset.
+            Attempted.Remove(relativePath);
         }
 
         return loaded;

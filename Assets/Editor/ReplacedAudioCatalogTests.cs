@@ -54,7 +54,7 @@ namespace Game.Editor
                 foreach (var pair in SoundCatalog.Catalog)
                 {
                     var resourceName = Path.GetFileNameWithoutExtension(pair.Value.suggestedFile);
-                    var clip = Resources.Load<AudioClip>("Sounds/" + resourceName);
+                    var clip = DeferredGameAssets.Load<AudioClip>("Sounds/" + resourceName);
                     Assert.That(clip, Is.Not.Null, pair.Key);
                     Assert.That(audio.IsLoadedFromResources(pair.Key), Is.True, pair.Key);
                     Assert.That(clip.length, Is.GreaterThan(PlaceholderSeconds[pair.Key]), pair.Key);
@@ -297,7 +297,7 @@ namespace Game.Editor
 
         private static void AssertImport(string key, string fileName)
         {
-            var assetPath = "Assets/Resources/Sounds/" + fileName;
+            var assetPath = "Assets/" + (key.StartsWith("bgm_", StringComparison.Ordinal) ? "DeferredAssets" : "Resources") + "/Sounds/" + fileName;
             var importer = AssetImporter.GetAtPath(assetPath) as AudioImporter;
             Assert.That(importer, Is.Not.Null, key);
             Assert.That(importer.forceToMono, Is.True, key);
@@ -314,7 +314,7 @@ namespace Game.Editor
 
         private static float ReadMidpointRms(string fileName)
         {
-            var path = Path.Combine(Application.dataPath, "Resources", "Sounds", fileName);
+            var path = Path.Combine(Application.dataPath, "DeferredAssets", "Sounds", fileName);
             var bytes = File.ReadAllBytes(path);
             var dataLength = BitConverter.ToInt32(bytes, 40);
             var sampleCount = dataLength / 2;

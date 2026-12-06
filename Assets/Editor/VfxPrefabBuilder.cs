@@ -43,7 +43,7 @@ namespace Game.Editor
         [MenuItem("Tools/Game/Build Ink VFX Prefabs")]
         public static void Build()
         {
-            const string outputDirectory = "Assets/Resources/VFX";
+            const string outputDirectory = "Assets/DeferredAssets/VFX";
             const string textureDirectory = "Assets/Art/InkVfx";
             Directory.CreateDirectory(outputDirectory);
             Directory.CreateDirectory(textureDirectory);

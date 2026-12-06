@@ -43,7 +43,7 @@ public sealed class VfxLibrary : MonoBehaviour
         }
 
         var resourcePath = "VFX/" + effectId;
-        var prefab = Resources.Load<GameObject>(resourcePath);
+        var prefab = DeferredGameAssets.Load<GameObject>(resourcePath);
         if (prefab == null)
         {
             return false;

@@ -42,11 +42,11 @@ namespace Game.Editor
                 Place(root.transform, "Assets/Resources/Sprites/Environment/BG_MidForest.png", new Vector3(0f, 1.5f, 1f), 12f);
                 Place(root.transform, "Assets/Resources/Sprites/Environment/BG_NearGround.png", new Vector3(0f, 0.35f, 0f), 12f);
                 Place(root.transform, "Assets/Resources/Sprites/Environment/GroundTiles.png", new Vector3(0f, -0.15f, -1f), 12f);
-                PlaceFrame(root.transform, "Assets/Resources/CombatArt/Player/Idle.png", new Vector3(-4.2f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/Resources/CombatArt/Enemies/Grunt/Idle.png", new Vector3(-2.2f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/Resources/CombatArt/Enemies/Archer/Idle.png", new Vector3(-0.4f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/Resources/CombatArt/Enemies/Elite/Idle.png", new Vector3(1.6f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/Resources/CombatArt/Enemies/Boss/Idle.png", new Vector3(4.0f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Player/Idle.png", new Vector3(-4.2f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Grunt/Idle.png", new Vector3(-2.2f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Archer/Idle.png", new Vector3(-0.4f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Elite/Idle.png", new Vector3(1.6f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Boss/Idle.png", new Vector3(4.0f, 0f, -2f));
                 Save(camera, path);
             }
             finally
@@ -59,7 +59,7 @@ namespace Game.Editor
         private static void CaptureTitle(string path)
         {
             var paper = new Color(242f / 255f, 236f / 255f, 224f / 255f, 1f);
-            var sprite = LoadSprite("Assets/Resources/Sprites/Characters/TitleCharacter.png");
+            var sprite = LoadSprite("Assets/ArchiveArt/TitleCharacter.png");
             var worldHeight = sprite.rect.height / sprite.pixelsPerUnit;
             var camera = CreateCamera(paper, worldHeight * 0.5f);
             var root = new GameObject("TitleEvidence");

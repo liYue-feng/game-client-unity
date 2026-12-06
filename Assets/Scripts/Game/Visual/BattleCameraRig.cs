@@ -35,8 +35,8 @@ public sealed class BattleCameraRig : MonoBehaviour
     public void ConfigureBackdrop(int chapter)
     {
         var path = chapter == 2 ? "plate-hud-ch2-final" : "plate-hud";
-        var art = Resources.Load<Sprite>($"BattlePlates/{path}");
-        _paper = MakeLayer("BattlePaper", transform, Resources.Load<Sprite>("BattlePlates/paper"), -41);
+        var art = DeferredGameAssets.Load<Sprite>($"BattlePlates/{path}");
+        _paper = MakeLayer("BattlePaper", transform, DeferredGameAssets.Load<Sprite>("BattlePlates/paper"), -41);
         _plate = new GameObject("BattlePlateLayers").transform;
         _plate.SetParent(transform, false);
         _plateOriginX = transform.position.x;

@@ -238,7 +238,7 @@ private static byte[] BuildText()
         $source = Get-Content -Raw $spriteLoaderPath
         $source | Should Match '_archerSprite\s*=\s*TryLoadSprite\("Sprites/Enemies/Archer"\)'
         $source | Should Match '_eliteSprite\s*=\s*TryLoadSprite\("Sprites/Enemies/Elite"\)'
-        $source | Should Match 'return\s+Resources\.Load<Sprite>\(path\)'
+        $source | Should Match 'return\s+DeferredGameAssets\.Load<Sprite>\(path\)'
         $source | Should Not Match 'Resources\.Load<Texture2D>\(path\)'
         $source | Should Not Match 'Sprite\.Create\('
     }
@@ -266,7 +266,8 @@ private static byte[] BuildText()
         $entries.Count | Should BeGreaterThan 0
 
         foreach ($entry in $entries) {
-            $wav = Join-Path $soundsRoot $entry.File
+            $root = if ($entry.Key -like 'bgm_*') { Join-Path $projectRoot 'Assets/DeferredAssets/Sounds' } else { $soundsRoot }
+            $wav = Join-Path $root $entry.File
             $wav | Should Exist
             if (-not (Test-Path -LiteralPath $wav)) { continue }
 

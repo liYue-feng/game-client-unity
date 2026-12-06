@@ -230,7 +230,7 @@ def main() -> None:
     parser.add_argument('--concepts', type=Path, default=Path('F:/ui-concepts'))
     parser.add_argument('--role', choices=SHEETS, action='append')
     args = parser.parse_args()
-    output = Path('Assets/Resources/BattleAnimation')
+    output = Path('Assets/DeferredAssets/BattleAnimation')
     review = Path('SourceArt/Review')
     review.mkdir(parents=True, exist_ok=True)
     for role in args.role or SHEETS:

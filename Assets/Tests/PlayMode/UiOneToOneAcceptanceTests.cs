@@ -305,7 +305,7 @@ namespace Game.Tests.PlayMode
                     bool biting = action == "Attack" && frame == 1 && state == "Attack";
                     if (!walking && !biting) continue;
 
-                    var asset = Resources.Load<Sprite>($"BattleAnimation/Enemies/Grunt/{action}/{frame:00}");
+                    var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/DeferredAssets/BattleAnimation/Enemies/Grunt/{action}/{frame:00}.png");
                     Assert.That(asset, Is.Not.Null, action);
                     Assert.That(renderer.sprite.texture, Is.SameAs(asset.texture), action);
                     bool right = walking ? direction > 0 : (int)facingProperty.GetValue(grunt) > 0;
@@ -430,11 +430,11 @@ namespace Game.Tests.PlayMode
             var frame = player.sprite;
             // 动画器按脚底调整 Pivot，保留原始帧纹理；确认截图不是旧立绘。
             var resource = $"BattleAnimation/Player/Idle/{frame.name}";
-            var importedFrame = Resources.Load<Sprite>(resource);
+            var png = $"Assets/DeferredAssets/{resource}.png";
+            var importedFrame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(png);
             Assert.That(importedFrame, Is.Not.Null, resource);
             Assert.That(frame.texture, Is.SameAs(importedFrame.texture));
             Assert.That(GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(camera), player.bounds), Is.True);
-            var png = $"Assets/Resources/{resource}.png";
             var line = FormattableString.Invariant(
                 $"{png},{frame.pixelsPerUnit},{Mathf.Abs(player.transform.lossyScale.y)},{camera.orthographicSize * 2f}");
             var path = Path.Combine(Application.dataPath, "..", "Logs", "accept-hud-player-frame.csv");

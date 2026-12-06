@@ -37,6 +37,7 @@ namespace Game.Editor.Build
             var compression = PlayerSettings.WebGL.compressionFormat;
             var fallback = PlayerSettings.WebGL.decompressionFallback;
             var symbols = PlayerSettings.WebGL.debugSymbolMode;
+            var splash = PlayerSettings.SplashScreen.show;
             var optimization = UnityEditor.WebGL.UserBuildSettings.codeOptimization;
             try
             {
@@ -47,8 +48,10 @@ namespace Game.Editor.Build
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
                 PlayerSettings.WebGL.decompressionFallback = false;
                 PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
+                PlayerSettings.SplashScreen.show = false;
                 UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
 
+                StageDeferredBundles.PreparedDirectory = DeferredBundleBuild.Build(target);
                 BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     target = target,
@@ -65,6 +68,7 @@ namespace Game.Editor.Build
             }
             finally
             {
+                StageDeferredBundles.PreparedDirectory = null;
                 PlayerSettings.SetScriptingBackend(named, backend);
                 PlayerSettings.SetManagedStrippingLevel(named, stripping);
                 PlayerSettings.SetIl2CppCodeGeneration(named, generation);
@@ -72,6 +76,7 @@ namespace Game.Editor.Build
                 PlayerSettings.WebGL.compressionFormat = compression;
                 PlayerSettings.WebGL.decompressionFallback = fallback;
                 PlayerSettings.WebGL.debugSymbolMode = symbols;
+                PlayerSettings.SplashScreen.show = splash;
                 UnityEditor.WebGL.UserBuildSettings.codeOptimization = optimization;
             }
 #else

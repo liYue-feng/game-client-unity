@@ -70,7 +70,9 @@ namespace Game.Tests.PlayMode
 
                     Assert.That((bool)isLoaded.Invoke(audio, new object[] { key }), Is.True,
                         $"AudioManager did not load '{key}' from {resourcePath}.");
-                    var clip = Resources.Load<AudioClip>(resourcePath);
+                    var clip = key.StartsWith("bgm_", StringComparison.Ordinal)
+                        ? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/DeferredAssets/Sounds/" + suggestedFile)
+                        : Resources.Load<AudioClip>(resourcePath);
                     Assert.That(clip, Is.Not.Null, $"Missing generated audio resource {resourcePath}.");
                     Assert.That(clip.samples, Is.GreaterThan(0), $"Audio resource {resourcePath} is empty.");
                     Assert.That(clip.length, Is.GreaterThan(0f), $"Audio resource {resourcePath} has no duration.");

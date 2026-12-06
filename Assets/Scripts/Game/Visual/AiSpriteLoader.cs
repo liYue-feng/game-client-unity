@@ -24,7 +24,7 @@ public static class AiSpriteLoader
     private static Sprite _archerSprite;
     private static Sprite _eliteSprite;
     private static Sprite _bossSprite;
-    private static Sprite _titleCharacterSprite;
+
     private static readonly Dictionary<string, Sprite[]> _animationFramesCache = new Dictionary<string, Sprite[]>();
 
     /// <summary>
@@ -40,7 +40,7 @@ public static class AiSpriteLoader
         _archerSprite = TryLoadSprite("Sprites/Enemies/Archer");
         _eliteSprite = TryLoadSprite("Sprites/Enemies/Elite");
         _bossSprite = TryLoadSprite("Sprites/Enemies/Boss");
-        _titleCharacterSprite = TryLoadSprite("Sprites/Characters/TitleCharacter");
+
         _animationFramesCache.Clear();
 
         _resourcesLoaded = true;
@@ -92,14 +92,6 @@ public static class AiSpriteLoader
         return _bossSprite != null ? _bossSprite : PlaceholderSpriteFactory.BossSprite();
     }
 
-    /// <summary>
-    /// 获取标题角色Sprite（Q版水墨武者对决）。
-    /// </summary>
-    public static Sprite TitleCharacterSprite()
-    {
-        if (!_resourcesLoaded) PreloadAllSprites();
-        return _titleCharacterSprite != null ? _titleCharacterSprite : null;
-    }
 
     /// <summary>
     /// 获取敌人通用Sprite（回退到占位符）。
@@ -125,7 +117,7 @@ public static class AiSpriteLoader
             return cached;
         }
 
-        var loaded = Resources.LoadAll<Sprite>(resourcePath);
+        var loaded = DeferredGameAssets.LoadFrames(resourcePath);
         if (loaded == null || loaded.Length == 0)
         {
             return null;
@@ -158,6 +150,6 @@ public static class AiSpriteLoader
 
     private static Sprite TryLoadSprite(string path)
     {
-        return Resources.Load<Sprite>(path);
+        return DeferredGameAssets.Load<Sprite>(path);
     }
 }

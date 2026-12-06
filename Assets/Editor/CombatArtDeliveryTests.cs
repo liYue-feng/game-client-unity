@@ -119,7 +119,8 @@ namespace Game.Editor
                     for (int i = 0; i < count; i++)
                     {
                         var path = $"BattleAnimation/Enemies/Grunt/{action}/{i:00}";
-                        var imported = Resources.Load<Sprite>(path);
+                        Assert.That(Resources.Load<Sprite>(path), Is.Null, "Must not be in the first resource pack");
+                        var imported = DeferredGameAssets.Load<Sprite>(path);
                         Assert.That(imported, Is.Not.Null, path);
                         Assert.That(clips[action][i].texture, Is.SameAs(imported.texture), path);
                     }

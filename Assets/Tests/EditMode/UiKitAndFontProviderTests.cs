@@ -109,6 +109,9 @@ namespace Game.Tests.EditMode
             foreach (var path in requiredPaths)
             {
                 var sprite = Resources.Load<Sprite>(path);
+                var deferred = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/DeferredAssets/{path}.png");
+                Assert.That(sprite == null || deferred == null, Is.True, $"Duplicate first-pack sprite '{path}'.");
+                sprite = sprite != null ? sprite : deferred;
                 Assert.That(sprite, Is.Not.Null, $"UIKit sprite '{path}' must load as Sprite.");
                 Assert.That(sprite.texture, Is.Not.Null, $"UIKit sprite '{path}' texture is null.");
                 Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Bilinear),

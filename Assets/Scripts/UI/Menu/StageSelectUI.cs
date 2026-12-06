@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Gameplay;
 using UnityEngine;
@@ -84,6 +85,7 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private int _currentChapter = 1;
     private int _selectedStageIndex = 1;
+    private Coroutine _chapterArtRequest;
 
     private Texture2D _paperTex;
     private Image _ch1PlateImage;
@@ -191,7 +193,7 @@ public sealed class StageSelectUI : MonoBehaviour
         ch2FarGo.transform.SetParent(_ch2BackdropGroup.transform, false);
         Stretch(ch2FarGo.AddComponent<RectTransform>());
         _ch2FarImage = ch2FarGo.AddComponent<Image>();
-        _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(2, "far");
+
         _ch2FarImage.color = new Color(1f, 1f, 1f, 0.36f);
         _ch2FarImage.preserveAspect = false;
         _ch2FarImage.raycastTarget = false;
@@ -208,7 +210,7 @@ public sealed class StageSelectUI : MonoBehaviour
         ch2MapGo.transform.SetParent(_ch2BackdropGroup.transform, false);
         InkUiLayout.ApplyScreenPercentRect(ch2MapGo.AddComponent<RectTransform>(), 4.6f, 20.7f, 95.4f, 87.4f);
         _ch2MapImage = ch2MapGo.AddComponent<Image>();
-        _ch2MapImage.sprite = InkUiKitAssets.GetChapterMap(2);
+
         _ch2MapImage.preserveAspect = false;
         _ch2MapImage.raycastTarget = false;
 
@@ -524,6 +526,20 @@ public sealed class StageSelectUI : MonoBehaviour
 
         RefreshNodes();
         RefreshDetailBar();
+        if (!isCh1 && _chapterArtRequest == null && !DeferredGameAssets.IsReady(DeferredGameAssets.ChapterTwoMap))
+            _chapterArtRequest = StartCoroutine(RefreshChapterTwoArt());
+    }
+
+    private IEnumerator RefreshChapterTwoArt()
+    {
+        yield return DeferredGameAssets.Ensure(DeferredGameAssets.ChapterTwoMap);
+        _chapterArtRequest = null;
+        if (_currentChapter != 2 || !DeferredGameAssets.IsReady(DeferredGameAssets.ChapterTwoMap)) yield break;
+        _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(2, "far");
+        _ch2FarImage.enabled = _ch2FarImage.sprite != null;
+        _ch2MapImage.sprite = InkUiKitAssets.GetChapterMap(2);
+        _ch2MapImage.enabled = _ch2MapImage.sprite != null;
+        RefreshNodes();
     }
 
     public void SelectStage(int stageIndexOneBased)

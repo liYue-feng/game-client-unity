@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Core;
 
@@ -51,6 +52,7 @@ public class AudioManager : MonoBehaviour, IGameService
     private bool _sceneHooksRegistered;
     private string _currentBgmKey;
     private string _targetBgmKey;
+    private bool _menuMusicLoading;
     private float _fadeDuration;
     private float _fadeElapsed;
     private bool _fading;
@@ -352,7 +354,7 @@ public class AudioManager : MonoBehaviour, IGameService
             string resourceName = suggestedFile.Replace(".wav", "").Replace(".mp3", "");
 
             // 尝试从 Resources/Sounds/ 加载
-            var clip = Resources.Load<AudioClip>($"{SoundsResourcePath}/{resourceName}");
+            var clip = DeferredGameAssets.Load<AudioClip>($"{SoundsResourcePath}/{resourceName}");
 
             if (clip != null)
             {
@@ -410,10 +412,6 @@ public class AudioManager : MonoBehaviour, IGameService
         TryAddPlaceholder("ambient_wind", () => GenerateNoiseClip(1.5f, 0.1f));
         TryAddPlaceholder("ambient_rain", () => GenerateNoiseClip(2f, 0.08f));
 
-        // BGM（长循环）
-        TryAddPlaceholder("bgm_menu", () => GenerateToneClip(196f, 3f, 0.15f));
-        TryAddPlaceholder("bgm_battle", () => GenerateToneClip(130f, 3f, 0.2f));
-        TryAddPlaceholder("bgm_boss", () => GenerateToneClip(65f, 3f, 0.3f));
 
         // 结束
         TryAddPlaceholder("game_over", () => GenerateToneClip(160f, 0.5f, 0.5f));
@@ -449,7 +447,19 @@ public class AudioManager : MonoBehaviour, IGameService
         }
 
         if (_bgmA == null || string.IsNullOrEmpty(clipName)) return;
-        if (!_clips.TryGetValue(clipName, out var clip) || clip == null) return;
+        if (!_clips.TryGetValue(clipName, out var clip) || clip == null)
+        {
+            var resource = SoundsResourcePath + "/" + clipName;
+            clip = DeferredGameAssets.Load<AudioClip>(resource);
+            if (clip == null)
+            {
+                if (clipName == BgmCueState.Menu && !_menuMusicLoading && !DeferredGameAssets.IsReady(DeferredGameAssets.MenuMusic))
+                    StartCoroutine(LoadMenuMusic(fadeSeconds));
+                return;
+            }
+            _clips[clipName] = clip;
+            _loadedFromResources.Add(clipName);
+        }
         if (_targetBgmKey == clipName && (_fading || (_bgmActive != null && _bgmActive.clip != null)))
         {
             return;
@@ -493,6 +503,15 @@ public class AudioManager : MonoBehaviour, IGameService
         _fadeDuration = fadeSeconds;
         _fadeElapsed = 0f;
         _fading = true;
+    }
+
+    private IEnumerator LoadMenuMusic(float fadeSeconds)
+    {
+        _menuMusicLoading = true;
+        try { yield return DeferredGameAssets.Ensure(DeferredGameAssets.MenuMusic); }
+        finally { _menuMusicLoading = false; }
+        if (DeferredGameAssets.IsReady(DeferredGameAssets.MenuMusic) && SceneManager.GetActiveScene().name == "MenuScene")
+            PlayBGM(BgmCueState.Menu, fadeSeconds);
     }
 
     public void TickBgmFade(float deltaTime)
