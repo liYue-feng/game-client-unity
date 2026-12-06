@@ -1,5 +1,6 @@
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -7,6 +8,20 @@ import subset_source_han_serif as mod
 
 
 class SubsetSourceHanSerifTests(unittest.TestCase):
+    def test_scan_includes_config_ui_docs_nested_literals_and_escaped_han(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            project = pathlib.Path(root)
+            for name, text in {
+                'Assets/Menu.cs': r'var s = $"{Name("裱")}\x79C0"; // 皴',
+                'Assets/Levels/campaign.json': r'{"title":"雾\u5F71"}',
+                'docs/ui-1to1-report.md': '操作说明：砚',
+            }.items():
+                path = project / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding='utf-8')
+            scanned = set().union(*mod.scan_project_characters(project).values())
+            self.assertTrue(set('裱秀皴雾影砚') <= scanned)
+
     def test_gb2312_level1_contains_3755_hanzi_including_common_ui_chars(self) -> None:
         chars = mod.generate_gb2312_level1_chars()
         self.assertEqual(len(chars), 3755)

@@ -5,7 +5,7 @@ Follows docs/art-direction.md section 10:
   - ZhiMangXing-Regular.ttf : Large hero/section/result titles ("剑", "胜利", "落败", chapter titles).
   - MaShanZheng-Regular.ttf : Buttons, stage names, scroll titles, seal badges.
   - Both fonts are SIL OFL 1.1; licenses are copied alongside metadata into Assets/Fonts/Calligraphy/.
-  - Punctuation missing from the calligraphy fonts (such as '·') falls back to Source Han Serif CN at runtime.
+  - Reports symbols unavailable in each upstream font so the UI fallback can be checked separately.
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from subset_source_han_serif import (  # noqa: E402
-    extract_chars_from_csharp,
-    extract_chars_from_unity_yaml,
+    COMMON_CJK_PUNCTUATION_AND_SYMBOLS,
+    HAN_RE,
     generate_printable_ascii,
     scan_project_characters,
 )
@@ -56,7 +56,7 @@ def sha256_file(path: Path) -> str:
 def collect_calligraphy_charset(project_root: Path) -> tuple[list[str], dict[str, int]]:
     scanned = scan_project_characters(project_root)
     project_all = set().union(*scanned.values())
-    extra = set(CALLIGRAPHY_EXTRA_CHARS)
+    extra = set(CALLIGRAPHY_EXTRA_CHARS + COMMON_CJK_PUNCTUATION_AND_SYMBOLS)
     ascii_chars = set(generate_printable_ascii())
     merged = sorted(project_all | extra | ascii_chars, key=ord)
     stats = {
@@ -76,6 +76,9 @@ def subset_ttf(input_ttf: Path, output_ttf: Path, charset: Sequence[str]) -> dic
 
     covered = [c for c in charset if ord(c) in src_cmap]
     missing = [c for c in charset if ord(c) not in src_cmap]
+    missing_han = [c for c in missing if HAN_RE.fullmatch(c)]
+    if missing_han:
+        raise ValueError(f"{input_ttf.name} lacks required Han characters: {''.join(missing_han)}")
 
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".txt", delete=False) as tmp:
         tmp.write("".join(covered))
@@ -96,6 +99,7 @@ def subset_ttf(input_ttf: Path, output_ttf: Path, charset: Sequence[str]) -> dic
             "--notdef-glyph",
             "--notdef-outline",
             "--recommended-glyphs",
+            "--no-recalc-timestamp",
         ]
         ft_subset.main(args)
     finally:
@@ -130,12 +134,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--source-dir", type=Path, default=Path(r"F:\ui-concepts\fonts"))
+    parser.add_argument("--staging-dir", type=Path, help="Write fonts and metadata here without changing Assets/.")
     args = parser.parse_args(argv)
 
     project_root = args.project_root.resolve()
     source_dir = args.source_dir.resolve()
     out_resources_dir = project_root / "Assets" / "Resources" / "Fonts" / "Calligraphy"
     out_meta_dir = project_root / "Assets" / "Fonts" / "Calligraphy"
+    if args.staging_dir is not None:
+        out_resources_dir = args.staging_dir.resolve() / "fonts"
+        out_meta_dir = args.staging_dir.resolve() / "metadata"
     out_resources_dir.mkdir(parents=True, exist_ok=True)
     out_meta_dir.mkdir(parents=True, exist_ok=True)
 
@@ -160,7 +168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     report = {
         "license": "SIL Open Font License 1.1",
-        "fallback_policy": "Missing punctuation (such as U+00B7 '·') falls back to Source Han Serif CN at runtime.",
+        "coverage_policy": "All project Han characters must exist in both outputs. Missing upstream symbols are reported separately.",
         "charset_stats": stats,
         "fonts": results,
     }

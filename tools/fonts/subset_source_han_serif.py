@@ -49,7 +49,8 @@ OFFICIAL_LICENSE_SHA256 = (
 )
 
 DEFAULT_WEIGHTS = ("Regular", "Bold")
-DEFAULT_SCAN_EXTENSIONS = (".cs", ".prefab", ".asset", ".unity")
+CONFIG_EXTENSIONS = {".prefab", ".asset", ".unity", ".json", ".xml", ".csv", ".yaml", ".yml"}
+UI_DOCS = ("ui*.md", "art-direction.md", "chapter2-*.md", "battle-1to1.md")
 
 # Common Chinese punctuation, fullwidth forms, and UI symbols used in ink-wash UI.
 COMMON_CJK_PUNCTUATION_AND_SYMBOLS = (
@@ -74,8 +75,8 @@ _CS_STRING_RE = re.compile(
     re.VERBOSE | re.DOTALL,
 )
 
-_UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})")
-_YAML_STRING_LINE_RE = re.compile(r'^\s*[A-Za-z0-9_]+:\s*(.+?)\s*$')
+_UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})|\\x([0-9a-fA-F]{1,4})")
+HAN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af]")
 
 
 def sha256_file(path: Path) -> str:
@@ -116,7 +117,7 @@ def generate_printable_ascii() -> list[str]:
 
 def decode_unicode_escapes(text: str) -> str:
     def _replace(match: re.Match[str]) -> str:
-        hex_val = match.group(1) or match.group(2)
+        hex_val = match.group(1) or match.group(2) or match.group(3)
         codepoint = int(hex_val, 16)
         if 0xD800 <= codepoint <= 0xDFFF or codepoint > 0x10FFFF:
             return match.group(0)
@@ -136,7 +137,9 @@ def _is_usable_char(ch: str) -> bool:
 
 def extract_chars_from_csharp(source: str) -> set[str]:
     """Extract characters appearing inside C# string/char literals."""
-    chars: set[str] = set()
+    # Also collect Han outside the simple lexer: quotes and comments inside
+    # interpolated expressions must never cause a missed project character.
+    chars = set(HAN_RE.findall(decode_unicode_escapes(source)))
     for match in _CS_STRING_RE.finditer(source):
         token = match.group(0)
         if match.group("verbatim"):
@@ -160,37 +163,39 @@ def extract_chars_from_unity_yaml(content: str) -> set[str]:
 
 
 def scan_project_characters(project_root: Path) -> dict[str, set[str]]:
-    """Scan C# scripts, Prefabs, ScriptableObject assets, and Scenes."""
+    """Scan all project C#, serialized assets, game configs and UI documentation."""
     assets_dir = project_root / "Assets"
     buckets: dict[str, set[str]] = {
         "csharp": set(),
         "prefab": set(),
         "asset": set(),
         "unity": set(),
+        "config": set(),
+        "docs": set(),
     }
-
-    if not assets_dir.exists():
-        return buckets
 
     for path in sorted(assets_dir.rglob("*")):
         if not path.is_file():
             continue
         suffix = path.suffix.lower()
-        if suffix not in DEFAULT_SCAN_EXTENSIONS:
+        if suffix != ".cs" and suffix not in CONFIG_EXTENSIONS:
             continue
         try:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
+            text = path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            # Unity also stores some .asset files as binary.
+            if suffix != ".asset":
+                raise
             continue
 
         if suffix == ".cs":
             buckets["csharp"].update(extract_chars_from_csharp(text))
-        elif suffix == ".prefab":
-            buckets["prefab"].update(extract_chars_from_unity_yaml(text))
-        elif suffix == ".asset":
-            buckets["asset"].update(extract_chars_from_unity_yaml(text))
-        elif suffix == ".unity":
-            buckets["unity"].update(extract_chars_from_unity_yaml(text))
+        else:
+            buckets.get(suffix[1:], buckets["config"]).update(extract_chars_from_unity_yaml(text))
+
+    for pattern in UI_DOCS:
+        for path in (project_root / "docs").glob(pattern):
+            buckets["docs"].update(extract_chars_from_unity_yaml(path.read_text(encoding="utf-8-sig")))
 
     return buckets
 
@@ -218,6 +223,8 @@ def build_merged_charset(project_root: Path) -> tuple[list[str], dict[str, int],
         "scanned_prefab_non_ascii": len(scanned["prefab"]),
         "scanned_asset_non_ascii": len(scanned["asset"]),
         "scanned_unity_non_ascii": len(scanned["unity"]),
+        "scanned_config_non_ascii": len(scanned["config"]),
+        "scanned_ui_docs_non_ascii": len(scanned["docs"]),
         "scanned_project_non_ascii_total": len(project_non_ascii),
         "scanned_project_extra_beyond_base": len(project_extra),
         "merged_total_chars": len(merged),
@@ -335,6 +342,7 @@ def subset_single_font(
             "--notdef-glyph",
             "--notdef-outline",
             "--recommended-glyphs",
+            "--no-recalc-timestamp",
         ]
         ft_subset.main(args)
     finally:
