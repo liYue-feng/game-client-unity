@@ -148,7 +148,7 @@ def build_jobs() -> list[dict]:
         _action("Parry", "The sword meets a blow and holds. The blade stays thin and straight.", *_FOUR, "high"),
         _action("ParrySuccess", "Ink dots burst outward from the blade. Not a star and not straight rays.", *_FOUR, "high"),
     ]
-    jobs = _sheets("player", "Assets/Resources/CombatArt/Player", PLAYER, PLAYER_REF, player_actions, large=False)
+    jobs = _sheets("player", "Assets/DeferredAssets/CombatArt/Player", PLAYER, PLAYER_REF, player_actions, large=False)
     jobs.append(
         {
             "id": "player-static",
@@ -235,17 +235,17 @@ def build_jobs() -> list[dict]:
         )
         return made
 
-    jobs += enemy("grunt", "Assets/Resources/CombatArt/Enemies/Grunt", GRUNT, PLAYER_REF, ["Idle", "Walk", "Attack", "Hurt", "Die"], False, "Assets/Resources/Sprites/Enemies/Grunt.png", 256)
-    jobs += enemy("archer", "Assets/Resources/CombatArt/Enemies/Archer", ARCHER, ARCHER_REF, ["Idle", "Attack", "Hurt", "Die"], False, "Assets/Resources/Sprites/Enemies/Archer.png", 256)
-    jobs += enemy("elite", "Assets/Resources/CombatArt/Enemies/Elite", ELITE, PLAYER_REF, ["Idle", "Attack", "Hurt", "Die"], True, "Assets/Resources/Sprites/Enemies/Elite.png", 384)
-    jobs += enemy("boss", "Assets/Resources/CombatArt/Enemies/Boss", BOSS, BOSS_REF, ["Idle", "Attack", "Hurt", "Die"], True, "Assets/Resources/Sprites/Enemies/Boss.png", 384)
+    jobs += enemy("grunt", "Assets/DeferredAssets/CombatArt/Enemies/Grunt", GRUNT, PLAYER_REF, ["Idle", "Walk", "Attack", "Hurt", "Die"], False, "Assets/Resources/Sprites/Enemies/Grunt.png", 256)
+    jobs += enemy("archer", "Assets/DeferredAssets/CombatArt/Enemies/Archer", ARCHER, ARCHER_REF, ["Idle", "Attack", "Hurt", "Die"], False, "Assets/Resources/Sprites/Enemies/Archer.png", 256)
+    jobs += enemy("elite", "Assets/DeferredAssets/CombatArt/Enemies/Elite", ELITE, PLAYER_REF, ["Idle", "Attack", "Hurt", "Die"], True, "Assets/Resources/Sprites/Enemies/Elite.png", 384)
+    jobs += enemy("boss", "Assets/DeferredAssets/CombatArt/Enemies/Boss", BOSS, BOSS_REF, ["Idle", "Attack", "Hurt", "Die"], True, "Assets/Resources/Sprites/Enemies/Boss.png", 384)
 
     jobs.append(
         {
             "id": "title",
             "group": "title",
             "kind": "plate",
-            "target": "Assets/Resources/Sprites/Characters/TitleCharacter.png",
+            "target": "Assets/ArchiveArt/TitleCharacter.png",
             "size": "1024x1024",
             "output_size": [2048, 2048],
             "quality": "high",

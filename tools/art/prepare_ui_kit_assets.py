@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_UIKIT_DIR = Path(r"F:\ui-concepts\uikit-raw")
 RAW_CHAR_SHEET = Path(r"F:\ui-concepts\characters\char-1-player-sheet.png")
 OUT_UIKIT_ROOT = ROOT / "Assets" / "Resources" / "UIKit"
+DEFERRED_UIKIT_ROOT = ROOT / "Assets" / "DeferredAssets" / "UIKit"
 OUT_KEYART_PATH = ROOT / "Assets" / "Resources" / "Sprites" / "UI" / "MainMenu_KeyArt.png"
 
 # Fixed palette (docs/art-direction.md §2)
@@ -384,8 +385,8 @@ def process_hero_sprites(char_sheet: Path) -> None:
         circ_alpha = np.clip((0.92 - rr) / 0.06, 0.0, 1.0)
         av_rgba = np.concatenate([av_mapped, (circ_alpha * 255.0)[..., None]], axis=-1).astype(np.uint8)
         av_out = Image.fromarray(av_rgba, mode="RGBA")
-        (OUT_UIKIT_ROOT / "hud").mkdir(parents=True, exist_ok=True)
-        av_out.save(OUT_UIKIT_ROOT / "hud" / "player-avatar.png")
+        (DEFERRED_UIKIT_ROOT / "hud").mkdir(parents=True, exist_ok=True)
+        av_out.save(DEFERRED_UIKIT_ROOT / "hud" / "player-avatar.png")
 
         # 3. Bottom-center victory/action pose for Settlement screen left visual (optional accent)
         vic_crop = rgb_sheet.crop((int(sw * 0.32), int(sh * 0.525), int(sw * 0.675), int(sh * 0.99)))
@@ -397,7 +398,7 @@ def process_hero_sprites(char_sheet: Path) -> None:
         vic_out = Image.fromarray(vic_rgba, mode="RGBA")
         vic_out = crop_to_alpha(vic_out, pad=10, alpha_thresh=12)
         vic_out = resize_max(vic_out, 512, 512)
-        vic_out.save(OUT_UIKIT_ROOT / "hud" / "hero-victory.png")
+        vic_out.save(DEFERRED_UIKIT_ROOT / "hud" / "hero-victory.png")
 
 
 def build_all(raw_dir: Path, char_sheet: Path) -> None:
@@ -429,12 +430,12 @@ def build_all(raw_dir: Path, char_sheet: Path) -> None:
     process_colored_stroke(raw_dir / "seal-oval.png", OUT_UIKIT_ROOT / "seals" / "seal-oval.png", VERMILION, VERMILION_DARK, 144, 224)
 
     # HUD elements
-    process_ink_stroke(raw_dir / "avatar-frame.png", OUT_UIKIT_ROOT / "hud" / "avatar-frame.png", 256, 256)
-    process_ink_stroke(raw_dir / "joy-base.png", OUT_UIKIT_ROOT / "hud" / "joy-base.png", 256, 256)
-    process_ink_stroke(raw_dir / "joy-knob.png", OUT_UIKIT_ROOT / "hud" / "joy-knob.png", 160, 160)
-    process_ink_stroke(raw_dir / "skill-slash.png", OUT_UIKIT_ROOT / "hud" / "skill-slash.png", 192, 192)
-    process_ink_stroke(raw_dir / "skill-swirl.png", OUT_UIKIT_ROOT / "hud" / "skill-swirl.png", 192, 192)
-    process_ink_stroke(raw_dir / "skill-dash.png", OUT_UIKIT_ROOT / "hud" / "skill-dash.png", 192, 192)
+    process_ink_stroke(raw_dir / "avatar-frame.png", DEFERRED_UIKIT_ROOT / "hud" / "avatar-frame.png", 256, 256)
+    process_ink_stroke(raw_dir / "joy-base.png", DEFERRED_UIKIT_ROOT / "hud" / "joy-base.png", 256, 256)
+    process_ink_stroke(raw_dir / "joy-knob.png", DEFERRED_UIKIT_ROOT / "hud" / "joy-knob.png", 160, 160)
+    process_ink_stroke(raw_dir / "skill-slash.png", DEFERRED_UIKIT_ROOT / "hud" / "skill-slash.png", 192, 192)
+    process_ink_stroke(raw_dir / "skill-swirl.png", DEFERRED_UIKIT_ROOT / "hud" / "skill-swirl.png", 192, 192)
+    process_ink_stroke(raw_dir / "skill-dash.png", DEFERRED_UIKIT_ROOT / "hud" / "skill-dash.png", 192, 192)
 
     # Navigation
     process_ink_stroke(raw_dir / "back-stroke.png", OUT_UIKIT_ROOT / "nav" / "back-stroke.png", 256, 96)
@@ -445,17 +446,18 @@ def build_all(raw_dir: Path, char_sheet: Path) -> None:
     process_opaque_landscape(raw_dir / "bg1-far.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-far.png", 1280, 540)
     process_transparent_landscape(raw_dir / "bg1-mid.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-mid.png", 1280, 540)
     process_transparent_landscape(raw_dir / "bg1-near.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-near.png", 1280, 540)
-    process_opaque_landscape(raw_dir / "bg2-far.png", OUT_UIKIT_ROOT / "backgrounds" / "bg2-far.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg2-mid.png", OUT_UIKIT_ROOT / "backgrounds" / "bg2-mid.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg2-near.png", OUT_UIKIT_ROOT / "backgrounds" / "bg2-near.png", 1280, 540)
+    process_opaque_landscape(raw_dir / "bg2-far.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-far.png", 1280, 540)
+    process_transparent_landscape(raw_dir / "bg2-mid.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-mid.png", 1280, 540)
+    process_transparent_landscape(raw_dir / "bg2-near.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-near.png", 1280, 540)
 
     # Chapter Maps & 10 Stage Vignettes
     process_opaque_landscape(raw_dir / "map1.png", OUT_UIKIT_ROOT / "maps" / "map1.png", 1280, 540)
-    process_opaque_landscape(raw_dir / "map2.png", OUT_UIKIT_ROOT / "maps" / "map2.png", 1280, 540)
+    process_opaque_landscape(raw_dir / "map2.png", DEFERRED_UIKIT_ROOT / "maps" / "map2.png", 1280, 540)
     for ch in (1, 2):
         for idx in range(1, 6):
             name = f"vig{ch}-{idx}.png"
-            process_vignette(raw_dir / name, OUT_UIKIT_ROOT / "maps" / "vignettes" / name)
+            target_root = DEFERRED_UIKIT_ROOT if ch == 2 else OUT_UIKIT_ROOT
+            process_vignette(raw_dir / name, target_root / "maps" / "vignettes" / name)
 
     # Hero key art & HUD portrait
     if char_sheet.is_file():

@@ -50,11 +50,29 @@ namespace Game.Editor.Build
     {
         internal static string PreparedDirectory;
 
+        [InitializeOnLoadMethod]
+        private static void RegisterEditorBuild()
+        {
+            BuildPlayerWindow.RegisterBuildPlayerHandler(options =>
+            {
+                try
+                {
+                    if (options.target != EditorUserBuildSettings.activeBuildTarget
+                        && !EditorUserBuildSettings.SwitchActiveBuildTarget(
+                            BuildPipeline.GetBuildTargetGroup(options.target), options.target))
+                        throw new BuildFailedException("Could not switch platform for deferred bundle generation.");
+                    PreparedDirectory = DeferredBundleBuild.Build(options.target);
+                    BuildPlayerWindow.DefaultBuildMethods.BuildPlayer(options);
+                }
+                finally { PreparedDirectory = null; }
+            });
+        }
+
         public override void PrepareForBuild(BuildPlayerContext context)
         {
             // AssetBundle generation must not be nested inside BuildPlayer (Unity 2022 native crash).
             if (string.IsNullOrEmpty(PreparedDirectory))
-                throw new BuildFailedException("Use the build entry point to prepare the deferred bundles before BuildPlayer.");
+                throw new BuildFailedException("Prepare deferred bundles before BuildPlayer, or use the Build Settings window.");
             foreach (var file in Directory.EnumerateFiles(PreparedDirectory))
             {
                 var name = Path.GetFileName(file);
