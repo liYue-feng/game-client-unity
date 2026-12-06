@@ -16,16 +16,15 @@ namespace Game.Editor
         }
 
         [Test]
-        public void GetFonts_LoadSubsettedSourceHanSerifRegularAndBold()
+        public void GetFonts_BodyRolesShareCalligraphySubset()
         {
             var regular = CombatUiFontProvider.GetRegularFont();
             var bold = CombatUiFontProvider.GetTitleFont();
 
-            Assert.That(regular, Is.Not.Null, "Regular Source Han Serif CN font must load from Resources.");
-            Assert.That(bold, Is.Not.Null, "Bold Source Han Serif CN font must load from Resources.");
-            Assert.That(regular.name, Is.EqualTo("SourceHanSerifCN-Regular"));
-            Assert.That(bold.name, Is.EqualTo("SourceHanSerifCN-Bold"));
-            Assert.That(regular, Is.Not.SameAs(bold));
+            Assert.That(regular, Is.Not.Null);
+            Assert.That(regular.name, Is.EqualTo("MaShanZheng-Regular"));
+            Assert.That(bold, Is.SameAs(regular));
+            Assert.That(CombatUiFontProvider.GetCalligraphyFont(), Is.SameAs(regular));
 
             var builtin = Resources.GetBuiltinResource<Font>(CombatUiFontProvider.LegacyFallbackResourcePath);
             Assert.That(regular, Is.Not.SameAs(builtin));
@@ -61,23 +60,23 @@ namespace Game.Editor
         }
 
         [Test]
-        public void ResolveFont_FallsBackFromBoldToRegularToLegacyBuiltin()
+        public void ResolveFont_FallsBackFromHeroToCalligraphyToLegacyBuiltin()
         {
             var regular = CombatUiFontProvider.GetRegularFont();
-            var bold = CombatUiFontProvider.GetTitleFont();
+            var hero = CombatUiFontProvider.GetHeroTitleFont();
             var builtin = Resources.GetBuiltinResource<Font>(CombatUiFontProvider.LegacyFallbackResourcePath);
 
             Assert.That(
                 CombatUiFontProvider.ResolveFont(
-                    UiFontWeight.Bold,
-                    path => path == CombatUiFontProvider.BoldResourcePath ? bold : regular,
+                    UiFontRole.HeroTitle,
+                    path => path == CombatUiFontProvider.HeroTitleResourcePath ? hero : regular,
                     _ => builtin),
-                Is.SameAs(bold));
+                Is.SameAs(hero));
 
             Assert.That(
                 CombatUiFontProvider.ResolveFont(
-                    UiFontWeight.Bold,
-                    path => path == CombatUiFontProvider.RegularResourcePath ? regular : null,
+                    UiFontRole.HeroTitle,
+                    path => path == CombatUiFontProvider.CalligraphyResourcePath ? regular : null,
                     _ => builtin),
                 Is.SameAs(regular));
 
@@ -97,7 +96,7 @@ namespace Game.Editor
         }
 
         [Test]
-        public void Apply_AssignsTrueBoldWithoutFauxBoldAndSyncsTextMeshMaterial()
+        public void Apply_AssignsCalligraphyWithoutFauxBoldAndSyncsTextMeshMaterial()
         {
             var uiGo = new GameObject("[FontApplyTextProbe]");
             var meshGo = new GameObject("[FontApplyTextMeshProbe]");
@@ -106,13 +105,13 @@ namespace Game.Editor
                 var text = uiGo.AddComponent<Text>();
                 var assignedBold = CombatUiFontProvider.Apply(text, UiFontWeight.Bold, FontStyle.Bold);
                 Assert.That(text.font, Is.SameAs(assignedBold));
-                Assert.That(text.font.name, Is.EqualTo("SourceHanSerifCN-Bold"));
+                Assert.That(text.font.name, Is.EqualTo("MaShanZheng-Regular"));
                 Assert.That(text.fontStyle, Is.EqualTo(FontStyle.Normal),
-                    "True Bold OTF must not stack Unity faux Bold on top.");
+                    "Faux bold would obscure small brush strokes.");
 
                 var assignedRegular = CombatUiFontProvider.ApplyWithStyle(text, FontStyle.Normal);
                 Assert.That(text.font, Is.SameAs(assignedRegular));
-                Assert.That(text.font.name, Is.EqualTo("SourceHanSerifCN-Regular"));
+                Assert.That(text.font.name, Is.EqualTo("MaShanZheng-Regular"));
                 Assert.That(text.fontStyle, Is.EqualTo(FontStyle.Normal));
 
                 var textMesh = meshGo.AddComponent<TextMesh>();
@@ -133,13 +132,13 @@ namespace Game.Editor
         [Test]
         public void OfficialLicenseAndProvenanceDocumentation_AreCommitted()
         {
-            Assert.That(File.Exists("Assets/Fonts/SourceHanSerif/LICENSE.txt"), Is.True);
-            Assert.That(File.Exists("Assets/Fonts/SourceHanSerif/README.md"), Is.True);
-            Assert.That(File.Exists("Assets/Resources/Fonts/SourceHanSerif/SourceHanSerifCN-Regular.otf"), Is.True);
-            Assert.That(File.Exists("Assets/Resources/Fonts/SourceHanSerif/SourceHanSerifCN-Bold.otf"), Is.True);
-
-            var licenseText = File.ReadAllText("Assets/Fonts/SourceHanSerif/LICENSE.txt");
-            Assert.That(licenseText, Does.Contain("SIL OPEN FONT LICENSE Version 1.1"));
+            Assert.That(Directory.Exists("Assets/Resources/Fonts/SourceHanSerif"), Is.False);
+            foreach (var name in new[] { "MaShanZheng", "ZhiMangXing" })
+            {
+                Assert.That(File.Exists($"Assets/Resources/Fonts/Calligraphy/{name}-Regular.ttf"), Is.True);
+                var licenseText = File.ReadAllText($"Assets/Fonts/Calligraphy/{name}-OFL.txt");
+                Assert.That(licenseText, Does.Contain("SIL OPEN FONT LICENSE Version 1.1"));
+            }
         }
     }
 }

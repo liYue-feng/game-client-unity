@@ -612,8 +612,7 @@ namespace Game.Tests.PlayMode
         {
             var expected = new[]
             {
-                "SourceHanSerifCN-Regular",
-                "SourceHanSerifCN-Bold",
+
                 "MaShanZheng-Regular",
                 "ZhiMangXing-Regular"
             };

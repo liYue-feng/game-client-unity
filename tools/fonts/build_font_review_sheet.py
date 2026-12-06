@@ -8,22 +8,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REVIEW_DIR = PROJECT_ROOT / "SourceArt" / "Review"
-REGULAR_FONT = (
-    PROJECT_ROOT
-    / "Assets"
-    / "Resources"
-    / "Fonts"
-    / "SourceHanSerif"
-    / "SourceHanSerifCN-Regular.otf"
-)
-BOLD_FONT = (
-    PROJECT_ROOT
-    / "Assets"
-    / "Resources"
-    / "Fonts"
-    / "SourceHanSerif"
-    / "SourceHanSerifCN-Bold.otf"
-)
+FONT_DIR = PROJECT_ROOT / "Assets" / "Resources" / "Fonts" / "Calligraphy"
+BODY_FONT = FONT_DIR / "MaShanZheng-Regular.ttf"
+HERO_FONT = FONT_DIR / "ZhiMangXing-Regular.ttf"
 
 # Fixed palette from docs/art-direction.md section 2
 PALETTE = {
@@ -45,12 +32,11 @@ def build_font_specimen_sheet() -> Path:
     img = Image.new("RGB", (960, 540), PALETTE["xuan_zhi"])
     draw = ImageDraw.Draw(img)
 
-    f_hero = ImageFont.truetype(str(BOLD_FONT), 80)
-    f_title = ImageFont.truetype(str(BOLD_FONT), 48)
-    f_sub = ImageFont.truetype(str(BOLD_FONT), 32)
-    f_body_b = ImageFont.truetype(str(BOLD_FONT), 24)
-    f_body = ImageFont.truetype(str(REGULAR_FONT), 24)
-    f_cap = ImageFont.truetype(str(REGULAR_FONT), 16)
+    f_hero = ImageFont.truetype(str(HERO_FONT), 80)
+    f_title = ImageFont.truetype(str(BODY_FONT), 48)
+    f_sub = ImageFont.truetype(str(BODY_FONT), 32)
+    f_body = ImageFont.truetype(str(BODY_FONT), 24)
+    f_cap = ImageFont.truetype(str(BODY_FONT), 18)
 
     # Outer frame & old-paper specimen card aligned to 8px grid
     draw.rectangle([24, 24, 936, 516], outline=PALETTE["qing_mo"], width=2)
@@ -59,23 +45,23 @@ def build_font_specimen_sheet() -> Path:
     # Header (left-weighted asymmetric layout with cinnabar accent)
     draw.text((48, 36), "剑", font=f_hero, fill=PALETTE["jiao_mo"])
     draw.rectangle([144, 56, 152, 112], fill=PALETTE["zhu_sha"])
-    draw.text((168, 44), "思源宋体 CN 2.003R 子集对照板", font=f_title, fill=PALETTE["nong_mo"])
+    draw.text((168, 44), "马善政楷书子集", font=f_title, fill=PALETTE["nong_mo"])
     draw.text(
         (168, 108),
-        "SIL OFL 1.1 · Regular (1.31 MB) + Bold (1.35 MB) · 3,965 Glyphs",
+        "SIL OFL 1.1 · Ma Shan Zheng / Zhi Mang Xing",
         font=f_cap,
         fill=PALETTE["zhong_mo"],
     )
 
-    # Fixed 5-tier scale rows (80 / 48 / 32 / 24 / 16)
+    # Fixed scale rows (80 / 48 / 32 / 24 / 18)
     y = 176
-    draw.text((64, y), "Bold 32px：水墨武侠 · 胜 利 / 落 败 · 排行榜 · 升级选择", font=f_sub, fill=PALETTE["jiao_mo"])
+    draw.text((64, y), "32px：水墨武侠 · 胜 利 / 落 败 · 排行榜 · 升级选择", font=f_sub, fill=PALETTE["jiao_mo"])
     y += 56
-    draw.text((64, y), "Bold 24px：开始战斗  继续游戏  返回主菜单  波次 1/10  连击 12 连", font=f_body_b, fill=PALETTE["nong_mo"])
+    draw.text((64, y), "24px：开始战斗  继续游戏  返回主菜单  波次 1/10  连击 12 连", font=f_body, fill=PALETTE["nong_mo"])
     y += 44
-    draw.text((64, y), "Regular 24px：离线游玩 · 游侠 · 击杀数 48 · 存活时间 03:20 · 气 85/100", font=f_body, fill=PALETTE["zhong_mo"])
+    draw.text((64, y), "24px：离线游玩 · 游侠 · 击杀数 48 · 存活时间 03:20 · 气 85/100", font=f_body, fill=PALETTE["zhong_mo"])
     y += 44
-    draw.text((64, y), "Regular 16px：禁用态淡墨示例 · 标点：，。！？；：“”‘’（）【】《》—…·、", font=f_cap, fill=PALETTE["dan_mo"])
+    draw.text((64, y), "18px：禁用态淡墨 · 标点：，。！？；：“”‘’（）【】《》—…·、", font=f_cap, fill=PALETTE["dan_mo"])
     y += 36
     draw.text((64, y), "项目二级扩展字：渲 筝 罡 茗 阈 赭  |  战斗飘字：弹反  破  暴击 999", font=f_body, fill=PALETTE["jiao_mo"])
     y += 48
@@ -99,7 +85,7 @@ def build_font_specimen_sheet() -> Path:
         draw.text((x + 16, y + 38), name, font=f_cap, fill=PALETTE["nong_mo"])
         x += 84
 
-    out_path = REVIEW_DIR / "contact-sheet-source-han-serif.png"
+    out_path = REVIEW_DIR / "contact-sheet-calligraphy.png"
     img.save(out_path)
     return out_path
 
@@ -109,8 +95,8 @@ def build_combat_art_contact_sheet() -> Path:
     img = Image.new("RGB", (960, 540), PALETTE["xuan_zhi"])
     draw = ImageDraw.Draw(img)
 
-    f_title = ImageFont.truetype(str(BOLD_FONT), 32)
-    f_cap = ImageFont.truetype(str(REGULAR_FONT), 16)
+    f_title = ImageFont.truetype(str(BODY_FONT), 32)
+    f_cap = ImageFont.truetype(str(BODY_FONT), 18)
 
     draw.text((32, 24), "战斗水墨资源对照板（Bilinear 过滤 · 固定色板检视）", font=f_title, fill=PALETTE["jiao_mo"])
 

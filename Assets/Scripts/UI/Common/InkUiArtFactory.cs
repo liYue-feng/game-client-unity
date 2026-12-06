@@ -663,7 +663,7 @@ public static class InkUiArtFactory
     }
 
     /// <summary>
-    /// 朱砂方印底纹（真实篆刻刀味斑驳边缘 + 细白内框，配合清晰可读思源宋体文字）。
+    /// 朱砂方印底纹（真实篆刻刀味斑驳边缘 + 细白内框，配合清晰可读的楷书）。
     /// </summary>
     public static Sprite CreateSealSprite(int size = 96, Color? sealColorOverride = null)
     {
