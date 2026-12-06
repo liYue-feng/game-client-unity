@@ -31,3 +31,9 @@ py -3 -I tools/fonts/subset_calligraphy_fonts.py --source-dir 'F:\ui-concepts\fo
 上表为填充与相邻宣纸底的亮度差，八组均 ≥35 个百分点。外部 5% 验收通过：布局最大偏差 1.5%，色调最大偏差 4.6 个百分点；主角画面高度为 29.8%（基准 29.6%）。对应报告为 `Logs/accept-5pct-report.md`。
 
 已目检七组对比图：两章战斗的四条进度、左下摇杆和右下斩绝闪均可辨认；主菜单、选关、胜利、天赋和设置画面无明显文字裁切或重叠。另检查了第二章选关、落败、流派画面。这里的截图是 Unity 桌面图形批处理产物，不代替微信真机触摸验证。
+
+## 回归结果
+
+- 定向 PlayMode 7/7：`UiOneToOneAcceptanceTests` 六项及移动端证据用例一项；覆盖纸底按下／松手、固定摇杆接线和待机不叠加浮动圈（`Logs/hud-final-focused.xml`）。
+- 全量 EditMode 435/435（`Logs/hud-final-editmode.xml`）；常规全量 PlayMode 133 通过、0 失败、5 个 opt-in 跳过（两项战斗校准／诊断、三项真实后端联调；`Logs/hud-final-playmode.xml`）。
+- `Test-UnityAssetIntegrity.ps1` 检查实际项目通过，验证器 Pester 测试 8/8。
