@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Game.Data;
 using NUnit.Framework;
 using UnityEngine;
@@ -94,6 +96,39 @@ namespace Game.Editor
             Assert.That(itemDb.items.Count, Is.GreaterThanOrEqualTo(30));
 
             Assert.That(File.Exists("Assets/Scenes/LobbyScene.unity"), Is.True);
+        }
+
+        [Test]
+        public void GruntAnimator_UsesAllFiveBattleAnimationClips()
+        {
+            var grunt = new GameObject("[AnimTestGrunt]");
+            try
+            {
+                // 带上碰撞体，让运行时确实重建脚底 Pivot；比较纹理而非重建后的 Sprite 实例。
+                grunt.AddComponent<BoxCollider2D>();
+                grunt.AddComponent<Grunt>();
+                var animator = grunt.AddComponent<CombatSpriteFrameAnimator>();
+                animator.ConfigureForEnemy("grunt");
+                Assert.That(animator.LoadedClipCount, Is.EqualTo(5));
+
+                var clips = (Dictionary<string, Sprite[]>)typeof(CombatSpriteFrameAnimator)
+                    .GetField("_clips", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(animator);
+                foreach (var (action, count) in new[] { ("Idle", 4), ("Walk", 4), ("Attack", 4), ("Hurt", 2), ("Die", 4) })
+                {
+                    Assert.That(clips[action], Has.Length.EqualTo(count), action);
+                    for (int i = 0; i < count; i++)
+                    {
+                        var path = $"BattleAnimation/Enemies/Grunt/{action}/{i:00}";
+                        var imported = Resources.Load<Sprite>(path);
+                        Assert.That(imported, Is.Not.Null, path);
+                        Assert.That(clips[action][i].texture, Is.SameAs(imported.texture), path);
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(grunt);
+            }
         }
 
         [Test]
