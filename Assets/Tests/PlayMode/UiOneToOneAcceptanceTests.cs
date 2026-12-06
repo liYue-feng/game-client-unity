@@ -242,6 +242,83 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator CaptureChapterOneWithGruntsWalkingAndAttacking()
+        {
+            var tutorialBefore = LevelProgressStore.SavedTutorialStep;
+            try
+            {
+                LevelProgressStore.SavedTutorialStep = (int)TutorialStep.Done;
+                LevelRunContext.Select(1);
+                yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                yield return null;
+                yield return null;
+
+                var camera = Camera.main;
+                var hud = FindComponent("BattleHUD");
+                Assert.That(hud, Is.Not.Null);
+                Assert.That(GameObject.Find("BattlePlate")?.GetComponent<SpriteRenderer>()?.sprite?.name,
+                    Is.EqualTo("plate-hud"));
+                yield return MeasureAndCapture(hud.GetComponent<Canvas>(), camera, FullWidth, FullHeight,
+                    "grunt-battle-ch1-1920x1080.png", () => Invoke(hud, "RefreshLayoutNow"), null,
+                    WaitForGruntWalkAndAttack(camera));
+            }
+            finally
+            {
+                LevelRunContext.ResetSelection();
+                LevelProgressStore.SavedTutorialStep = tutorialBefore;
+            }
+        }
+
+        private static IEnumerator WaitForGruntWalkAndAttack(Camera camera)
+        {
+            var animatorType = FindType("CombatSpriteFrameAnimator");
+            var gruntType = FindType("Grunt");
+            var actionProperty = animatorType.GetProperty("CurrentAction");
+            var frameProperty = animatorType.GetProperty("CurrentFrameIndex");
+            var stateProperty = gruntType.GetProperty("CurrentState");
+            var facingProperty = gruntType.GetProperty("FacingDirection");
+            var lastWalkDirection = new Dictionary<GameObject, int>();
+            var deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                // 在下一次 EnemyBase.Update 改写旧图翻转前，检查动画器上一帧的 LateUpdate 输出。
+                yield return new WaitForFixedUpdate();
+                var frustum = GeometryUtility.CalculateFrustumPlanes(camera);
+                SpriteRenderer walker = null;
+                SpriteRenderer attacker = null;
+                foreach (var enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+                {
+                    var grunt = enemy.GetComponent(gruntType);
+                    if (grunt == null) continue;
+                    var renderer = enemy.GetComponent<SpriteRenderer>();
+                    if (!GeometryUtility.TestPlanesAABB(frustum, renderer.bounds)) continue;
+                    var animator = enemy.GetComponent(animatorType);
+                    var action = (string)actionProperty.GetValue(animator);
+                    var frame = (int)frameProperty.GetValue(animator);
+                    var state = stateProperty.GetValue(grunt).ToString();
+                    var velocity = enemy.GetComponent<Rigidbody2D>().velocity.x;
+                    int direction = Mathf.Abs(velocity) > 0.02f ? (velocity > 0 ? 1 : -1) : 0;
+                    lastWalkDirection.TryGetValue(enemy, out var previousDirection);
+                    lastWalkDirection[enemy] = direction;
+                    bool walking = action == "Walk" && (state == "Patrol" || state == "Chase")
+                        && direction != 0 && direction == previousDirection;
+                    bool biting = action == "Attack" && frame == 1 && state == "Attack";
+                    if (!walking && !biting) continue;
+
+                    var asset = Resources.Load<Sprite>($"BattleAnimation/Enemies/Grunt/{action}/{frame:00}");
+                    Assert.That(asset, Is.Not.Null, action);
+                    Assert.That(renderer.sprite.texture, Is.SameAs(asset.texture), action);
+                    bool right = walking ? direction > 0 : (int)facingProperty.GetValue(grunt) > 0;
+                    Assert.That(renderer.flipX, Is.EqualTo(right), $"{action} 的原图向左，仅朝右时应翻转。");
+                    if (walking) walker = renderer;
+                    else attacker = renderer;
+                }
+                if (walker != null && attacker != null && !walker.bounds.Intersects(attacker.bounds)) yield break;
+            }
+            Assert.Fail("未在第 1 关正式波次中同时拍到不重叠的行走及扑咬小墨团。");
+        }
+
+        [UnityTest]
         public IEnumerator OfflineRankPanel_NeverDisplaysDemoEntriesAndShowsNetworkRequired()
         {
             yield return SceneManager.LoadSceneAsync("MenuScene", LoadSceneMode.Single);
@@ -553,7 +630,8 @@ namespace Game.Tests.PlayMode
             int height,
             string pngFileName,
             Action onCanvasResized,
-            Action onMeasure)
+            Action onMeasure,
+            IEnumerator beforeCapture = null)
         {
             Assert.That(canvas, Is.Not.Null);
             Assert.That(camera, Is.Not.Null);
@@ -579,6 +657,7 @@ namespace Game.Tests.PlayMode
                 Canvas.ForceUpdateCanvases();
                 yield return null;
 
+                if (beforeCapture != null) yield return beforeCapture;
                 onMeasure?.Invoke();
 
                 if (!string.IsNullOrEmpty(pngFileName))

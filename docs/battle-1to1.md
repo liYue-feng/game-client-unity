@@ -26,7 +26,24 @@
 
 ## 动作帧导入
 
-`python tools/art/import_battle_animation.py --concepts F:/ui-concepts`：导入八个角色共 150 帧。支持 `--role` 单角色复跑，分隔线沿白底低墨量路径搜索，对跨列武器保留少数搜索中心提示。统一角色画布、落脚基线和缩放；普通角色帧高 512，首领 768。朱砂识别用去背前绝对色差，封闭白眼与亮部保留。导入为 Sprite / Bilinear / Clamp / 无 mipmap，资产 Pivot 为 `(0.5, 0)`。运行时对有中心碰撞根的角色按物理脚底补偿 Sprite Pivot，不移动战斗根。主角与六种敌人的新动作，及小墨团的四帧待机已接入；小墨团行走、攻击、受击、死亡保留旧帧，未来在 `BattleAnimation/Enemies/Grunt/<Action>/` 增加新帧即可替换。八张对照板在 `SourceArt/Review/anim-*.png`，均与白底原图对照检查，墨僧攻击第 3/4 帧棍身归属已校正，并复查了帧序、脚底与透明边缘。
+`python tools/art/import_battle_animation.py --concepts F:/ui-concepts`：导入八个角色共 164 帧。支持 `--role` 单角色复跑，分隔线沿白底低墨量路径搜索，对跨列武器保留少数搜索中心提示。统一角色画布、落脚基线和缩放；普通角色帧高 512，首领 768。朱砂识别用去背前绝对色差，封闭白眼与亮部保留。导入为 Sprite / Bilinear / Clamp / 无 mipmap，资产 Pivot 为 `(0.5, 0)`。运行时对有中心碰撞根的角色按物理脚底补偿 Sprite Pivot，不移动战斗根。八张原稿对照板在 `SourceArt/Review/anim-*.png`。
+
+### 小墨团五套动作
+
+`python tools/art/import_battle_animation.py --concepts F:/ui-concepts --role grunt` 从 `anim-agy` 重建 18 张透明帧：Idle 4、Walk 4、Attack 4、Hurt 2、Die 4。各帧共用 580×512 画布、脚底基线和原待机的 720 PPU。以待机圆团躯干约 202 像素为准（不量烟尾、飞墨及手脚），在统一画布缩放前应用以下等比校正：
+
+| 动作 | 原稿代表躯干高 | 相对比例校正 |
+| --- | ---: | ---: |
+| 待机 | 202 px | 1.0000× |
+| 行走 | 160 px | 1.2625× |
+| 扑咬 | 190 px | 1.0632× |
+| 受击 | 324 px | 0.6235× |
+| 消散（首帧） | 190 px | 1.0632× |
+
+按逐帧目测的躯干边界换算，校正后相对待机基准的偏差约在 4.5% 以内；死亡全段用首帧倍率，不把后续塌陷和消散放大。运行时优先加载 `BattleAnimation/Enemies/Grunt/<Action>/`；EditMode 比较动画器的全部 18 张实际纹理与新资源。保留 `CombatArt/Enemies/Grunt/*.png` 供旧图交付测试和美术重绘、字体审查工具使用，不参与这五套战斗动作的播放。
+
+- [五动作对照拼图](grunt-frames-contact.png)：同倍率观察轮廓、落脚线与透明边缘；死亡最后两帧只剩残墨和淡烟。
+- [第一章战斗截图（1920×1080）](grunt-battle-ch1-1920x1080.png)：由 `CaptureChapterOneWithGruntsWalkingAndAttacking` 在第 1 关正式波次捕获。画面可见朝主角扑咬、行走的小墨团，同屏另有正在落下的敌人；测试在拍摄前核验新帧纹理、行走速度与新图翻转方向。
 
 底图调色可复跑：`python tools/art/battle_plate_review.py --grade`。截图统计及并排图：`python tools/art/battle_plate_review.py --compare Logs/battle-1to1-ch1-1920x1080.png Logs/battle-1to1-ch2-1920x1080.png`。
 
