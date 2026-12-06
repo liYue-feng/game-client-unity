@@ -324,6 +324,7 @@ namespace Game.Tests.PlayMode
             TestContext.WriteLine(report);
             File.WriteAllText(Path.Combine(Application.dataPath, "..", "Logs", "hud-bar-contrast.csv"),
                 "stage,bar,min_luma_difference\n" + report + "\n");
+            Assert.That(measurements, Has.Count.EqualTo(8), "每章必须实际采样四类进度条。");
             foreach (var line in measurements)
                 Assert.That(float.Parse(line.Split(',')[2], CultureInfo.InvariantCulture), Is.GreaterThanOrEqualTo(35f), line);
         }
