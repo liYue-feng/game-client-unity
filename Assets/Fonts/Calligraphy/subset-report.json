@@ -2,7 +2,7 @@
   "license": "SIL Open Font License 1.1",
   "fallback_policy": "Zhi Mang Xing falls back to the Ma Shan Zheng UI subset.",
   "charset_stats": {
-    "scanned_project_chars": 991,
+    "scanned_project_chars": 993,
     "common_chars": 3500,
     "ascii_chars": 95,
     "merged_total_chars": 3633

@@ -364,7 +364,8 @@ namespace Game.Online
                 RewardGold = _response.RewardGold,
                 RewardExp = _response.RewardExp,
                 Duplicate = _response.Duplicate,
-                Archive = _response.Archive.Clone()
+                Archive = _response.Archive.Clone(),
+                UnlockedAchievements = _response.UnlockedAchievements.Clone()
             };
             var completed = _completed;
             ResetActiveRun();

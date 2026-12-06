@@ -272,12 +272,12 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             resultData.styleSwitchCount = Mathf.Max(resultData.styleSwitchCount, _usedStyles.Count);
         }
 
-        var onlineSession = OnlineSessionHost.Instance;
-        bool isOnlineSession = onlineSession != null && onlineSession.IsOnlineReady;
-        int earnedTalentPoints = TalentManager.Instance.AddBattleTalentPoints(
-            resultData.playerLevel,
-            deferOnlineSave: isOnlineSession);
-        var newlyCompletedAchievements = AchievementManager.Instance.ReportBattleResult(resultData);
+        var achievements = AchievementManager.Instance;
+        bool isOnlineSession = achievements.IsOnline;
+        int earnedTalentPoints = isOnlineSession
+            ? TalentManager.CalculateBattleTalentPoints(resultData.playerLevel)
+            : TalentManager.Instance.AddBattleTalentPoints(resultData.playerLevel);
+        var newlyCompletedAchievements = achievements.ReportBattleResult(resultData);
 
         if (outcome == BattleRunOutcome.Defeat)
         {

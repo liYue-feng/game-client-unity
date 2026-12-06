@@ -96,6 +96,9 @@ namespace Game.Tests.PlayMode
                 host.ArchiveSaved += archiveSavedHandler;
                 host.ArchiveReloaded += archiveReloadedHandler;
 
+                var awards = expectedArchive.GetType().GetProperty("UnlockedAchievements")?.GetValue(expectedArchive) as IList;
+                Assert.That(awards, Is.Not.Null);
+                awards.Add("level_10");
                 Assert.That(host.SaveArchive(expectedArchive), Is.True);
                 yield return WaitUntilRealtime(() => archiveSaved, "archive save acknowledgement");
                 Assert.That(host.ReloadArchive(), Is.True);
@@ -113,6 +116,7 @@ namespace Game.Tests.PlayMode
                 ResetUnlockedStyles(expectedArchive, 1);
                 Assert.That(ArchiveMatches(reloadedArchive, expectedArchive), Is.True,
                     $"reloaded archive: {reloadedArchive}");
+                Assert.That(host.Progress.UnlockedAchievements, Is.Empty, "普通存档不能自行发放成就。");
                 frameTracker.AssertContract("archive");
                 Debug.Log("[REAL_BACKEND] ARCHIVE_ROUND_TRIP_OK");
             }
@@ -174,6 +178,15 @@ namespace Game.Tests.PlayMode
                 var spawner = FindActiveSceneComponent("WaveSpawner");
                 var run = FindActiveSceneComponent("BattleRunController");
                 var gameOver = FindActiveSceneComponent("GameOverUI");
+                var resultProvider = (Func<CombatResultData>)GetField(run, "_resultDataProvider");
+                SetField(run, "_resultDataProvider", new Func<CombatResultData>(() =>
+                {
+                    // 两波夹具保留真实胜利路径，注入等级与连击以同时验证两类成就。
+                    var result = resultProvider();
+                    result.playerLevel = 10;
+                    result.maxCombo = 50;
+                    return result;
+                }));
                 yield return ResetRunningWaves(spawner, setup);
                 SetField(spawner, "waves", CreateTwoWaveConfiguration(spawner.GetType().Assembly));
                 SetField(spawner, "waveDelay", 0f);
@@ -187,12 +200,19 @@ namespace Game.Tests.PlayMode
                 yield return WaitForWaveAndAliveCount(spawner, 1, 1);
                 var secondEnemy = GetOnlyAliveEnemy(spawner);
                 Assert.That(secondEnemy.GetType().Name, Is.EqualTo("Archer"));
+                var talent = FindComponent(GameObject.Find("[TalentManager]"), "TalentManager");
+                var pointsBefore = (int)GetProperty(talent, "AvailablePoints");
                 DamageToDeath(secondEnemy);
 
                 var pendingObserved = false;
                 yield return WaitForSavedSettlement(
                     gameOver,
-                    () => pendingObserved = true,
+                    () =>
+                    {
+                        pendingObserved = true;
+                        Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore),
+                            "等待服务器结算时，客户端不得先加天赋点。");
+                    },
                     "victory settlement");
 
                 Assert.That(pendingObserved, Is.True,
@@ -202,6 +222,11 @@ namespace Game.Tests.PlayMode
                 Assert.That(archiveSaveCount, Is.EqualTo(1), "Victory must persist exactly one settlement archive.");
                 AssertProgress(host.Progress, 10, 20, 200, 2, 1, 1);
                 AssertSavedRewardUi(gameOver, 10, 20);
+                Assert.That(host.Progress.UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
+                Assert.That(host.Progress.TalentPoints, Is.EqualTo(pointsBefore + 5), "本局 2 点，服务端成就 3 点，连击仅称号。");
+                Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
+                var newAwardsText = FindDescendant(gameOver.transform, "AchievementReward").GetComponent<Text>().text;
+                Assert.That(newAwardsText, Does.Contain("小有所成").And.Contain("连珠"));
 
                 var menuButton = FindDescendant(gameOver.transform, "BtnMainMenu").GetComponent<Button>();
                 Assert.That(menuButton.interactable, Is.True);
@@ -215,7 +240,12 @@ namespace Game.Tests.PlayMode
 
                 AssertProgress(host.Progress, 10, 20, 200, 2, 1, 1);
                 Assert.That(host.Progress.SchemaVersion, Is.EqualTo(1));
-                Assert.That(host.Progress.TalentPoints, Is.Positive, "胜利后局外天赋点也必须持久化。");
+                Assert.That(host.Progress.TalentPoints, Is.EqualTo(pointsBefore + 5));
+                Assert.That(host.Progress.UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
+                var achievements = FindComponent(GameObject.Find("[AchievementManager]"), "AchievementManager");
+                Assert.That(Invoke(achievements, "ClaimReward", "level_10"), Is.False);
+                Assert.That(Invoke(achievements, "ClaimReward", "combo_50"), Is.False);
+                Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
                 Assert.That(host.Progress.UnlockedStyles, Does.Contain(1));
                 Assert.That(host.Progress.LastStyleId, Is.EqualTo(1));
                 Assert.That(NetworkClient.Instance.UID, Is.EqualTo(uid));

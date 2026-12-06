@@ -55,6 +55,7 @@ public class GameOverUI : MonoBehaviour
 
     private int _earnedTalentPoints;
     private readonly List<string> _unlockedAchievementNames = new List<string>();
+    private readonly HashSet<string> _shownServerAwards = new HashSet<string>(StringComparer.Ordinal);
     private bool _hasExplicitRunRewards;
     private bool _isOnlineSession;
     private bool _hasNext;
@@ -111,6 +112,7 @@ public class GameOverUI : MonoBehaviour
     {
         _earnedTalentPoints = Mathf.Max(0, earnedTalentPoints);
         _unlockedAchievementNames.Clear();
+        _shownServerAwards.Clear();
         if (unlockedAchievementNames != null)
         {
             for (var i = 0; i < unlockedAchievementNames.Count; i++)
@@ -185,6 +187,17 @@ public class GameOverUI : MonoBehaviour
 
     public void SetSettlementResult(BattleSettlementResult result)
     {
+        if (_isOnlineSession && result?.State == BattleSettlementState.Saved && result.Archive != null)
+        {
+            var achievements = AchievementManager.ExistingInstance;
+            foreach (var id in result.UnlockedAchievements)
+            {
+                var award = achievements?.AllAchievements.Find(item => item.IsServerAwarded && item.id == id);
+                if (award == null || !_shownServerAwards.Add(id)) continue;
+                _unlockedAchievementNames.Add(award.displayName);
+                _earnedTalentPoints += award.rewardTalentPoints;
+            }
+        }
         SetSettlementState(result?.State ?? BattleSettlementState.Failed, result);
     }
 
@@ -575,16 +588,17 @@ public class GameOverUI : MonoBehaviour
 
     private void RefreshRunRewardTexts()
     {
+        bool talentConfirmed = !_isOnlineSession || SettlementState == BattleSettlementState.Saved;
         if (_talentRewardText != null)
         {
-            _talentRewardText.text = $"获得天赋点：+{_earnedTalentPoints}";
+            _talentRewardText.text = talentConfirmed ? $"获得天赋点：+{_earnedTalentPoints}" : "天赋点待结算";
         }
 
         if (_rewardSlotQtyTexts != null && _rewardSlotQtyTexts.Length >= 4)
         {
             if (_rewardSlotQtyTexts[2] != null)
             {
-                _rewardSlotQtyTexts[2].text = $"+{_earnedTalentPoints}";
+                _rewardSlotQtyTexts[2].text = talentConfirmed ? $"+{_earnedTalentPoints}" : "待结算";
             }
 
             if (_rewardSlotQtyTexts[3] != null)
@@ -700,6 +714,7 @@ public class GameOverUI : MonoBehaviour
         if (state == BattleSettlementState.Saved && SettlementState != state && result?.RewardGold > 0)
             AudioManager.PlaySfxIfReady("ui_coin");
         SettlementState = state;
+        RefreshRunRewardTexts();
         var saved = state == BattleSettlementState.Saved;
         var failed = state == BattleSettlementState.Failed;
 

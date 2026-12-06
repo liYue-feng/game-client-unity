@@ -37,6 +37,7 @@ namespace Game.Online
         public event Action<OnlineSessionState> StateChanged;
         public event Action ArchiveSaved;
         public event Action ArchiveReloaded;
+        public event Action BattleArchiveApplied;
 
         public static OnlineSessionHost Install(
             Transform parent,
@@ -127,6 +128,7 @@ namespace Game.Online
             StateChanged = null;
             ArchiveSaved = null;
             ArchiveReloaded = null;
+            BattleArchiveApplied = null;
 
             if (ReferenceEquals(Instance, this))
             {
@@ -311,7 +313,15 @@ namespace Game.Online
         private void ApplyBattleArchive(PlayerArchive archive)
         {
             _coordinator?.ApplyPersistedArchive(archive);
-            HandleArchiveSaved();
+            _lastProgress = _coordinator?.Progress ?? _lastProgress;
+            try
+            {
+                BattleArchiveApplied?.Invoke();
+            }
+            finally
+            {
+                PublishArchiveSaved();
+            }
         }
 
         private bool RecoverBattleSession()
