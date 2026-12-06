@@ -40,9 +40,9 @@
 
 ### 生命周期与存档
 
-- 由一个跨主菜单和战斗场景的宿主持有 `OnboardingDirector`。创建时传 `new PlayerPrefsOnboardingStore()` 和 `legacyTutorialStep: LevelProgressStore.SavedTutorialStep`。每个 Presenter 订阅 `HintChanged` 并在挂载时主动读取 `CurrentHint`，销毁时解除订阅。
+- 由一个跨主菜单和战斗场景的宿主持有 `OnboardingDirector`。创建时传 `new PlayerPrefsOnboardingStore()` 和 `legacyTutorialStep: LevelProgressStore.SavedTutorialStep`。每个 Presenter 订阅 `HintChanged` 并在挂载时主动读取 `CurrentHint`，销毁时解除订阅。前台页、选中章节和目标控件变化时也需主动重绑指向圈，同一条纸条跨页时可能没有 `HintChanged`。
 - `BattleSceneSetup.Start` 完成 `CreateHUD`、`CreateBattlePresentation` 和战斗监听后，`StartBattleWaves` 前调用 `NotifyLevelStarted(_waveSpawner.ActiveDungeonLevel)`。在 `BattleRunController.Complete` 接受结果后、分发奖励前及 `BattleRunController.Dispose` 离场兜底调用 `NotifyLevelEnded()`。
-- `InputMediator.ScriptedInputSupplier` 非空时调用 `SetAutomated(true)`，在事件转接、逐帧观察及结算入口先同步。脚本切回真人时也要重查当前升级弹窗和活跃敌人。留存本局脚本标记供 `HandleSettlementCompleted` 使用。自动状态解除后再转发真人事件。播放器传真人帧数据，由 Director 持有 `TutorialSequence`。
+- `InputMediator.ScriptedInputSupplier` 非空时调用 `SetAutomated(true)`，在事件转接、逐帧观察及结算入口先同步。已知是自动游玩的启动，由调用方在首个 `NotifyLevelStarted` 前设置自动模式，因为 `BattleAutoPlayer.Start` 和 `Chapter2AutoBattleDriver.Begin` 可能在场景初始化后才安装输入供应器。脚本切回真人时也要重查当前升级弹窗和活跃敌人。留存本局脚本标记供 `HandleSettlementCompleted` 使用。自动状态解除后再转发真人事件。播放器传真人帧数据，由 Director 持有 `TutorialSequence`。
 - 扩展 `TutorialPresenter.Update` 或复用其纸条容器，使用 `ObserveTutorialInput(_input.MoveInput, _input.AttackPressed, _input.DashPressed, _input.ParryPressed, Time.deltaTime)`。仅在可操作帧送输入。用 `IsTutorialLingering` 更新同一纸条的“已成”状态，纸条切换交给 `HintChanged`。升级及局外页面的淡入淡出使用非缩放时间；仅纸条实际呈现后调用 `TickVisibleHint(Time.unscaledDeltaTime)`。原 Presenter 中创建第二份 `TutorialSequence`、调用旧文案和写 `SavedTutorialStep` 的路径在替换 Presenter 时一并移除。
 - `BattleSceneSetup.TogglePause`、`ToggleInventory`、`HandleResume` 和设置页开合，根据遮挡调用 `SetPresentationSuspended(bool)`。合并多个遮挡源，最后一层关闭才恢复。设置的 `BtnResetTutorial` 改为“重看引导”，调用 `ResetAll()`，并在设置和纸条边缘接“跳过引导”调用 `SkipAll()`。旧进度由适配器清零。
 - 恢复局外提示时从真实进度重发满足条件的通知。真人首次安装或设置重看均可触发，同一进程内重复通知会去重。天赋读已确认胜利与当前可用点，流派读已解锁集合中是否有非默认流派，成就读已完成记录，第二章读 `LevelAccess.HighestCleared() >= 5`。在 `MainMenuUI.Start` 初次构建后、在线进度同步完成后及关闭设置返回时刷新。若同步时天赋树已在前台，用最新的可修状态再发天赋树打开事件。在线以服务端生效状态为准。无尽恢复由该分支提供入口就绪状态。
@@ -85,4 +85,4 @@
 
 战斗沿用左上宣纸细条，位置让开头像、血条和波次卷轴。升级提示附在暂停弹窗，局外提示贴目标外缘。师父头像占纸条左侧，右侧放思源宋体对白和独立键帽；头像缺图时预留同尺寸留白。指向圈采用淡墨断笔，上层装饰关闭射线接收，仅“跳过引导”可点击。目标消失或位于屏幕外时回到同一纸条，避免盖住操作区。布局跟随安全区和横竖屏变动，间距按八像素网格，淡入淡出一百五十至二百五十毫秒。用九百六十乘五百四十截图核对初阵键盘与触屏、升级、天赋和二章入口。
 
-本棒提交文案、纯逻辑、存档适配与 EditMode 测试。上述场景行为、控件绑定、无尽入口和截图由后续 Unity 接线验收。
+交接前以 C# 9 编译了纯逻辑，并在 Unity 之外使用项目相同版本的 NUnit 运行二十个用例。Unity 编辑器编译、场景行为、真实 `PlayerPrefs` 读写、控件绑定、无尽入口与截图留给 Unity 接线验收。
