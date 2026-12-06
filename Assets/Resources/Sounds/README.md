@@ -12,4 +12,4 @@ python tools/audio/generate_ink_audio.py
 
 `AudioManager` 按 `SoundCatalog.suggestedFile` 去掉扩展名，从同一逻辑地址 `Sounds/<name>` 读取。BGM 由本地或 CDN 的 AssetBundle 按需提供，文件名要保持不变。
 
-默认导入仍为单声道 Vorbis；BGM Streaming，短音效 Decompress On Load。Unity 2022 WebGL 导入仅支持 AAC，故 WebGL 覆盖使用 AAC（BGM 质量参数 0.30、短音效 0.45）。源文件仍是 44.1 kHz、单声道、16-bit PCM。
+默认导入仍为单声道 Vorbis；BGM Streaming，短音效 Decompress On Load。Unity 2022.3.62f2 WebGL 自动转 AAC，本机编辑器的 WebGL 覆盖 API 拒绝写入自定义编码参数。源文件仍是 44.1 kHz、单声道、16-bit PCM。

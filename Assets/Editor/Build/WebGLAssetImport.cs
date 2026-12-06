@@ -61,23 +61,6 @@ namespace Game.Editor.Build
         private static int ReadPngInt(BinaryReader reader) =>
             (reader.ReadByte() << 24) | (reader.ReadByte() << 16) | (reader.ReadByte() << 8) | reader.ReadByte();
 
-        internal static AudioImporterSampleSettings AudioSettings(AudioImporterSampleSettings settings, bool music)
-        {
-            // Unity 2022 WebGL AudioImporter only accepts AAC; retain Vorbis
-            // in the default settings for the non-WebGL targets.
-            settings.compressionFormat = AudioCompressionFormat.AAC;
-            settings.quality = music ? 0.30f : 0.45f;
-            // Streaming is not supported by Unity's browser AudioSource path.
-            settings.loadType = music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
-            return settings;
-        }
 
-        private void OnPreprocessAudio()
-        {
-            if (!IsRuntimePath(assetPath) || !assetPath.Contains("/Sounds/") || !(assetImporter is AudioImporter importer)) return;
-            bool music = System.IO.Path.GetFileName(assetPath).StartsWith("bgm_", StringComparison.Ordinal);
-            if (!music) importer.forceToMono = true;
-            importer.SetOverrideSampleSettings(BuildTargetGroup.WebGL, AudioSettings(importer.defaultSampleSettings, music));
-        }
     }
 }

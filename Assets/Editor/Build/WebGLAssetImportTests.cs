@@ -20,17 +20,17 @@ namespace Game.Editor.Build
             Assert.That(settings.format, Is.EqualTo(format));
         }
 
-        [TestCase("Assets/DeferredAssets/Sounds/bgm_battle.wav", 0.30f)]
-        [TestCase("Assets/Resources/Sounds/ui_tap.wav", 0.45f)]
-        public void AudioHasWebGLAacOverride(string path, float quality)
+        [TestCase("Assets/DeferredAssets/Sounds/bgm_battle.wav")]
+        [TestCase("Assets/Resources/Sounds/ui_tap.wav")]
+        public void AudioUsesMonoSourcesAndUnityWebGLAacTranslation(string path)
         {
             var importer = (AudioImporter)AssetImporter.GetAtPath(path);
             Assert.That(importer, Is.Not.Null, path);
-            Assert.That(importer.ContainsSampleSettingsOverride("WebGL"), Is.True);
-            var sample = importer.GetOverrideSampleSettings("WebGL");
+            // In 2022.3.62f2 the native platform setter rejects even AAC and
+            // Unity translates the platform settings itself.
+            var sample = importer.GetOverrideSampleSettings(BuildTargetGroup.WebGL);
             Assert.That(sample.compressionFormat, Is.EqualTo(UnityEngine.AudioCompressionFormat.AAC));
-            Assert.That(sample.quality, Is.EqualTo(quality).Within(0.001f));
-            if (quality == 0.45f) Assert.That(importer.forceToMono, Is.True);
+            Assert.That(importer.forceToMono, Is.True);
         }
     }
 }
