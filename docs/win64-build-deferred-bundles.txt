@@ -1,0 +1,40 @@
+《剑》Windows x64 批处理构建失败
+
+复现基线
+
+- 仓库：game-client-unity，master 提交 e773b01。
+- 实测环境：Windows，Unity 2022.3.47f1，Windows Standalone Build Support 已安装。
+- 项目指定版本为 Unity 2022.3.62f2。本次未在该版本复跑。
+- 触发入口：README 里的 Windows 命令行打包命令，以及菜单 Build / Build Windows x64 Release 共用的 WindowsReleaseBuilder.BuildWin64。实际复现使用命令行。
+
+复现步骤
+
+在项目完成依赖解析、导入和编译后，用空目录作为输出位置执行：
+
+  Unity.exe -batchmode -quit -projectPath "<项目目录>" -executeMethod WindowsReleaseBuilder.BuildWin64 -buildOutput "<空输出目录>" -logFile "<日志路径>"
+
+预期生成 JianGame.exe、JianGame_Data 和延迟资源包。实际进程退出码为 1，构建摘要为 Unknown，输出大小为 0，没有可执行文件。最早的构建报错如下。
+
+  BuildFailedException: Prepare deferred bundles before BuildPlayer, or use the Build Settings window.
+    at Game.Editor.Build.StageDeferredBundles.PrepareForBuild (Assets/Editor/Build/DeferredBundleBuild.cs:94)
+    at WindowsReleaseBuilder.BuildWin64 (Assets/Editor/WindowsReleaseBuilder.cs:133)
+
+原因
+
+WindowsReleaseBuilder.BuildWin64 直接调用 BuildPipeline.BuildPlayer。它没有提前调用 DeferredBundleBuild.Build，也没有设置 StageDeferredBundles.PreparedDirectory。后续构建回调要求这个目录存在，用它把延迟资源包写入 StreamingAssets。普通 Build Settings 窗口的构建回调和 NativeWebGLBuild 已处理这一步。
+
+维护修复参考
+
+在 WindowsReleaseBuilder.BuildWin64 调用 BuildPipeline.BuildPlayer 之前，按本次构建目标生成延迟资源包并记录目录。在已有的 finally 中清空目录。参考 Assets/Editor/Build/NativeWebGLBuild.cs。预生成需要在 BuildPlayer 外完成，避免在 PrepareForBuild 回调里嵌套调用 BuildAssetBundles。
+
+  StageDeferredBundles.PreparedDirectory = DeferredBundleBuild.Build(options.target);
+  var report = BuildPipeline.BuildPlayer(options);
+
+  // 在已有的 finally 块中清理预构建目录引用
+  StageDeferredBundles.PreparedDirectory = null;
+
+临时验证结果
+
+- 在独立试玩副本中加入上述两步。重跑时显式传入 -buildTarget Win64。构建退出码 0，Succeeded，0 错误、1 警告。日志中的编译警告为 CombatArtAndPrefabBuilder.cs 使用已过时的 TextureImporter.spritesheet。
+- JianGame_Data/StreamingAssets/ink-content-v1 包含 18 个延迟资源包，JianGame.exe 实测启动并加载离线 MenuScene。
+- 建议在项目指定的 2022.3.62f2 上重跑 README 的 Win64 命令，确认安装目录完整、能从主菜单进入第一关，且关卡贴图、角色动画和战斗音效能够加载。
