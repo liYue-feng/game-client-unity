@@ -828,6 +828,7 @@ public class BattleHUD : MonoBehaviour
     private void HandleBossSpawned(Boss boss)
     {
         _bossHpBar?.BindBoss(boss);
+        OnboardingHost.ExistingInstance?.Director.NotifyBossSpawned();
     }
 
     private void HandleBossRemoved(Boss boss)
@@ -835,6 +836,7 @@ public class BattleHUD : MonoBehaviour
         if (_bossHpBar != null && ReferenceEquals(_bossHpBar.BoundBoss, boss))
         {
             _bossHpBar.UnbindBoss();
+            OnboardingHost.ExistingInstance?.Director.NotifyBossRemoved();
         }
     }
 

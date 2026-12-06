@@ -51,8 +51,10 @@ namespace Game.Tests.PlayMode
         {
             var offlineClearedBefore = PlayerPrefs.GetInt(LevelProgressStore.OfflineKey, 0);
             var offlineGoldBefore = PlayerPrefs.GetInt("style_offline_gold", 0);
+            var onboardingSkipBefore = PlayerPrefs.GetInt("jian.onboarding.onboarding.skipped", 0);
             PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, 2); // 第 1、2 关已通，第 3 关可战，第 4、5 关封条，贴合概念稿展示
             PlayerPrefs.SetInt("style_offline_gold", 250);
+            PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", 1); // 1:1 概念稿验收截图时关闭引导，不影响 5% 布局与色调基准
             PlayerPrefs.Save();
 
             GameObject tempCameraObj = null;
@@ -258,6 +260,8 @@ namespace Game.Tests.PlayMode
                 LevelRunContext.ResetSelection();
                 PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, offlineClearedBefore);
                 PlayerPrefs.SetInt("style_offline_gold", offlineGoldBefore);
+                if (onboardingSkipBefore != 0) PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", onboardingSkipBefore);
+                else PlayerPrefs.DeleteKey("jian.onboarding.onboarding.skipped");
                 PlayerPrefs.Save();
             }
         }
@@ -365,9 +369,12 @@ namespace Game.Tests.PlayMode
         public IEnumerator CaptureChapterOneWithGruntsWalkingAndAttacking()
         {
             var tutorialBefore = LevelProgressStore.SavedTutorialStep;
+            var onboardingSkipBefore = PlayerPrefs.GetInt("jian.onboarding.onboarding.skipped", 0);
             try
             {
                 LevelProgressStore.SavedTutorialStep = (int)TutorialStep.Done;
+                PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", 1);
+                PlayerPrefs.Save();
                 LevelRunContext.Select(1);
                 yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
                 yield return null;
@@ -386,6 +393,9 @@ namespace Game.Tests.PlayMode
             {
                 LevelRunContext.ResetSelection();
                 LevelProgressStore.SavedTutorialStep = tutorialBefore;
+                if (onboardingSkipBefore != 0) PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", onboardingSkipBefore);
+                else PlayerPrefs.DeleteKey("jian.onboarding.onboarding.skipped");
+                PlayerPrefs.Save();
             }
         }
 

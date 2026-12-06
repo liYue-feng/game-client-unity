@@ -2,10 +2,10 @@
   "license": "SIL Open Font License 1.1",
   "fallback_policy": "Zhi Mang Xing falls back to the Ma Shan Zheng UI subset.",
   "charset_stats": {
-    "scanned_project_chars": 967,
+    "scanned_project_chars": 991,
     "common_chars": 3500,
     "ascii_chars": 95,
-    "merged_total_chars": 3632
+    "merged_total_chars": 3633
   },
   "fonts": [
     {
@@ -39,11 +39,11 @@
       "source_sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
       "source_glyph_count": 7017,
       "output_file": "MaShanZheng-Regular.ttf",
-      "output_bytes": 2839220,
-      "output_sha256": "af22e7ef026013c25ac5b7e5516d2f4c2160266d2cc3aaed984eeff3188199ca",
-      "output_glyph_count": 3634,
-      "size_reduction_percent": 51.53,
-      "covered_count": 3632,
+      "output_bytes": 2840392,
+      "output_sha256": "4812b40e7cc6f5df05472042d71b5e37ab83196a5d60b0d729225fe70d2aa689",
+      "output_glyph_count": 3635,
+      "size_reduction_percent": 51.51,
+      "covered_count": 3633,
       "supplement_file": "LXGWWenKai-Regular.ttf",
       "supplement_sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
       "supplemented": [
@@ -55,7 +55,8 @@
         "U+25D0 (◐)",
         "U+2713 (✓)",
         "U+5570 (啰)",
-        "U+77AD (瞭)"
+        "U+77AD (瞭)",
+        "U+9FA5 (龥)"
       ]
     }
   ]

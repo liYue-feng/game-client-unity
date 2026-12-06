@@ -35,7 +35,15 @@ public class StyleSwitchController : MonoBehaviour
 
         if (_input.StyleSwitchDigit >= 1 && _input.StyleSwitchDigit <= 5)
         {
-            StyleManager.Instance.SwitchStyle((CombatStyleID)_input.StyleSwitchDigit);
+            if (StyleManager.Instance.SwitchStyle((CombatStyleID)_input.StyleSwitchDigit))
+            {
+                var onboarding = OnboardingHost.ExistingInstance;
+                if (onboarding != null)
+                {
+                    onboarding.SyncAutomatedFromInput(_input);
+                    onboarding.Director.NotifyStyleSwitched();
+                }
+            }
         }
 
         if (_input.StyleSpecialPressed)

@@ -207,6 +207,8 @@ public sealed class OnlineProgressSyncBridge : MonoBehaviour, IGameService, IBat
         string migrationKey = BuildMigrationPrefKey(_onlineSession.Nickname);
         bool hasMigrated = PlayerPrefs.GetInt(migrationKey, 0) == 1;
 
+        var previousUnlockedStyles = new HashSet<int>(styleManager.UnlockedStyleIds);
+
         var localSnapshot = new LocalProgressSnapshot(
             availableTalentPoints: talentManager.AvailablePoints,
             spentTalentPoints: talentManager.TotalSpentPoints,
@@ -236,6 +238,22 @@ public sealed class OnlineProgressSyncBridge : MonoBehaviour, IGameService, IBat
         if (mergeResult.ShouldSaveToServer)
         {
             PushClientFieldsToServer();
+        }
+
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            var latestUnlocked = styleManager.UnlockedStyleIds;
+            for (int i = 0; i < latestUnlocked.Count; i++)
+            {
+                int id = latestUnlocked[i];
+                if (id != (int)CombatStyleID.Blade && !previousUnlockedStyles.Contains(id) && Enum.IsDefined(typeof(CombatStyleID), id))
+                {
+                    onboarding.NotifyStyleNewlyUnlocked((CombatStyleID)id);
+                }
+            }
+
+            onboarding.RefreshMetaProgressFromState();
         }
     }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay.Onboarding;
 using Game.Online;
 using UnityEngine;
 using UnityEngine.UI;
@@ -100,6 +101,8 @@ public sealed class StyleScrollUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (_paperTex != null) { Destroy(_paperTex); _paperTex = null; }
         if (_dividerTex != null) { Destroy(_dividerTex); _dividerTex = null; }
         for (int i = 0; i < _ownedSprites.Count; i++)
@@ -234,6 +237,7 @@ public sealed class StyleScrollUI : MonoBehaviour
         BuildDetailView(detailScroll.ContentRoot);
 
         RefreshAll();
+        OnboardingHost.Instance.PushMenuScreen(OnboardingCatalog.StylesScreen, this);
     }
 
     private void BuildStyleCards(Transform parent)

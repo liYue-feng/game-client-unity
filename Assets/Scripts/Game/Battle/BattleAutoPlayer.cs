@@ -61,6 +61,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
     private void OnEnable()
     {
         Application.logMessageReceived += HandleLog;
+        OnboardingHost.ExistingInstance?.SetAutomated(true, markBattleRunAutomated: true);
     }
 
     private void OnDisable()
@@ -87,6 +88,7 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         Time.maximumDeltaTime = 0.08f;
         if (_input != null)
         {
+            OnboardingHost.ExistingInstance?.SetAutomated(true, markBattleRunAutomated: true);
             _input.ScriptedInputSupplier = SupplyInput;
         }
 
@@ -123,6 +125,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         {
             _input.ScriptedInputSupplier = null;
         }
+
+        OnboardingHost.ExistingInstance?.SetAutomated(false, markBattleRunAutomated: false);
     }
 
     private void HandleWaveStarted(int waveIndex, int totalWaves)
@@ -448,6 +452,8 @@ public sealed class BattleAutoPlayer : MonoBehaviour
         {
             _input.ScriptedInputSupplier = null;
         }
+
+        OnboardingHost.ExistingInstance?.SetAutomated(false, markBattleRunAutomated: false);
 
         _time?.SetPlaybackMultiplier(1f);
         Time.maximumDeltaTime = 0.3333333f;

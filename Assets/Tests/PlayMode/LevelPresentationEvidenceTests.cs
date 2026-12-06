@@ -58,6 +58,7 @@ namespace Game.Tests.PlayMode
 
                 LevelRunContext.Select(1);
                 yield return LoadScene("BattleScene");
+                yield return null;
                 var staleTutorial = GameObject.Find("[TutorialPresenter]");
                 if (staleTutorial != null)
                 {
@@ -65,18 +66,27 @@ namespace Game.Tests.PlayMode
                 }
 
                 // 进场后若摇杆轴有漂移，第一条指引会在等待期间被走完。
-                // 停表后重建，截到的就是刚进入第 1 关时的移动提示。
+                // 停表后重置引导并重建，截到的就是刚进入第 1 关时的移动提示。
                 Time.timeScale = 0f;
                 PlayerPrefs.SetInt(LevelProgressStore.TutorialKey, 0);
+                var hostType = ClientType("OnboardingHost");
+                var host = hostType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+                hostType.GetMethod("ResetAllAndRefresh", BindingFlags.Public | BindingFlags.Instance).Invoke(host, null);
+                hostType.GetMethod("BeginBattleRun", BindingFlags.Public | BindingFlags.Instance).Invoke(host, new object[] { 1, false });
                 var tutorialHost = new GameObject("[TutorialPresenter]");
                 tutorialHost.AddComponent(ClientType("TutorialPresenter"));
                 yield return null;
                 var tutorialCanvas = GameObject.Find("TutorialCanvas");
                 Assert.That(tutorialCanvas, Is.Not.Null, "第 1 关应显示操作指引。");
-                var hint = tutorialCanvas.GetComponentInChildren<Text>(true);
+                var hint = tutorialCanvas.GetComponentsInChildren<Text>(true)
+                    .FirstOrDefault(t => t.gameObject.name == "Hint");
                 Assert.That(hint, Is.Not.Null);
-                Assert.That(hint.text, Does.Contain("行走"));
-                Assert.That(hint.text, Does.Contain("A D"));
+                Assert.That(hint.text, Does.Contain("方向键"));
+                var keycaps = tutorialCanvas.GetComponentsInChildren<Text>(true)
+                    .Select(t => t.text).ToArray();
+                Assert.That(keycaps.Any(t => t.Contains("A / D")), Is.True);
+                var overlay = tutorialHost.GetComponentInChildren(ClientType("OnboardingOverlayView"), true);
+                overlay?.GetType().GetMethod("SnapVisibleForCapture")?.Invoke(overlay, null);
                 yield return Capture(GameObject.Find("TutorialCanvas").GetComponent<Canvas>(), "level1-tutorial.png");
 
                 SetStatic("InkTouchControls", "ForceMobileChrome", true);

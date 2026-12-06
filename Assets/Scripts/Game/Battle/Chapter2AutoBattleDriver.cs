@@ -102,6 +102,7 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         Time.maximumDeltaTime = 0.08f;
         if (_input != null)
         {
+            OnboardingHost.ExistingInstance?.SetAutomated(true, markBattleRunAutomated: true);
             _input.ScriptedInputSupplier = SupplyInput;
         }
 
@@ -629,6 +630,8 @@ public sealed class Chapter2AutoBattleDriver : MonoBehaviour
         {
             _input.ScriptedInputSupplier = null;
         }
+
+        OnboardingHost.ExistingInstance?.SetAutomated(false, markBattleRunAutomated: false);
     }
 
     private string BuildReport(string reason)

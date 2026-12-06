@@ -101,6 +101,7 @@ public static class StyleUnlockStore
         PlayerPrefs.SetString(UnlockedKey, raw);
         PlayerPrefs.Save();
         StyleManager.ExistingInstance?.NotifyStyleUnlocked();
+        OnboardingHost.ExistingInstance?.NotifyStyleNewlyUnlocked(style);
         reason = "已解锁";
         return true;
     }

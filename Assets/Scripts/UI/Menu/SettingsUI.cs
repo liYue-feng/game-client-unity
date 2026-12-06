@@ -48,8 +48,23 @@ public class SettingsUI : MonoBehaviour
         Destroy(gameObject);
     }
 
+    private void OnDestroy()
+    {
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SetSuspended("settings", false);
+            if (!onboarding.InBattle)
+            {
+                onboarding.RefreshMetaProgressFromState();
+            }
+        }
+    }
+
     private void BuildUI()
     {
+        OnboardingHost.Instance.SetSuspended("settings", true);
+
         var canvasGo = new GameObject("SettingsCanvas");
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
@@ -115,11 +130,39 @@ public class SettingsUI : MonoBehaviour
         guideText.rectTransform.anchoredPosition = new Vector2(0f, -118f);
         guideText.rectTransform.sizeDelta = new Vector2(panelW - 88f, 66f);
 
-        // 底部按钮
-        var closeBtn = InkButton.Create(inner, "BtnClose", "关闭", InkButtonStyle.Secondary, new Vector2(144f, 40f), Close, CombatUiFontProvider.FontSizeLabel, ShuiMoPalette.InkBlack);
-        closeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(96f, -186f);
-        var tutorial = InkButton.Create(inner, "BtnResetTutorial", "重看初阵指引", InkButtonStyle.Secondary, new Vector2(156f, 40f), LevelProgressStore.ResetTutorial, CombatUiFontProvider.FontSizeLabel);
-        tutorial.GetComponent<RectTransform>().anchoredPosition = new Vector2(-96f, -186f);
+        // 底部按钮：重看引导 / 跳过引导 / 关闭（水平均匀分布，与上方操作说明保持充足间距）
+        var tutorial = InkButton.Create(
+            inner,
+            "BtnResetTutorial",
+            "重看引导",
+            InkButtonStyle.Secondary,
+            new Vector2(132f, 40f),
+            () => OnboardingHost.Instance.ResetAllAndRefresh(),
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        tutorial.GetComponent<RectTransform>().anchoredPosition = new Vector2(-148f, -186f);
+
+        var skipBtn = InkButton.Create(
+            inner,
+            "BtnSkipOnboarding",
+            "跳过引导",
+            InkButtonStyle.Secondary,
+            new Vector2(132f, 40f),
+            () => OnboardingHost.Instance.SkipAll(),
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkDeep);
+        skipBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -186f);
+
+        var closeBtn = InkButton.Create(
+            inner,
+            "BtnClose",
+            "关闭",
+            InkButtonStyle.Secondary,
+            new Vector2(132f, 40f),
+            Close,
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        closeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(148f, -186f);
     }
 
     private Text CreateVolumeRow(Transform parent, string label, float initialValue, Vector2 pos, Action<float> onChange)

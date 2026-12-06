@@ -1,3 +1,4 @@
+using Game.Gameplay.Onboarding;
 using Game.Online;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -57,6 +58,9 @@ public sealed class MainMenuUI : MonoBehaviour
     {
         BuildUi();
         BindOnlineSession();
+        var host = OnboardingHost.Instance;
+        host.PushMenuScreen(OnboardingCatalog.MainMenuScreen, this);
+        host.RefreshMetaProgressFromState();
     }
 
     private void LateUpdate()
@@ -73,6 +77,8 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (_onlineSession != null)
         {
             _onlineSession.StateChanged -= HandleSessionStateChanged;
@@ -481,6 +487,7 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void StartGame()
     {
+        OnboardingHost.ExistingInstance?.Director.NotifyStartBattleSelected();
         OpenStageSelect();
     }
 
