@@ -99,6 +99,7 @@ public sealed class StageSelectUI : MonoBehaviour
     private Text _detailTitleText;
     private Text _detailDescText;
     private Button _enterStageBtn;
+    private int _openedFrame;
     private readonly List<StageNodeView> _nodeViews = new List<StageNodeView>();
 
     public int CurrentChapter => _currentChapter;
@@ -114,9 +115,21 @@ public sealed class StageSelectUI : MonoBehaviour
 
         var go = new GameObject("[StageSelectUI]");
         var ui = go.AddComponent<StageSelectUI>();
+        ui._openedFrame = Time.frameCount;
         ui._currentChapter = Mathf.Clamp(initialChapter, 1, ChapterStages.Length);
         ui.BuildUI();
         return ui;
+    }
+
+    private void Update()
+    {
+        if (Time.frameCount > _openedFrame
+            && _enterStageBtn != null
+            && _enterStageBtn.interactable
+            && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            HandleEnterStage();
+        }
     }
 
     public static void Close()

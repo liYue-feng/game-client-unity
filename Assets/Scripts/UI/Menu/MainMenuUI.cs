@@ -64,6 +64,17 @@ public sealed class MainMenuUI : MonoBehaviour
         host.RefreshMetaProgressFromState();
     }
 
+    private void Update()
+    {
+        if (_startButton != null && _startButton.interactable
+            && (OnboardingHost.ExistingInstance == null
+                || OnboardingHost.ExistingInstance.CurrentMenuScreen == OnboardingCatalog.MainMenuScreen)
+            && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            StartGame();
+        }
+    }
+
     private void LateUpdate()
     {
         if (_onlineSession == null)
