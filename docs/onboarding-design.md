@@ -45,7 +45,7 @@
 - `InputMediator.ScriptedInputSupplier` 非空时调用 `SetAutomated(true)`，在事件转接、逐帧观察及结算入口先同步。脚本切回真人时也要重查当前升级弹窗和活跃敌人。留存本局脚本标记供 `HandleSettlementCompleted` 使用。自动状态解除后再转发真人事件。播放器传真人帧数据，由 Director 持有 `TutorialSequence`。
 - 扩展 `TutorialPresenter.Update` 或复用其纸条容器，使用 `ObserveTutorialInput(_input.MoveInput, _input.AttackPressed, _input.DashPressed, _input.ParryPressed, Time.deltaTime)`。仅在可操作帧送输入。用 `IsTutorialLingering` 更新同一纸条的“已成”状态，纸条切换交给 `HintChanged`。升级及局外页面的淡入淡出使用非缩放时间；仅纸条实际呈现后调用 `TickVisibleHint(Time.unscaledDeltaTime)`。原 Presenter 中创建第二份 `TutorialSequence`、调用旧文案和写 `SavedTutorialStep` 的路径在替换 Presenter 时一并移除。
 - `BattleSceneSetup.TogglePause`、`ToggleInventory`、`HandleResume` 和设置页开合，根据遮挡调用 `SetPresentationSuspended(bool)`。合并多个遮挡源，最后一层关闭才恢复。设置的 `BtnResetTutorial` 改为“重看引导”，调用 `ResetAll()`，并在设置和纸条边缘接“跳过引导”调用 `SkipAll()`。旧进度由适配器清零。
-- 恢复局外提示时从真实进度重发满足条件的通知。真人首次安装或设置重看均可触发，同一进程内重复通知会去重。天赋读已确认胜利与当前可用点，流派读已解锁集合中是否有非默认流派，成就读已完成记录，第二章读 `LevelAccess.HighestCleared() >= 5`。在 `MainMenuUI.Start` 初次构建后、在线进度同步完成后及关闭设置返回时刷新。在线以服务端生效状态为准。无尽恢复由该分支提供入口就绪状态。
+- 恢复局外提示时从真实进度重发满足条件的通知。真人首次安装或设置重看均可触发，同一进程内重复通知会去重。天赋读已确认胜利与当前可用点，流派读已解锁集合中是否有非默认流派，成就读已完成记录，第二章读 `LevelAccess.HighestCleared() >= 5`。在 `MainMenuUI.Start` 初次构建后、在线进度同步完成后及关闭设置返回时刷新。若同步时天赋树已在前台，用最新的可修状态再发天赋树打开事件。在线以服务端生效状态为准。无尽恢复由该分支提供入口就绪状态。
 
 ### 事件来源与完成回调
 
@@ -60,7 +60,7 @@
 | `NotifyMenuOpened(OnboardingCatalog.MainMenuScreen)`、`NotifyStartBattleSelected()` | `MainMenuUI.Start` 构建按钮后发打开。在 `MainMenuUI.StartGame` 调用 `OpenStageSelect` 前发启程确认，`StageSelectUI.HandleEnterStage` 验证关卡可进入后也发确认。子页关闭后恢复真实的前台页。 |
 | `NotifyTalentPointGained()` | `BattleRunController.HandleSettlementCompleted` 确认 `Saved` 且本局胜利后调用，要求当前 `TalentManager.AvailablePoints > 0`。奖励本身仍由 `BattleRunController.Complete` 调用 `AddBattleTalentPoints` 和成就系统结算。 |
 | `NotifyMenuOpened(OnboardingCatalog.TalentTreeScreen)`、`NotifyTalentSpent()` | `TalentTreeUI.Show` 完成构建后发打开，传 `canSpendTalent` 为是否有可修且买得起的节点；`TalentTreeUI.HandleLearnSelectedTalent` 在 `TryUpgradeTalent` 成功的分支通知点亮。 |
-| `NotifyStyleUnlocked()`、`NotifyMenuOpened(OnboardingCatalog.StylesScreen)` | 离线在 `StyleUnlockStore.TryUnlock` 保存成功后；在线在 `OnlineProgressSyncBridge.HandleArchiveReloaded` 应用进度后比较新增的已解封流派。跟踪新增流派编号，`StyleScrollUI.Show` 构建并刷新后发打开，已在该页时直接更新目标卡片。 |
+| `NotifyStyleUnlocked()`、`NotifyMenuOpened(OnboardingCatalog.StylesScreen)` | 离线在 `StyleUnlockStore.TryUnlock` 保存成功后；在线监听 `CombatManager.OnStyleUnlocked` 的成功响应并调用 `OnlineSessionHost.ReloadArchive()`，在 `OnlineProgressSyncBridge.HandleArchiveReloaded` 应用进度后比较新增的已解封流派。跟踪新增流派编号，`StyleScrollUI.Show` 构建并刷新后发打开，已在该页时直接更新目标卡片。 |
 | `NotifyAchievementCompleted()`、`NotifyMenuOpened(OnboardingCatalog.AchievementsScreen)` | 监听 `AchievementManager.OnCompleted` 的首次实际达成，`AchievementUI.Show` 在构建并刷新后发打开。 |
 | `NotifyChapterCleared(1)` | `BattleRunController.HandleSettlementCompleted` 确认首章末关胜利已保存后调用，前置条件为真实二章入口已解锁。全局关卡五是首章末关，全局关卡六为第二章首关。 |
 | `NotifyMenuOpened(OnboardingCatalog.StageSelectScreen)`、`NotifyChapterViewed(chapter)` | `StageSelectUI.Show` 在初始化地图之前更新页面上下文，地图渲染完成后再允许计时。`StageSelectUI.SelectChapter` 刷新节点和关卡详情后，传实际选中的章号。 |
@@ -74,7 +74,7 @@
 | `MoveControl` | 触屏 `InkTouchControls` 的 `JoystickOrigin`；键盘在纸条旁创建 `OnboardingKeycaps`，切换到方向键行。 |
 | `AttackControl`、`DashControl`、`ParryControl` | 键盘共用 `OnboardingKeycaps`；触屏分别指 `GestureHints` 的 `轻点出剑`、`横划闪身`、`长按弹反` 子物体。 |
 | `UpgradeChoice` | `LevelUpPanel/OptionContainer`，提示指整个卡组，实际卡片是 `Option_0` 等。 |
-| `StyleSwitch` | `StyleSealBar`，高亮当前印章；资源暂用 `StyleIndicator` 的 `Caption` 补充名称及数值，绝招按键指 `BtnSkillSwirl`。 |
+| `StyleSwitch` | `StyleSealBar`，高亮当前印章；专属资源可沿用 `StyleIndicator.Caption` 的位置信息；现有 `Caption` 在资源为零时隐藏，引导期间在纸条旁补显资源名称与数值。绝招按键指 `BtnSkillSwirl`。 |
 | `EliteHealth` | 无固定精英血条。新增 `OnboardingEliteMarker`，每帧把活跃精英的世界坐标投影到画布，离屏时回落到纸条。 |
 | `BossHealth`、`PlayerHealth` | `BossHPBar`、`HPBar`，圈在血条边缘并避开数值。 |
 | `StartBattle`、`TalentButton`、`AchievementButton` | 主菜单 `BtnStart`、`BtnTalent`、`BtnAchievement`。 |
