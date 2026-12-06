@@ -15,10 +15,18 @@ public class Achievement
     public string description;         // 描述
     public string category;            // 分类: combat/collection/survival/mastery
     public int targetValue;            // 目标值
-    public int currentValue;           // 当前进度
     public int rewardTalentPoints;     // 奖励天赋点
-    public bool isCompleted;           // 是否已完成
-    public bool isClaimed;             // 是否已领取奖励
+    public bool IsServerAwarded { get; internal set; }
+    internal AchievementManager Owner { get; set; }
+    internal int LocalProgress;
+    internal bool LocalCompleted;
+    internal bool LocalClaimed;
+    internal bool ServerUnlocked;
+
+    private bool UseServerProgress => IsServerAwarded && Owner.IsOnline;
+    public int currentValue => UseServerProgress ? (ServerUnlocked ? targetValue : 0) : LocalProgress;
+    public bool isCompleted => UseServerProgress ? ServerUnlocked : LocalCompleted;
+    public bool isClaimed => UseServerProgress ? ServerUnlocked : LocalClaimed;
 
     public float Progress => targetValue > 0 ? Mathf.Clamp01((float)currentValue / targetValue) : 0f;
     public string ProgressText => $"{currentValue}/{targetValue}";
@@ -32,6 +40,7 @@ public class Achievement
 public class AchievementManager : MonoBehaviour, IGameService
 {
     private static AchievementManager _instance;
+    public static AchievementManager ExistingInstance => _instance;
     public static AchievementManager Instance
     {
         get
@@ -54,6 +63,40 @@ public class AchievementManager : MonoBehaviour, IGameService
     /// <summary>成就完成事件</summary>
     public event Action<Achievement> OnCompleted;
     private bool _initialized;
+    private bool _onlineMode;
+
+    public bool IsOnline => _onlineMode || TalentManager.CurrentInstance?.IsOnlineAuthoritative == true;
+
+    public void SetOnlineMode(bool online)
+    {
+        _onlineMode = online;
+        if (!online)
+        {
+            foreach (var achievement in AllAchievements)
+                achievement.ServerUnlocked = false;
+        }
+    }
+
+    public void ApplyServerAwards(IEnumerable<string> unlockedIds)
+    {
+        // 服务端名单只投影到在线视图，不能将已发放状态写进离线存档。
+        var awards = new HashSet<string>(unlockedIds, StringComparer.Ordinal);
+        var changed = new List<Achievement>();
+        foreach (var achievement in AllAchievements)
+        {
+            if (!achievement.IsServerAwarded) continue;
+            bool unlocked = awards.Contains(achievement.id);
+            if (achievement.ServerUnlocked == unlocked) continue;
+            achievement.ServerUnlocked = unlocked;
+            changed.Add(achievement);
+        }
+
+        foreach (var achievement in changed)
+        {
+            if (achievement.ServerUnlocked) OnCompleted?.Invoke(achievement);
+            OnProgressUpdated?.Invoke(achievement);
+        }
+    }
 
     private void Awake()
     {
@@ -121,15 +164,15 @@ public class AchievementManager : MonoBehaviour, IGameService
     void InitializeAchievements()
     {
         // === 杀敌 (Combat) ===
-        AddAchievement("kill_100", "初出茅庐", "累计击杀100个敌人", "combat", 100, 3);
-        AddAchievement("kill_500", "久经沙场", "累计击杀500个敌人", "combat", 500, 5);
-        AddAchievement("kill_1000", "百战不殆", "累计击杀1000个敌人", "combat", 1000, 8);
-        AddAchievement("kill_5000", "万人敌", "累计击杀5000个敌人", "combat", 5000, 15);
+        AddAchievement("kill_100", "初出茅庐", "累计击杀100个敌人", "combat", 100, 3, serverAwarded: true);
+        AddAchievement("kill_500", "久经沙场", "累计击杀500个敌人", "combat", 500, 5, serverAwarded: true);
+        AddAchievement("kill_1000", "百战不殆", "累计击杀1000个敌人", "combat", 1000, 8, serverAwarded: true);
+        AddAchievement("kill_5000", "万人敌", "累计击杀5000个敌人", "combat", 5000, 15, serverAwarded: true);
 
         // === 等级 (Level) ===
-        AddAchievement("level_10", "小有所成", "单局达到等级10", "combat", 10, 3);
-        AddAchievement("level_20", "炉火纯青", "单局达到等级20", "combat", 20, 5);
-        AddAchievement("level_30", "登峰造极", "单局达到等级30", "combat", 30, 10);
+        AddAchievement("level_10", "小有所成", "单局达到等级10", "combat", 10, 3, serverAwarded: true);
+        AddAchievement("level_20", "炉火纯青", "单局达到等级20", "combat", 20, 5, serverAwarded: true);
+        AddAchievement("level_30", "登峰造极", "单局达到等级30", "combat", 30, 10, serverAwarded: true);
 
         // === 收集 (Collection) ===
         AddAchievement("collect_10", "博采众长", "解锁过10种不同升级", "collection", 10, 3);
@@ -142,9 +185,9 @@ public class AchievementManager : MonoBehaviour, IGameService
         AddAchievement("combo_200", "神来之笔", "单局达成200连击", "combat", 200, 10);
 
         // === 存活 (Survival) ===
-        AddAchievement("survive_5m", "初涉江湖", "单局存活5分钟", "survival", 300, 3);
-        AddAchievement("survive_10m", "江湖老手", "单局存活10分钟", "survival", 600, 5);
-        AddAchievement("survive_20m", "不死传说", "单局存活20分钟", "survival", 1200, 10);
+        AddAchievement("survive_5m", "初涉江湖", "单局存活5分钟", "survival", 300, 3, serverAwarded: true);
+        AddAchievement("survive_10m", "江湖老手", "单局存活10分钟", "survival", 600, 5, serverAwarded: true);
+        AddAchievement("survive_20m", "不死传说", "单局存活20分钟", "survival", 1200, 10, serverAwarded: true);
 
         // === Boss (Boss) ===
         AddAchievement("boss_1", "斩将", "击败1个Boss", "combat", 1, 5);
@@ -171,7 +214,7 @@ public class AchievementManager : MonoBehaviour, IGameService
         Debug.Log($"[AchievementManager] 初始化 {AllAchievements.Count} 个成就");
     }
 
-    void AddAchievement(string id, string name, string desc, string category, int target, int reward)
+    void AddAchievement(string id, string name, string desc, string category, int target, int reward, bool serverAwarded = false)
     {
         AllAchievements.Add(new Achievement
         {
@@ -180,7 +223,9 @@ public class AchievementManager : MonoBehaviour, IGameService
             description = desc,
             category = category,
             targetValue = target,
-            rewardTalentPoints = reward
+            rewardTalentPoints = reward,
+            IsServerAwarded = serverAwarded,
+            Owner = this
         });
     }
 
@@ -188,13 +233,13 @@ public class AchievementManager : MonoBehaviour, IGameService
     public void AddProgress(string achievementId, int amount = 1)
     {
         var ach = AllAchievements.Find(a => a.id == achievementId);
-        if (ach == null || ach.isCompleted) return;
+        if (ach == null || ach.LocalCompleted || (IsOnline && ach.IsServerAwarded)) return;
 
-        ach.currentValue += amount;
-        if (ach.currentValue >= ach.targetValue)
+        ach.LocalProgress += amount;
+        if (ach.LocalProgress >= ach.targetValue)
         {
-            ach.currentValue = ach.targetValue;
-            ach.isCompleted = true;
+            ach.LocalProgress = ach.targetValue;
+            ach.LocalCompleted = true;
             OnCompleted?.Invoke(ach);
             Debug.Log($"[AchievementManager] 成就达成: {ach.displayName}!");
         }
@@ -208,15 +253,15 @@ public class AchievementManager : MonoBehaviour, IGameService
     public void SetProgress(string achievementId, int value)
     {
         var ach = AllAchievements.Find(a => a.id == achievementId);
-        if (ach == null || ach.isCompleted) return;
+        if (ach == null || ach.LocalCompleted || (IsOnline && ach.IsServerAwarded)) return;
 
-        if (value > ach.currentValue)
+        if (value > ach.LocalProgress)
         {
-            ach.currentValue = value;
-            if (ach.currentValue >= ach.targetValue)
+            ach.LocalProgress = value;
+            if (ach.LocalProgress >= ach.targetValue)
             {
-                ach.currentValue = ach.targetValue;
-                ach.isCompleted = true;
+                ach.LocalProgress = ach.targetValue;
+                ach.LocalCompleted = true;
                 OnCompleted?.Invoke(ach);
                 Debug.Log($"[AchievementManager] 成就达成: {ach.displayName}!");
             }
@@ -228,11 +273,12 @@ public class AchievementManager : MonoBehaviour, IGameService
     /// <summary>领取成就奖励</summary>
     public bool ClaimReward(string achievementId)
     {
+        if (IsOnline) return false;
         var ach = AllAchievements.Find(a => a.id == achievementId);
         if (ach == null || !ach.isCompleted || ach.isClaimed) return false;
         if (TalentManager.Instance == null) return false;
 
-        ach.isClaimed = true;
+        ach.LocalClaimed = true;
         int granted = TalentManager.Instance.GrantTalentPoints(ach.rewardTalentPoints);
         Debug.Log($"[AchievementManager] 领取奖励: {ach.displayName} → +{granted}天赋点");
         SaveToPrefs();
@@ -335,9 +381,9 @@ public class AchievementManager : MonoBehaviour, IGameService
     {
         foreach (var ach in AllAchievements)
         {
-            ach.currentValue = 0;
-            ach.isCompleted = false;
-            ach.isClaimed = false;
+            ach.LocalProgress = 0;
+            ach.LocalCompleted = false;
+            ach.LocalClaimed = false;
         }
         PlayerPrefs.DeleteKey("ach_data");
         PlayerPrefs.Save();
@@ -351,7 +397,7 @@ public class AchievementManager : MonoBehaviour, IGameService
         var data = new System.Text.StringBuilder();
         foreach (var ach in AllAchievements)
         {
-            data.Append($"{ach.id}:{ach.currentValue}:{ach.isCompleted}:{ach.isClaimed};");
+            data.Append($"{ach.id}:{ach.LocalProgress}:{ach.LocalCompleted}:{ach.LocalClaimed};");
         }
         PlayerPrefs.SetString("ach_data", data.ToString());
         PlayerPrefs.Save();
@@ -371,9 +417,9 @@ public class AchievementManager : MonoBehaviour, IGameService
             var ach = AllAchievements.Find(a => a.id == parts[0]);
             if (ach == null) continue;
 
-            int.TryParse(parts[1], out ach.currentValue);
-            bool.TryParse(parts[2], out ach.isCompleted);
-            bool.TryParse(parts[3], out ach.isClaimed);
+            int.TryParse(parts[1], out ach.LocalProgress);
+            bool.TryParse(parts[2], out ach.LocalCompleted);
+            bool.TryParse(parts[3], out ach.LocalClaimed);
         }
         Debug.Log($"[AchievementManager] 加载成就: {CompletedCount}/{AllAchievements.Count} 已完成");
     }

@@ -203,7 +203,7 @@ namespace Game.Editor
                 Assert.That(bgmValue, Is.Not.Null);
                 Assert.That(bgmValue.text, Is.EqualTo("60%"));
                 Assert.That(bgmValue.fontSize, Is.GreaterThanOrEqualTo(16));
-                Assert.That(bgmValue.font.name, Does.StartWith("SourceHanSerif"));
+                Assert.That(bgmValue.font.name, Is.EqualTo("MaShanZheng-Regular"));
                 Assert.That(guide, Is.Not.Null);
                 foreach (var binding in new[] { "WASD", "攻击：J", "弹反：K", "冲刺：L", "重击：I" })
                     Assert.That(guide.text, Does.Contain(binding));

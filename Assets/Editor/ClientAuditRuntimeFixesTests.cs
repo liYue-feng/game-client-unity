@@ -1,6 +1,8 @@
 using System;
 using System.Reflection;
 using Game.Gameplay;
+using Game.Online;
+using Game.Protocol;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +12,89 @@ namespace Game.Editor
 {
     public sealed class ClientAuditRuntimeFixesTests
     {
+        [TestCase(true, "combo_50", false, 7)]
+        [TestCase(false, "combo_50", true, 10)]
+        [TestCase(false, "level_10", true, 10)]
+        public void AchievementRewards_OnlyOfflineClaimsGrantPoints(
+            bool online, string achievementId, bool expectedClaim, int expectedPoints)
+        {
+            var host = new GameObject("[AuditAchievementManager]");
+            try
+            {
+                var manager = host.AddComponent<AchievementManager>();
+                manager.Initialize();
+                manager.ResetAll();
+                var talent = TalentManager.Instance;
+                talent.ResetForTests(7);
+                talent.ApplySyncedAvailablePoints(7, online);
+                var completed = manager.ReportBattleResult(new CombatResultData { playerLevel = 10, maxCombo = 50 });
+
+                Assert.That(completed.Exists(achievement => achievement.id == "combo_50"), Is.True);
+                Assert.That(manager.ClaimReward(achievementId), Is.EqualTo(expectedClaim));
+                Assert.That(talent.AvailablePoints, Is.EqualTo(expectedPoints));
+                Assert.That(manager.ClaimReward(achievementId), Is.False);
+                Assert.That(talent.AvailablePoints, Is.EqualTo(expectedPoints));
+                Assert.That(completed.Exists(achievement => achievement.id == "level_10"), Is.EqualTo(!online));
+                if (online)
+                {
+                    talent.ApplySyncedAvailablePoints(19, onlineAuthoritative: true);
+                    talent.SetOfflineMode();
+                    Assert.That(talent.AvailablePoints, Is.EqualTo(7), "在线余额不能覆盖离线余额。");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
+        public void AchievementRewards_ServerArchiveReloadRestoresIssuedAwardsWithoutChangingOfflineClaim()
+        {
+            var host = new GameObject("[AuditAchievementManager]");
+            try
+            {
+                var manager = host.AddComponent<AchievementManager>();
+                manager.Initialize();
+                manager.ResetAll();
+                var talent = TalentManager.Instance;
+                talent.ResetForTests(7);
+                manager.SetProgress("level_20", 20);
+                var archive = new PlayerArchive { TalentPoints = 7, UnlockedAchievements = { "level_10" } };
+                var loaded = PlayerProgressState.FromArchive(archive);
+                var completed = 0;
+                manager.OnCompleted += _ => completed++;
+                manager.SetOnlineMode(true);
+                manager.ApplyServerAwards(loaded.UnlockedAchievements);
+                Assert.That(completed, Is.EqualTo(1));
+                Assert.That(manager.AllAchievements.Find(a => a.id == "level_20").isCompleted, Is.False,
+                    "离线完成状态不可覆盖服务器名单。");
+                Assert.That(manager.AllAchievements.Find(a => a.id == "level_10").isClaimed, Is.True);
+                Assert.That(manager.ClaimReward("level_10"), Is.False);
+                Assert.That(talent.AvailablePoints, Is.EqualTo(7));
+
+                var reloaded = PlayerProgressState.FromArchive(loaded.ToArchive());
+                manager.ApplyServerAwards(reloaded.UnlockedAchievements);
+                Assert.That(completed, Is.EqualTo(1), "重新加载不能重复触发成就事件。");
+                Object.DestroyImmediate(host);
+                host = new GameObject("[AuditAchievementManager]");
+                manager = host.AddComponent<AchievementManager>();
+                manager.Initialize();
+                manager.SetOnlineMode(true);
+                manager.ApplyServerAwards(reloaded.UnlockedAchievements);
+                Assert.That(manager.AllAchievements.Find(a => a.id == "level_10").isClaimed, Is.True);
+
+                manager.SetOnlineMode(false);
+                Assert.That(manager.AllAchievements.Find(a => a.id == "level_10").isCompleted, Is.False);
+                Assert.That(manager.ClaimReward("level_20"), Is.True);
+                Assert.That(talent.AvailablePoints, Is.EqualTo(12));
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+        }
+
         [TearDown]
         public void TearDown()
         {

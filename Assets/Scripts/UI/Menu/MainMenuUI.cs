@@ -1,3 +1,4 @@
+using Game.Gameplay.Onboarding;
 using Game.Online;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -43,6 +44,7 @@ public sealed class MainMenuUI : MonoBehaviour
     private Texture2D _titleInnerPaperTexture;
     private Texture2D _titleInkCloudTexture;
     private Vector2 _lastCanvasSize;
+    private Game.Core.GameApplicationState? _lastApplicationState;
 
     private void Awake()
     {
@@ -57,10 +59,40 @@ public sealed class MainMenuUI : MonoBehaviour
     {
         BuildUi();
         BindOnlineSession();
+        var host = OnboardingHost.Instance;
+        host.PushMenuScreen(OnboardingCatalog.MainMenuScreen, this);
+        host.RefreshMetaProgressFromState();
+    }
+
+    private void Update()
+    {
+        if (_startButton != null && _startButton.interactable
+            && (OnboardingHost.ExistingInstance == null
+                || OnboardingHost.ExistingInstance.CurrentMenuScreen == OnboardingCatalog.MainMenuScreen)
+            && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            StartGame();
+        }
     }
 
     private void LateUpdate()
     {
+        if (_onlineSession == null)
+        {
+            if (OnlineSessionHost.Instance != null)
+            {
+                BindOnlineSession();
+            }
+            else
+            {
+                var currentState = Game.GameApplication.Instance?.State;
+                if (currentState != _lastApplicationState)
+                {
+                    RefreshSessionDisplay(OnlineSessionState.Idle);
+                }
+            }
+        }
+
         if (_canvasRect != null)
         {
             var size = _canvasRect.rect.size;
@@ -73,6 +105,8 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (_onlineSession != null)
         {
             _onlineSession.StateChanged -= HandleSessionStateChanged;
@@ -466,6 +500,8 @@ public sealed class MainMenuUI : MonoBehaviour
             _statusText.text = _onlineSession == null ? GetApplicationStatusLabel() : GetStatusLabel(state);
         }
 
+        _lastApplicationState = Game.GameApplication.Instance?.State;
+
         if (_retryButton != null)
         {
             _retryButton.gameObject.SetActive(_onlineSession != null && state == OnlineSessionState.Failed);
@@ -481,6 +517,7 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void StartGame()
     {
+        OnboardingHost.ExistingInstance?.Director.NotifyStartBattleSelected();
         OpenStageSelect();
     }
 

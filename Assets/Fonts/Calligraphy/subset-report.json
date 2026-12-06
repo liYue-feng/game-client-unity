@@ -1,11 +1,11 @@
 {
   "license": "SIL Open Font License 1.1",
-  "fallback_policy": "Missing punctuation (such as U+00B7 '·') falls back to Source Han Serif CN at runtime.",
+  "fallback_policy": "Zhi Mang Xing falls back to the Ma Shan Zheng UI subset.",
   "charset_stats": {
-    "scanned_project_chars": 928,
-    "curated_extra_chars": 214,
+    "scanned_project_chars": 994,
+    "common_chars": 3500,
     "ascii_chars": 95,
-    "merged_total_chars": 951
+    "merged_total_chars": 3633
   },
   "fonts": [
     {
@@ -39,23 +39,24 @@
       "source_sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
       "source_glyph_count": 7017,
       "output_file": "MaShanZheng-Regular.ttf",
-      "output_bytes": 641460,
-      "output_sha256": "39a0e2774ff5cd82390b3f3620ff1b9fa53378b944e541c1f81d59b8a4ee680e",
-      "output_glyph_count": 942,
-      "size_reduction_percent": 89.05,
-      "covered_count": 940,
-      "missing_from_source": [
+      "output_bytes": 2840392,
+      "output_sha256": "4812b40e7cc6f5df05472042d71b5e37ab83196a5d60b0d729225fe70d2aa689",
+      "output_glyph_count": 3635,
+      "size_reduction_percent": 51.51,
+      "covered_count": 3633,
+      "supplement_file": "LXGWWenKai-Regular.ttf",
+      "supplement_sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "supplemented": [
+        "U+00A7 (§)",
         "U+00B7 (·)",
+        "U+2190 (←)",
         "U+2192 (→)",
-        "U+21BB (↻)",
         "U+25CF (●)",
         "U+25D0 (◐)",
-        "U+2620 (☠)",
-        "U+26A1 (⚡)",
         "U+2713 (✓)",
-        "U+2715 (✕)",
-        "U+2744 (❄)",
-        "U+1F525 (🔥)"
+        "U+5570 (啰)",
+        "U+77AD (瞭)",
+        "U+9FA5 (龥)"
       ]
     }
   ]

@@ -144,6 +144,7 @@ public class PauseMenuUI : MonoBehaviour
         {
             _canvas.enabled = true;
         }
+        OnboardingHost.ExistingInstance?.SetSuspended("pause", true);
         _modal?.PlayFadeIn();
     }
 
@@ -223,6 +224,7 @@ public class PauseMenuUI : MonoBehaviour
         {
             _canvas.enabled = false;
         }
+        OnboardingHost.ExistingInstance?.SetSuspended("pause", false);
 
         if (notifyResume && wasPaused)
         {

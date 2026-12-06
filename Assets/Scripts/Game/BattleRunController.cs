@@ -240,6 +240,14 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             return;
         }
 
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SyncAutomatedFromInput(_player != null ? _player.GetComponent<InputMediator>() : null);
+            onboarding.EndBattleRun();
+            onboarding.SetSuspended("gameover", true);
+        }
+
         _waveSpawner.CancelActiveCombatActions();
         if (_combatFeedback != null)
         {
@@ -264,12 +272,12 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             resultData.styleSwitchCount = Mathf.Max(resultData.styleSwitchCount, _usedStyles.Count);
         }
 
-        var onlineSession = OnlineSessionHost.Instance;
-        bool isOnlineSession = onlineSession != null && onlineSession.IsOnlineReady;
-        int earnedTalentPoints = TalentManager.Instance.AddBattleTalentPoints(
-            resultData.playerLevel,
-            deferOnlineSave: isOnlineSession);
-        var newlyCompletedAchievements = AchievementManager.Instance.ReportBattleResult(resultData);
+        var achievements = AchievementManager.Instance;
+        bool isOnlineSession = achievements.IsOnline;
+        int earnedTalentPoints = isOnlineSession
+            ? TalentManager.CalculateBattleTalentPoints(resultData.playerLevel)
+            : TalentManager.Instance.AddBattleTalentPoints(resultData.playerLevel);
+        var newlyCompletedAchievements = achievements.ReportBattleResult(resultData);
 
         if (outcome == BattleRunOutcome.Defeat)
         {
@@ -402,6 +410,13 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
 
         _runState.Dispose();
         _resultDataProvider = null;
+
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SetSuspended("gameover", false);
+            onboarding.EndBattleRun();
+        }
     }
 
     private void HandleSettlementCompleted(BattleSettlementResult result)
@@ -416,6 +431,24 @@ public sealed class BattleRunController : MonoBehaviour, IDisposable
             && _runState.Outcome == BattleRunOutcome.Victory)
         {
             LevelAccess.CommitVictory(_dungeonLevel);
+
+            var onboarding = OnboardingHost.ExistingInstance;
+            if (onboarding != null)
+            {
+                onboarding.SyncAutomatedFromInput(_player != null ? _player.GetComponent<InputMediator>() : null);
+                if (!onboarding.IsAutomatedOrScriptedRun)
+                {
+                    if (TalentManager.Instance != null && TalentManager.Instance.AvailablePoints > 0)
+                    {
+                        onboarding.Director.NotifyTalentPointGained();
+                    }
+
+                    if (_dungeonLevel == 5 && LevelProgressRules.IsUnlocked(6, LevelAccess.HighestCleared()))
+                    {
+                        onboarding.Director.NotifyChapterCleared(1);
+                    }
+                }
+            }
         }
 
         _gameOverUI.SetSettlementResult(result);

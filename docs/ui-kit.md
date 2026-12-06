@@ -28,7 +28,7 @@ Texture Type 设为 Sprite (2D and UI)，Filter Mode 设为 Bilinear，Wrap Mode
 
 ## 字体
 
-大标题、章节名、胜利与落败使用志莽行书 ZhiMangXing。按钮、关卡名和卷轴标题使用马善政楷书 MaShanZheng。正文、数值和说明使用思源宋体。两款书法字体缺少“·”等标点，遇到缺字时单独回退到思源宋体。字体文件及 SIL OFL 1.1 许可证位于 `F:\ui-concepts\fonts\`，发行包按实际用字制作字体子集。
+游戏名、胜利与落败等大字使用志莽行书；其余标题、按钮、数值和正文统一用马善政楷书。志莽行缺失的标点回退至楷书子集。来源、许可证与重建命令见 [HUD 可读性与字体](hud-readability.md)。
 
 ## 目检记录
 

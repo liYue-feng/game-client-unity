@@ -67,6 +67,8 @@ message PlayerArchive {
   int32 talent_points = 8;
   repeated int32 unlocked_styles = 9;
   int32 last_style_id = 10;
+  // 服务端已发放奖励的成就 ID，只能由战斗结算追加；客户端保存存档不能增删。
+  repeated string unlocked_achievements = 11;
 }
 message SaveArchiveReq { PlayerArchive archive = 1; }
 message SaveArchiveResp { bool success = 1; }
@@ -123,6 +125,8 @@ message CombatResultResp {
   int64 best_score = 5;
   PlayerArchive archive = 6;
   string run_id = 7;
+  // 本次结算新达成、奖励已由服务端发放的成就 ID；duplicate=true 时是首次结算的快照。
+  repeated string unlocked_achievements = 8;
 }
 message EnemyConfigItem {
   int32 id = 1;

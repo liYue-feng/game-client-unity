@@ -55,7 +55,10 @@ public class BattleSceneSetup : MonoBehaviour
     private InkHitEffect _inkEffect;
     private InkSlashEffect _slashEffect;
     private Inventory _inventory;
+    private CharacterStats _playerStats;
     private bool _combatEventsSubscribed;
+    private bool _playerHpSubscribed;
+    private bool _onboardingAutomationSubscribed;
     private bool _inventoryEventSubscribed;
     private bool _pauseMenuEventsSubscribed;
     private bool _isPaused;
@@ -121,7 +124,22 @@ public class BattleSceneSetup : MonoBehaviour
         CreateInventoryUI();
         CreatePauseMenu();
         SetupEffectListeners();
+        BeginOnboardingForBattle();
         StartBattleWaves();
+    }
+
+    private void BeginOnboardingForBattle()
+    {
+        var host = OnboardingHost.Instance;
+        bool initialAutomated = (_inputMediator != null && _inputMediator.ScriptedInputSupplier != null)
+            || FindObjectOfType<BattleAutoPlayer>() != null
+            || FindObjectOfType<Chapter2AutoBattleDriver>() != null;
+        int activeLevel = _waveSpawner != null ? _waveSpawner.ActiveDungeonLevel : LevelRunContext.SelectedLevel;
+        host.BeginBattleRun(activeLevel, initialAutomated);
+        if (_playerStats != null)
+        {
+            host.ReevaluatePlayerHealth(_playerStats.currentHp, _playerStats.maxHp);
+        }
     }
 
     private static T RequireService<T>(T service, string serviceName) where T : UnityEngine.Object
@@ -345,10 +363,10 @@ public class BattleSceneSetup : MonoBehaviour
         var styles = StyleIndicator.CreateSealBar(hud.transform);
         styles.OnStyleRequested += _inputMediator.QueueStyleSwitch;
         hud.OnSkillButtonClicked += _inputMediator.QueueHudAction;
-        _inputMediator.HudJoystick = hud.VirtualJoystick;
 
-        // 等待一帧后初始化（确保玩家组件都已就绪）
-        StartCoroutine(InitializeHUDCoroutine(hud));
+        // 摇杆由 InitializeForBattle 创建；先建视图再绑定，避免输入层拿到空引用。
+        hud.InitializeForBattle(_player.GetComponent<CharacterStats>(), _waveSpawner);
+        _inputMediator.HudJoystick = hud.VirtualJoystick;
     }
 
     void BindBattleStyle()
@@ -370,16 +388,6 @@ public class BattleSceneSetup : MonoBehaviour
         }
     }
 
-    private System.Collections.IEnumerator InitializeHUDCoroutine(BattleHUD hud)
-    {
-        var stats = _player.GetComponent<CharacterStats>();
-        if (stats != null && hud != null)
-        {
-            hud.InitializeForBattle(stats, _waveSpawner);
-        }
-
-        yield break;
-    }
 
     /// <summary>创建波次刷怪器</summary>
     private void CreateWaveSpawner()
@@ -458,7 +466,7 @@ public class BattleSceneSetup : MonoBehaviour
     private void CreateBattlePresentation()
     {
         var touchObject = new GameObject("[InkTouchControls]");
-        touchObject.AddComponent<InkTouchControls>();
+        touchObject.AddComponent<InkTouchControls>().HudJoystick = _inputMediator.HudJoystick;
         var tutorialObject = new GameObject("[TutorialPresenter]");
         tutorialObject.AddComponent<TutorialPresenter>();
     }
@@ -484,14 +492,72 @@ public class BattleSceneSetup : MonoBehaviour
     /// <summary>设置全局特效监听</summary>
     private void SetupEffectListeners()
     {
-        if (_combatEventsSubscribed)
+        if (!_combatEventsSubscribed)
+        {
+            CombatEvents.OnPlayerDeath += HandlePlayerDeath;
+            CombatEvents.OnEnemyDeath += HandleEnemyDeath;
+            _combatEventsSubscribed = true;
+        }
+
+        if (!_playerHpSubscribed && _player != null)
+        {
+            _playerStats = _player.GetComponent<CharacterStats>();
+            if (_playerStats != null)
+            {
+                _playerStats.OnHpChanged += HandlePlayerHpChanged;
+                _playerHpSubscribed = true;
+            }
+        }
+
+        if (!_onboardingAutomationSubscribed)
+        {
+            OnboardingHost.Instance.OnAutomationResumed += HandleAutomationResumed;
+            _onboardingAutomationSubscribed = true;
+        }
+    }
+
+    private void HandlePlayerHpChanged(int currentHp, int maxHp)
+    {
+        var host = OnboardingHost.ExistingInstance;
+        if (host == null)
         {
             return;
         }
 
-        CombatEvents.OnPlayerDeath += HandlePlayerDeath;
-        CombatEvents.OnEnemyDeath += HandleEnemyDeath;
-        _combatEventsSubscribed = true;
+        host.SyncAutomatedFromInput(_inputMediator);
+        host.ObservePlayerHealth(currentHp, maxHp);
+    }
+
+    private void HandleAutomationResumed()
+    {
+        var host = OnboardingHost.ExistingInstance;
+        if (host == null || !host.InBattle)
+        {
+            return;
+        }
+
+        if (_playerStats != null)
+        {
+            host.ReevaluatePlayerHealth(_playerStats.currentHp, _playerStats.maxHp);
+        }
+
+        if (_upgradeManager != null && _upgradeManager.levelUpUI != null && _upgradeManager.levelUpUI.HasVisibleOptions)
+        {
+            host.Director.NotifyLevelUpChoiceShown();
+        }
+
+        if (_waveSpawner != null)
+        {
+            if (_waveSpawner.HasAliveElite)
+            {
+                host.Director.NotifyEliteSpawned();
+            }
+
+            if (_waveSpawner.HasAliveBoss)
+            {
+                host.Director.NotifyBossSpawned();
+            }
+        }
     }
 
     private void HandlePlayerDeath()
@@ -610,6 +676,9 @@ public class BattleSceneSetup : MonoBehaviour
     private void HandleBackToMenu()
     {
         _isPaused = false;
+        _isInventoryOpen = false;
+        OnboardingHost.ExistingInstance?.ClearBattleSuspensions();
+        OnboardingHost.ExistingInstance?.EndBattleRun();
         LoadingScreen.Instance.Show();
         SceneTransitionManager.Instance.GoToMainMenu();
     }
@@ -617,6 +686,7 @@ public class BattleSceneSetup : MonoBehaviour
     private void HandleResume()
     {
         _isPaused = false;
+        OnboardingHost.ExistingInstance?.SetSuspended("pause", false);
     }
 
     private void HandleSettings()
@@ -656,6 +726,24 @@ public class BattleSceneSetup : MonoBehaviour
             CombatEvents.OnPlayerDeath -= HandlePlayerDeath;
             CombatEvents.OnEnemyDeath -= HandleEnemyDeath;
             _combatEventsSubscribed = false;
+        }
+
+        if (_playerHpSubscribed)
+        {
+            if (_playerStats != null)
+            {
+                _playerStats.OnHpChanged -= HandlePlayerHpChanged;
+            }
+            _playerHpSubscribed = false;
+        }
+
+        if (_onboardingAutomationSubscribed)
+        {
+            if (OnboardingHost.ExistingInstance != null)
+            {
+                OnboardingHost.ExistingInstance.OnAutomationResumed -= HandleAutomationResumed;
+            }
+            _onboardingAutomationSubscribed = false;
         }
 
         if (_inventoryEventSubscribed)
@@ -711,6 +799,8 @@ public class BattleSceneSetup : MonoBehaviour
                 _pauseMenu.Hide();
             }
         }
+
+        OnboardingHost.ExistingInstance?.SetSuspended("pause", _isPaused);
     }
 
     private void ToggleInventory()
@@ -728,6 +818,8 @@ public class BattleSceneSetup : MonoBehaviour
                 _inventoryUI.Hide();
             }
         }
+
+        OnboardingHost.ExistingInstance?.SetSuspended("inventory", _isInventoryOpen);
     }
 
     int CountCategoryInInventory(string category)

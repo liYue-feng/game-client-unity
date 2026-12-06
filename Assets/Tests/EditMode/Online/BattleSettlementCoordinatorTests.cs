@@ -65,13 +65,15 @@ namespace Game.Tests.EditMode.Online
                 RunId = firstRequest.RunId,
                 RewardGold = 13,
                 RewardExp = 21,
-                Archive = new PlayerArchive { Gold = 34, TalentPoints = 5 }
+                Archive = new PlayerArchive { Gold = 34, TalentPoints = 5, UnlockedAchievements = { "kill_100", "level_10" } },
+                UnlockedAchievements = { "level_10" }
             }));
 
             Assert.That(DecodeLastMessageId(), Is.EqualTo(MsgID.SaveArchiveReq));
             var save = DecodeLastSaveRequest();
             Assert.That(save.Archive.Gold, Is.EqualTo(34));
             Assert.That(save.Archive.TalentPoints, Is.EqualTo(5));
+            Assert.That(save.Archive.UnlockedAchievements, Is.EqualTo(new[] { "kill_100", "level_10" }));
             Assert.That(_appliedArchive, Is.Null,
                 "Progress must not change before the archive save acknowledgement.");
 
@@ -81,6 +83,7 @@ namespace Game.Tests.EditMode.Online
             Assert.That(results[0].State, Is.EqualTo(BattleSettlementState.Saved));
             Assert.That(results[0].RewardGold, Is.EqualTo(13));
             Assert.That(results[0].RewardExp, Is.EqualTo(21));
+            Assert.That(results[0].UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
             Assert.That(_appliedArchive?.Gold, Is.EqualTo(34));
             Assert.That(_appliedArchive?.TalentPoints, Is.EqualTo(5));
         }

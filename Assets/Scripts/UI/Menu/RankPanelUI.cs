@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay.Onboarding;
 using Game.Managers;
 using Game.Online;
 using Game.Protocol;
@@ -172,6 +173,7 @@ public class RankPanelUI : MonoBehaviour
         closeRt.anchoredPosition = new Vector2(_innerWidth * 0.5f - 56f, -152f);
 
         RequestRankData();
+        OnboardingHost.Instance.PushMenuScreen(OnboardingCatalog.OtherScreen, this);
     }
 
     private void RequestRankData()
@@ -464,6 +466,7 @@ public class RankPanelUI : MonoBehaviour
     private void OnDestroy()
     {
         _closed = true;
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
         if (rankManager != null)
         {
             rankManager.OnRankDataReceived -= OnLegacyRankData;

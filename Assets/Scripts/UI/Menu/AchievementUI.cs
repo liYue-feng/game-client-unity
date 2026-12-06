@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -73,6 +74,7 @@ public class AchievementUI : MonoBehaviour
         _built = true;
         BuildUI();
         RefreshItems();
+        OnboardingHost.Instance.PushMenuScreen(OnboardingCatalog.AchievementsScreen, this);
 
         var mgr = AchievementManager.Instance;
         if (mgr != null)
@@ -314,12 +316,12 @@ public class AchievementUI : MonoBehaviour
 
         for (int i = 0; i < items.Count; i++)
         {
-            var go = CreateAchievementItem(_contentRect, items[i], i, itemHeight, itemSpacing);
+            var go = CreateAchievementItem(_contentRect, items[i], i, itemHeight, itemSpacing, mgr.IsOnline);
             _itemObjects.Add(go);
         }
     }
 
-    private GameObject CreateAchievementItem(Transform parent, Achievement ach, int index, float itemHeight, float itemSpacing)
+    private GameObject CreateAchievementItem(Transform parent, Achievement ach, int index, float itemHeight, float itemSpacing, bool online)
     {
         var go = new GameObject($"Ach_{ach.id}");
         go.transform.SetParent(parent, false);
@@ -412,14 +414,15 @@ public class AchievementUI : MonoBehaviour
         pRT.anchoredPosition = new Vector2(396f, 14f);
         pRT.sizeDelta = new Vector2(120f, 24f);
 
+        bool titleOnly = online && !ach.IsServerAwarded;
         var rewardTxt = CreateText(
             go.transform,
             "RewardText",
-            $"奖励 +{ach.rewardTalentPoints} 点",
+            titleOnly ? "在线仅称号" : $"奖励 +{ach.rewardTalentPoints} 点",
             CombatUiFontProvider.FontSizeBody,
             TextAnchor.MiddleRight,
             ShuiMoPalette.BurntSienna,
-            UiFontRole.BodyBold);
+            titleOnly ? UiFontRole.Calligraphy : UiFontRole.BodyBold);
         var rRT = rewardTxt.rectTransform;
         rRT.anchorMin = new Vector2(1f, 0.5f);
         rRT.anchorMax = new Vector2(1f, 0.5f);
@@ -427,7 +430,7 @@ public class AchievementUI : MonoBehaviour
         rRT.anchoredPosition = new Vector2(-84f, 4f);
         rRT.sizeDelta = new Vector2(120f, 28f);
 
-        if (ach.isCompleted && !ach.isClaimed)
+        if (!online && ach.isCompleted && !ach.isClaimed)
         {
             string achId = ach.id;
             var claimBtn = InkButton.Create(
@@ -457,7 +460,7 @@ public class AchievementUI : MonoBehaviour
             var statusTxt = CreateText(
                 go.transform,
                 "Status",
-                ach.isClaimed ? "已领取" : "进行中",
+                titleOnly && ach.isCompleted ? "已达成" : ach.isClaimed ? (online ? "已到账" : "已领取") : "进行中",
                 CombatUiFontProvider.FontSizeBody,
                 TextAnchor.MiddleRight,
                 ach.isClaimed ? ShuiMoPalette.BurntSienna : ShuiMoPalette.InkLight,
@@ -518,6 +521,8 @@ public class AchievementUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         var mgr = AchievementManager.Instance;
         if (mgr != null)
         {

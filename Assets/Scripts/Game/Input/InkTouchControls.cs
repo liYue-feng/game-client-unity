@@ -24,6 +24,7 @@ public sealed class InkTouchControls : MonoBehaviour
 
     public TouchFrameOutput Current { get; private set; }
     public bool HasSample { get; private set; }
+    public InkVirtualJoystick HudJoystick { get; set; }
 
     private readonly TouchInputRouter _router = new TouchInputRouter();
     private readonly List<TouchSample> _samples = new List<TouchSample>();
@@ -38,10 +39,11 @@ public sealed class InkTouchControls : MonoBehaviour
     private RectTransform _charge;
     private RawImage _chargeImage;
     private RawImage[] _specks;
-    private Texture2D _originTexture;
-    private Texture2D _knobTexture;
+    private Sprite _paperSprite;
+    private Sprite _ringSprite;
+    private Sprite _knobSprite;
+    private Image _originPaper;
     private Texture2D _speckTexture;
-    private GameObject _hints;
 
     private void OnEnable()
     {
@@ -63,8 +65,9 @@ public sealed class InkTouchControls : MonoBehaviour
 
     private void OnDestroy()
     {
-        DestroyTexture(_originTexture);
-        DestroyTexture(_knobTexture);
+        InkVirtualJoystick.DestroyControlSprite(_paperSprite);
+        InkVirtualJoystick.DestroyControlSprite(_ringSprite);
+        InkVirtualJoystick.DestroyControlSprite(_knobSprite);
         DestroyTexture(_speckTexture);
     }
 
@@ -130,20 +133,18 @@ public sealed class InkTouchControls : MonoBehaviour
     private void Paint()
     {
         var showIdle = PreferTouchHints;
-        var showStick = Current.JoystickActive || showIdle;
+        // 固定 HUD 已提供待机标记；只在其它位置开始手势时显示浮动墨圈。
+        var showStick = Current.JoystickActive || (showIdle && (HudJoystick == null || !HudJoystick.isActiveAndEnabled));
         if (_origin != null)
         {
             _origin.gameObject.SetActive(showStick);
+            _originPaper.color = new Color(1f, 1f, 1f, Current.JoystickActive
+                ? InkVirtualJoystick.PressedPaperOpacity : InkVirtualJoystick.IdlePaperOpacity);
         }
 
         if (_knob != null)
         {
             _knob.gameObject.SetActive(Current.JoystickActive);
-        }
-
-        if (_hints != null && _hints.activeSelf != showIdle)
-        {
-            _hints.SetActive(showIdle);
         }
 
         if (Current.JoystickActive)
@@ -244,11 +245,15 @@ public sealed class InkTouchControls : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
         _canvasRect = canvasObject.GetComponent<RectTransform>();
 
-        _originTexture = CreateBlot(96, 1.7f);
-        _knobTexture = CreateBlot(56, 4.2f);
         _speckTexture = CreateBlot(28, 2.4f);
-        _origin = CreateBlotImage("JoystickOrigin", _originTexture, new Vector2(104f, 104f));
-        _knob = CreateBlotImage("JoystickKnob", _knobTexture, new Vector2(56f, 56f));
+        _paperSprite = InkUiArtFactory.CreateControlInkSprite(128, paper: true);
+        _ringSprite = InkUiArtFactory.CreateControlInkSprite(128, paper: false);
+        _knobSprite = InkUiArtFactory.CreateControlInkSprite(80, paper: false, knob: true);
+        _origin = CreateChromeRect("JoystickOrigin", new Vector2(104f, 104f));
+        _originPaper = InkVirtualJoystick.AddControlLayer(_origin, "PaperWash", _paperSprite);
+        InkVirtualJoystick.AddControlLayer(_origin, "InkRing", _ringSprite);
+        _knob = CreateChromeRect("JoystickKnob", new Vector2(56f, 56f));
+        InkVirtualJoystick.AddControlLayer(_knob, "InkKnob", _knobSprite);
         _origin.anchoredPosition = new Vector2(-328f, -72f);
         _knob.gameObject.SetActive(false);
 
@@ -271,51 +276,26 @@ public sealed class InkTouchControls : MonoBehaviour
             _specks[i] = image;
         }
 
-        _hints = new GameObject("GestureHints");
-        _hints.transform.SetParent(_canvasRect, false);
-        var hintsRect = _hints.AddComponent<RectTransform>();
-        hintsRect.anchorMin = new Vector2(0.5f, 0.5f);
-        hintsRect.anchorMax = new Vector2(0.5f, 0.5f);
-        hintsRect.anchoredPosition = new Vector2(280f, 152f);
-        hintsRect.sizeDelta = new Vector2(200f, 160f);
-        var lines = new[] { "轻点出剑", "上划重击", "横划闪身", "长按弹反" };
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var text = CreateHint(_hints.transform, lines[i]);
-            text.rectTransform.anchoredPosition = new Vector2(0f, 56f - i * 32f);
-        }
-
-        _hints.SetActive(PreferTouchHints);
-        _origin.gameObject.SetActive(PreferTouchHints);
+        _origin.gameObject.SetActive(false);
     }
 
-    private RectTransform CreateBlotImage(string name, Texture2D texture, Vector2 size)
+    private RectTransform CreateChromeRect(string name, Vector2 size)
     {
         var imageObject = new GameObject(name);
         imageObject.transform.SetParent(_canvasRect, false);
         var rect = imageObject.AddComponent<RectTransform>();
         rect.sizeDelta = size;
-        var image = imageObject.AddComponent<RawImage>();
+        return rect;
+    }
+
+    private RectTransform CreateBlotImage(string name, Texture2D texture, Vector2 size)
+    {
+        var rect = CreateChromeRect(name, size);
+        var image = rect.gameObject.AddComponent<RawImage>();
         image.texture = texture;
         image.raycastTarget = false;
         image.color = InkArtColors.Sumi;
         return rect;
-    }
-
-    private static Text CreateHint(Transform parent, string content)
-    {
-        var textObject = new GameObject(content);
-        textObject.transform.SetParent(parent, false);
-        var rect = textObject.AddComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(180f, 28f);
-        var text = textObject.AddComponent<Text>();
-        text.font = InkUiFont.BodyFont();
-        text.fontSize = InkUiFont.Body;
-        text.alignment = TextAnchor.MiddleRight;
-        text.color = InkArtColors.Dense;
-        text.text = content;
-        text.raycastTarget = false;
-        return text;
     }
 
     private static Texture2D CreateBlot(int size, float seed)

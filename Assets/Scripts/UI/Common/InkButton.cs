@@ -35,7 +35,7 @@ public enum InkButtonStyle
 
 /// <summary>
 /// 可复用水墨风格按钮组件 — 配合 Unity Button 使用，优先加载 UIKit 真实毛笔笔刷素材，
-/// 辅以马善政楷书（缺字自动回退思源宋体）、按下 180ms 墨晕叠加与淡墨禁用态。
+/// 辅以马善政楷书、按下 180ms 墨晕叠加与淡墨禁用态。
 /// </summary>
 [RequireComponent(typeof(Button), typeof(RectTransform))]
 public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
@@ -52,7 +52,7 @@ public class InkButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
     public TextAnchor textAlignment = TextAnchor.MiddleCenter;
     [Tooltip("次按钮下划线墨色覆盖（可选，默认淡墨）")]
     public Color underlineColorOverride = Color.clear;
-    [Tooltip("按钮字体角色（默认马善政楷书，缺字自动回退思源宋体）")]
+    [Tooltip("按钮字体角色（默认马善政楷书）")]
     public UiFontRole fontRole = UiFontRole.Calligraphy;
 
     private Text _label;

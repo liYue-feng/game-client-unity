@@ -663,7 +663,7 @@ public static class InkUiArtFactory
     }
 
     /// <summary>
-    /// 朱砂方印底纹（真实篆刻刀味斑驳边缘 + 细白内框，配合清晰可读思源宋体文字）。
+    /// 朱砂方印底纹（真实篆刻刀味斑驳边缘 + 细白内框，配合清晰可读的楷书）。
     /// </summary>
     public static Sprite CreateSealSprite(int size = 96, Color? sealColorOverride = null)
     {
@@ -766,6 +766,34 @@ public static class InkUiArtFactory
         return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
     }
 
+    /// <summary>墨边随纸笔刷的提按变化，笔腹保留连续纸色，隔绝不同章节的底图亮度。</summary>
+    public static Sprite CreateHudPaperBrushSprite()
+    {
+        const int width = 384;
+        const int height = 48;
+        var pixels = new Color32[width * height];
+        for (int x = 0; x < width; x++)
+        {
+            float u = (x + 0.5f) / width;
+            float sweep = (Mathf.PerlinNoise(u * 7f, 4.8f) - 0.5f) * 0.12f;
+            float tip = Mathf.Min(Mathf.SmoothStep(0f, 1f, u / 0.027f),
+                Mathf.SmoothStep(0f, 1f, (1f - u) / 0.052f));
+            for (int y = 0; y < height; y++)
+            {
+                float v = (y + 0.5f) / height;
+                float fiber = Mathf.PerlinNoise(u * 24f + 3f, v * 21f);
+                float rim = 0.96f * tip - Mathf.Abs((v - 0.5f) * 2f - sweep)
+                    + (fiber - 0.5f) * 0.12f;
+                float stroke = (1f - Mathf.SmoothStep(0f, 1f, rim / 0.135f)) * (0.50f + 0.30f * fiber);
+                Color paper = Color.Lerp(RicePaper32, AgedPaper32, fiber * 0.26f);
+                var pixel = Color.Lerp(paper, InkLight32, stroke);
+                pixel.a = Mathf.SmoothStep(0f, 1f, rim / 0.064f);
+                pixels[y * width + x] = pixel;
+            }
+        }
+        return CreateHudSprite(width, height, pixels);
+    }
+
     /// <summary>
     /// 战斗血条/气条/经验条的毛笔笔刷填充精灵（白色通道乘以 Image.color，自带起笔顿挫、笔毫纹理与右端飞白收锋）。
     /// </summary>
@@ -828,8 +856,60 @@ public static class InkUiArtFactory
         return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f);
     }
 
+    /// <summary>宣纸晕染、干墨圈和墨头皆使用同一组水墨轮廓；运行时纹理由调用方负责释放。</summary>
+    public static Sprite CreateControlInkSprite(int size, bool paper, bool knob = false)
+    {
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            var u = (x + 0.5f) * 2f / size - 1f;
+            var v = (y + 0.5f) * 2f / size - 1f;
+            float angle = Mathf.Atan2(v, u);
+            float grain = Mathf.PerlinNoise(u * 8f + 3.2f, v * 7f + 4.6f);
+            float radius = Mathf.Sqrt(u * u + v * v);
+            float edge = 0.86f + 0.036f * Mathf.Sin(angle * 3f + 0.7f)
+                + 0.022f * Mathf.Sin(angle * 7f) + (grain - 0.5f) * 0.09f;
+            Color color;
+            if (paper)
+            {
+                color = Color.Lerp(RicePaper32, AgedPaper32, grain * 0.45f);
+                color.a = Mathf.SmoothStep(0f, 1f, (edge + 0.075f - radius) / 0.23f);
+            }
+            else
+            {
+                float inner = edge - 0.13f - 0.036f * Mathf.Sin(angle * 2f - 0.4f);
+                float opacity = Mathf.SmoothStep(0f, 1f, (edge - radius) / 0.075f);
+                if (!knob) opacity *= Mathf.SmoothStep(0f, 1f, (radius - inner) / 0.048f);
+                color = Color.Lerp(InkBlack32, InkDeep32, grain);
+                // 上缘一小撮飞白，而不是镜面闪光；保留墨头笔腹为浓墨。
+                if (knob && u < 0.07f && v > 0.20f)
+                {
+                    float dry = Mathf.Clamp01(1f - Mathf.Abs(radius - inner + 0.02f) * 15f);
+                    color = Color.Lerp(color, InkPale32, dry * 0.56f * grain);
+                }
+                color.a = opacity;
+            }
+            pixels[y * size + x] = color;
+        }
+        return CreateHudSprite(size, size, pixels);
+    }
+
+    private static Sprite CreateHudSprite(int width, int height, Color32[] pixels)
+    {
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f,
+            0, SpriteMeshType.FullRect);
+    }
+
     /// <summary>
-    /// 毛笔手绘双竖暂停图标（焦墨，有起落笔粗细变化，非扁平矢量条）。
+    /// 水墨手绘双竖暂停图标（焦墨，有起落笔粗细变化，非扁平矢量条）。
     /// </summary>
     public static Sprite CreateInkPauseIconSprite(int size = 64)
     {

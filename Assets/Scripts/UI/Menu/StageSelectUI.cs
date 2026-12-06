@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Game.Gameplay;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -100,6 +101,7 @@ public sealed class StageSelectUI : MonoBehaviour
     private Text _detailTitleText;
     private Text _detailDescText;
     private Button _enterStageBtn;
+    private int _openedFrame;
     private readonly List<StageNodeView> _nodeViews = new List<StageNodeView>();
 
     public int CurrentChapter => _currentChapter;
@@ -115,9 +117,21 @@ public sealed class StageSelectUI : MonoBehaviour
 
         var go = new GameObject("[StageSelectUI]");
         var ui = go.AddComponent<StageSelectUI>();
+        ui._openedFrame = Time.frameCount;
         ui._currentChapter = Mathf.Clamp(initialChapter, 1, ChapterStages.Length);
         ui.BuildUI();
         return ui;
+    }
+
+    private void Update()
+    {
+        if (Time.frameCount > _openedFrame
+            && _enterStageBtn != null
+            && _enterStageBtn.interactable
+            && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            HandleEnterStage();
+        }
     }
 
     public static void Close()
@@ -142,6 +156,9 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.SetStageSelectMapReady(true);
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (_paperTex != null)
         {
             Destroy(_paperTex);
@@ -156,6 +173,10 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void BuildUI()
     {
+        var onboarding = OnboardingHost.Instance;
+        onboarding.SetStageSelectMapReady(false);
+        onboarding.PushMenuScreen(OnboardingCatalog.StageSelectScreen, this);
+
         var canvasGo = new GameObject("StageSelectCanvas");
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
@@ -239,7 +260,7 @@ public sealed class StageSelectUI : MonoBehaviour
             ShuiMoPalette.RicePaper);
         InkUiLayout.ApplyScreenPercentRect(backBtn.GetComponent<RectTransform>(), 7.0f, 5.9f, 14.0f, 11.9f);
 
-        // 6. 标题卷轴（规格 31.0, 6.2, 68.5, 17.8，马善政楷书 + “·”回退思源宋体）
+        // 6. 标题卷轴（规格 31.0, 6.2, 68.5, 17.8，统一使用马善政楷书）
         var titleScroll = ScrollPanel.Create(
             canvasGo.transform,
             "ChapterTitleScroll",
@@ -528,6 +549,13 @@ public sealed class StageSelectUI : MonoBehaviour
         RefreshDetailBar();
         if (!isCh1 && _chapterArtRequest == null && !DeferredGameAssets.IsReady(DeferredGameAssets.ChapterTwoMap))
             _chapterArtRequest = StartCoroutine(RefreshChapterTwoArt());
+
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SetStageSelectMapReady(true);
+            onboarding.NotifyChapterViewed(_currentChapter);
+        }
     }
 
     private IEnumerator RefreshChapterTwoArt()
@@ -657,6 +685,7 @@ public sealed class StageSelectUI : MonoBehaviour
     {
         var level = LevelCatalog.LoadProduction().Find(_currentChapter, _selectedStageIndex);
         if (level == null || !LevelProgressRules.IsUnlocked(level.level, LevelAccess.HighestCleared())) return;
+        OnboardingHost.ExistingInstance?.Director.NotifyStartBattleSelected();
         LevelRunContext.Select(level.level);
         AudioManager.Instance?.PlaySFX("ui_click");
         int chapter = _currentChapter;

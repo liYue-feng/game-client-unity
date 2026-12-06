@@ -173,6 +173,7 @@ namespace Game
             AudioManager.ResetStaticState();
             LoadingScreen.ResetStaticState();
             AchievementManager.ResetStaticState();
+            OnboardingHost.ResetStaticState();
         }
 
         private void FailInitialization(Exception exception)

@@ -7,6 +7,7 @@ namespace Game.Online
     public sealed class PlayerProgressState
     {
         private readonly int[] _unlockedStyles;
+        private readonly string[] _unlockedAchievements;
 
         private PlayerProgressState(PlayerArchive archive)
         {
@@ -23,6 +24,7 @@ namespace Game.Online
                 ? Array.Empty<int>()
                 : new List<int>(archive.UnlockedStyles).ToArray();
             LastStyleId = archive.LastStyleId;
+            _unlockedAchievements = new List<string>(archive.UnlockedAchievements).ToArray();
         }
 
         public static PlayerProgressState Empty { get; } = new PlayerProgressState(new PlayerArchive());
@@ -37,6 +39,7 @@ namespace Game.Online
         public int TalentPoints { get; }
         public IReadOnlyList<int> UnlockedStyles => Array.AsReadOnly(_unlockedStyles);
         public int LastStyleId { get; }
+        public IReadOnlyList<string> UnlockedAchievements => Array.AsReadOnly(_unlockedAchievements);
 
         public static PlayerProgressState FromArchive(PlayerArchive archive)
         {
@@ -58,6 +61,7 @@ namespace Game.Online
                 LastStyleId = LastStyleId
             };
             archive.UnlockedStyles.Add(_unlockedStyles);
+            archive.UnlockedAchievements.Add(_unlockedAchievements);
             return archive;
         }
     }

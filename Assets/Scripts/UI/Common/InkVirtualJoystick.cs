@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 可复用水墨虚拟摇杆组件（用于 BattleHUD 左下角移动端操控，对应 UIKit hud/joy-base + hud/joy-knob）。
+/// 可复用水墨虚拟摇杆组件（用于 BattleHUD 左下角移动端操控）。
 /// 玩法输入分支可直接读取 BattleHUD.VirtualJoystick.Direction / Horizontal，或订阅 OnDirectionChanged 事件。
 /// </summary>
 [RequireComponent(typeof(RectTransform))]
@@ -13,6 +13,8 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
     public const float DefaultDiameter = 112f;
     public const float DefaultKnobRatio = 0.42f;
     public const float DefaultHandleRangeRatio = 0.34f;
+    internal const float IdlePaperOpacity = 0.53f;
+    internal const float PressedPaperOpacity = 0.60f;
 
     public event Action<Vector2> OnDirectionChanged;
 
@@ -20,8 +22,10 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
     private RectTransform _knobRect;
     private Image _baseImage;
     private Image _knobImage;
-    private Sprite _ownedBaseFallback;
-    private Sprite _ownedKnobFallback;
+    private Image _paperImage;
+    private Sprite _ownedBase;
+    private Sprite _ownedKnob;
+    private Sprite _ownedPaper;
     private Vector2 _direction;
     private bool _isDragging;
 
@@ -55,27 +59,21 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
         _baseRect = GetComponent<RectTransform>();
         _baseRect.sizeDelta = new Vector2(diameter, diameter);
 
-        _baseImage = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
-        _baseImage.raycastTarget = true;
-
-        Sprite kitBase = InkUiKitAssets.JoyBase;
-        if (kitBase != null)
+        // 保留原命中区，绘制层不参与事件命中。
+        var target = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
+        target.color = Color.clear;
+        target.raycastTarget = true;
+        if (_paperImage == null)
         {
-            _baseImage.sprite = kitBase;
-            _baseImage.color = new Color(1f, 1f, 1f, 0.88f);
-            _baseImage.preserveAspect = true;
+            _ownedPaper = InkUiArtFactory.CreateControlInkSprite(128, paper: true);
+            _paperImage = AddControlLayer(transform, "PaperWash", _ownedPaper);
+            _paperImage.transform.SetAsFirstSibling();
         }
-        else
+        if (_baseImage == null)
         {
-            _ownedBaseFallback = InkUiArtFactory.CreateTalentNodeCircleSprite(
-                128,
-                new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.25f),
-                new Color(ShuiMoPalette.InkDeep.r, ShuiMoPalette.InkDeep.g, ShuiMoPalette.InkDeep.b, 0.82f),
-                filled: false,
-                vermillionCue: false,
-                selectedRing: false);
-            _baseImage.sprite = _ownedBaseFallback;
-            _baseImage.color = Color.white;
+            _ownedBase = InkUiArtFactory.CreateControlInkSprite(128, paper: false);
+            _baseImage = AddControlLayer(transform, "InkRing", _ownedBase);
+            _baseImage.transform.SetSiblingIndex(1);
         }
 
         var knobTransform = transform.Find("JoystickKnob");
@@ -102,30 +100,41 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
         _knobRect.sizeDelta = new Vector2(knobSize, knobSize);
         _knobImage.raycastTarget = false;
 
-        Sprite kitKnob = InkUiKitAssets.JoyKnob;
-        if (kitKnob != null)
-        {
-            _knobImage.sprite = kitKnob;
-            _knobImage.color = new Color(1f, 1f, 1f, 0.92f);
-            _knobImage.preserveAspect = true;
-        }
-        else
-        {
-            _ownedKnobFallback = InkUiArtFactory.CreateTalentNodeCircleSprite(
-                64,
-                ShuiMoPalette.InkDeep,
-                ShuiMoPalette.InkBlack,
-                filled: true,
-                vermillionCue: false,
-                selectedRing: false);
-            _knobImage.sprite = _ownedKnobFallback;
-            _knobImage.color = Color.white;
-        }
+        if (_ownedKnob == null) _ownedKnob = InkUiArtFactory.CreateControlInkSprite(80, paper: false, knob: true);
+        _knobImage.sprite = _ownedKnob;
+        _knobImage.color = Color.white;
+        _knobImage.preserveAspect = true;
+        ResetHandle();
+    }
+
+    internal static Image AddControlLayer(Transform parent, string name, Sprite sprite)
+    {
+        var child = new GameObject(name, typeof(RectTransform), typeof(Image));
+        child.transform.SetParent(parent, false);
+        var rect = (RectTransform)child.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        var image = child.GetComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private void ApplyPressedVisual(bool pressed)
+    {
+        if (_paperImage != null)
+            _paperImage.color = new Color(1f, 1f, 1f, pressed ? PressedPaperOpacity : IdlePaperOpacity);
+        if (_baseImage != null)
+            _baseImage.color = new Color(1f, 1f, 1f, pressed ? 0.90f : 1f);
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
         _isDragging = true;
+        ApplyPressedVisual(true);
         UpdateHandle(eventData);
     }
 
@@ -142,6 +151,7 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
     public void ResetHandle()
     {
         _isDragging = false;
+        ApplyPressedVisual(false);
         if (_knobRect != null)
         {
             _knobRect.anchoredPosition = Vector2.zero;
@@ -191,18 +201,15 @@ public sealed class InkVirtualJoystick : MonoBehaviour, IPointerDownHandler, IDr
 
     private void OnDestroy()
     {
-        if (_ownedBaseFallback != null)
-        {
-            if (_ownedBaseFallback.texture != null) Destroy(_ownedBaseFallback.texture);
-            Destroy(_ownedBaseFallback);
-            _ownedBaseFallback = null;
-        }
+        DestroyControlSprite(_ownedPaper);
+        DestroyControlSprite(_ownedBase);
+        DestroyControlSprite(_ownedKnob);
+    }
 
-        if (_ownedKnobFallback != null)
-        {
-            if (_ownedKnobFallback.texture != null) Destroy(_ownedKnobFallback.texture);
-            Destroy(_ownedKnobFallback);
-            _ownedKnobFallback = null;
-        }
+    internal static void DestroyControlSprite(Sprite sprite)
+    {
+        if (sprite == null) return;
+        Destroy(sprite.texture);
+        Destroy(sprite);
     }
 }

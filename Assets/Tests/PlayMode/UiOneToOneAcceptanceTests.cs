@@ -10,6 +10,7 @@ using Game.Gameplay;
 using Game.Online;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -50,8 +51,10 @@ namespace Game.Tests.PlayMode
         {
             var offlineClearedBefore = PlayerPrefs.GetInt(LevelProgressStore.OfflineKey, 0);
             var offlineGoldBefore = PlayerPrefs.GetInt("style_offline_gold", 0);
+            var onboardingSkipBefore = PlayerPrefs.GetInt("jian.onboarding.onboarding.skipped", 0);
             PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, 2); // 第 1、2 关已通，第 3 关可战，第 4、5 关封条，贴合概念稿展示
             PlayerPrefs.SetInt("style_offline_gold", 250);
+            PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", 1); // 1:1 概念稿验收截图时关闭引导，不影响 5% 布局与色调基准
             PlayerPrefs.Save();
 
             GameObject tempCameraObj = null;
@@ -128,6 +131,15 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 yield return MeasureAndCapture(settingsUi.GetComponentInChildren<Canvas>(true), camera, FullWidth, FullHeight, "accept-settings.png", null, null);
                 FindDescendant(settingsUi.transform, "BtnClose").GetComponent<Button>().onClick.Invoke();
+                yield return null;
+
+                GameObject.Find("BtnTalent").GetComponent<Button>().onClick.Invoke();
+                yield return null;
+                var talentUi = FindComponent("TalentTreeUI");
+                Assert.That(talentUi, Is.Not.Null);
+                yield return MeasureAndCapture(talentUi.GetComponentInChildren<Canvas>(true), camera,
+                    FullWidth, FullHeight, "accept-talent.png", null, null);
+                FindDescendant(talentUi.transform, "BtnCloseTalent").GetComponent<Button>().onClick.Invoke();
                 yield return null;
 
                 // 流派卷轴页 1920x1080 截图
@@ -227,6 +239,17 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 Assert.That(FindComponent("StyleUnlockBoard"), Is.Null, "落败结算画面不得弹出旧流派解锁小面板。");
                 yield return MeasureAndCapture(gameOverCanvas, battleCamera, FullWidth, FullHeight, "accept-defeat.png", null, null);
+
+                LevelRunContext.Select(6);
+                yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                yield return null;
+                yield return null;
+                Assert.That(GameObject.Find("BattlePlate")?.GetComponent<SpriteRenderer>()?.sprite?.name,
+                    Is.EqualTo("plate-hud-ch2-final"));
+                var chapterTwoHud = FindComponent("BattleHUD");
+                Assert.That(chapterTwoHud, Is.Not.Null);
+                yield return MeasureAndCapture(chapterTwoHud.GetComponent<Canvas>(), Camera.main, FullWidth, FullHeight,
+                    "accept-hud-ch2.png", () => Invoke(chapterTwoHud, "RefreshLayoutNow"), null);
             }
             finally
             {
@@ -237,7 +260,108 @@ namespace Game.Tests.PlayMode
                 LevelRunContext.ResetSelection();
                 PlayerPrefs.SetInt(LevelProgressStore.OfflineKey, offlineClearedBefore);
                 PlayerPrefs.SetInt("style_offline_gold", offlineGoldBefore);
+                if (onboardingSkipBefore != 0) PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", onboardingSkipBefore);
+                else PlayerPrefs.DeleteKey("jian.onboarding.onboarding.skipped");
                 PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HudJoystick_PaperWashBrightensAndResetsOnRelease()
+        {
+            yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+            yield return null;
+            var joystick = FindDescendant(FindComponent("BattleHUD").transform, "VirtualJoystick");
+            var paper = joystick.transform.Find("PaperWash")?.GetComponent<Image>();
+            Assert.That(paper, Is.Not.Null, "固定墨圈需要在战场底图上有单独的宣纸晕染层。");
+            Assert.That(paper.raycastTarget, Is.False);
+            var idle = paper.color.a;
+            Assert.That(idle, Is.InRange(0.45f, 0.60f));
+            var pointer = new PointerEventData(EventSystem.current) { position = Vector2.zero };
+            ExecuteEvents.Execute(joystick, pointer, ExecuteEvents.pointerDownHandler);
+            Assert.That(paper.color.a, Is.GreaterThan(idle));
+            ExecuteEvents.Execute(joystick, pointer, ExecuteEvents.pointerUpHandler);
+            Assert.That(paper.color.a, Is.EqualTo(idle));
+        }
+
+        [UnityTest]
+        public IEnumerator BattleBarsContrastAgainstEightPixelsOfSurroundingBackground()
+        {
+            var measurements = new List<string>();
+            try
+            {
+                foreach (var level in new[] { 1, 6 })
+                {
+                    LevelRunContext.Select(level);
+                    yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
+                    yield return null;
+                    yield return null;
+                    var hud = FindComponent("BattleHUD");
+                    var camera = Camera.main;
+                    var bossPanel = FindDescendant(hud.transform, "BossHPBar");
+                    // 四种槽使用正式 HUD；首领不必等到终波，测试只注入可见性与进度。
+                    bossPanel.SetActive(true);
+                    var sliders = new[] { "HPBar", "StaminaBar", "ExpBar", "BossHealthSlider" }
+                        .Select(name => FindDescendant(hud.transform, name).GetComponent<Slider>()).ToArray();
+                    Action seedBars = () =>
+                    {
+                        foreach (var slider in sliders) slider.normalizedValue = 0.62f;
+                    };
+                    yield return MeasureAndCapture(hud.GetComponent<Canvas>(), camera, FullWidth, FullHeight,
+                        $"readability-bars-ch{(level == 1 ? 1 : 2)}.png", () => Invoke(hud, "RefreshLayoutNow"), seedBars,
+                        onPixels: pixels =>
+                        {
+                            foreach (var slider in sliders)
+                            {
+                                var delta = MeasureBarContrast(pixels, camera, slider.fillRect);
+                                measurements.Add(FormattableString.Invariant($"{level},{slider.name},{delta:F2}"));
+                            }
+                        });
+                }
+            }
+            finally
+            {
+                LevelRunContext.ResetSelection();
+            }
+
+            var report = string.Join("\n", measurements);
+            TestContext.WriteLine(report);
+            File.WriteAllText(Path.Combine(Application.dataPath, "..", "Logs", "hud-bar-contrast.csv"),
+                "stage,bar,min_luma_difference\n" + report + "\n");
+            Assert.That(measurements, Has.Count.EqualTo(8), "每章必须实际采样四类进度条。");
+            foreach (var line in measurements)
+                Assert.That(float.Parse(line.Split(',')[2], CultureInfo.InvariantCulture), Is.GreaterThanOrEqualTo(35f), line);
+        }
+
+        private static float MeasureBarContrast(Texture2D pixels, Camera camera, RectTransform fill)
+        {
+            var corners = new Vector3[4];
+            fill.GetWorldCorners(corners);
+            var min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            var max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+            var minimum = 100f;
+            // 填充笔腹中线，对比填充盒上下沿外各 8 像素内的底色；取两侧及三处笔腹的最小差。
+            foreach (var t in new[] { 0.26f, 0.50f, 0.74f })
+            {
+                int x = Mathf.RoundToInt(Mathf.Lerp(min.x, max.x, t));
+                int centerY = Mathf.RoundToInt((min.y + max.y) * 0.5f);
+                float core = MeanLuma(x, centerY - 1, centerY + 1);
+                float below = MeanLuma(x, Mathf.FloorToInt(min.y) - 8, Mathf.FloorToInt(min.y) - 1);
+                float above = MeanLuma(x, Mathf.CeilToInt(max.y) + 1, Mathf.CeilToInt(max.y) + 8);
+                minimum = Mathf.Min(minimum, Mathf.Abs(core - below), Mathf.Abs(core - above));
+            }
+            return minimum;
+
+            float MeanLuma(int x, int firstY, int lastY)
+            {
+                float sum = 0f;
+                for (int y = firstY; y <= lastY; y++)
+                for (int xx = x - 3; xx <= x + 3; xx++)
+                {
+                    var p = pixels.GetPixel(xx, y);
+                    sum += 0.299f * p.r + 0.587f * p.g + 0.114f * p.b;
+                }
+                return 100f * sum / (7 * (lastY - firstY + 1));
             }
         }
 
@@ -245,9 +369,12 @@ namespace Game.Tests.PlayMode
         public IEnumerator CaptureChapterOneWithGruntsWalkingAndAttacking()
         {
             var tutorialBefore = LevelProgressStore.SavedTutorialStep;
+            var onboardingSkipBefore = PlayerPrefs.GetInt("jian.onboarding.onboarding.skipped", 0);
             try
             {
                 LevelProgressStore.SavedTutorialStep = (int)TutorialStep.Done;
+                PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", 1);
+                PlayerPrefs.Save();
                 LevelRunContext.Select(1);
                 yield return SceneManager.LoadSceneAsync("BattleScene", LoadSceneMode.Single);
                 yield return null;
@@ -266,6 +393,9 @@ namespace Game.Tests.PlayMode
             {
                 LevelRunContext.ResetSelection();
                 LevelProgressStore.SavedTutorialStep = tutorialBefore;
+                if (onboardingSkipBefore != 0) PlayerPrefs.SetInt("jian.onboarding.onboarding.skipped", onboardingSkipBefore);
+                else PlayerPrefs.DeleteKey("jian.onboarding.onboarding.skipped");
+                PlayerPrefs.Save();
             }
         }
 
@@ -631,7 +761,8 @@ namespace Game.Tests.PlayMode
             string pngFileName,
             Action onCanvasResized,
             Action onMeasure,
-            IEnumerator beforeCapture = null)
+            IEnumerator beforeCapture = null,
+            Action<Texture2D> onPixels = null)
         {
             Assert.That(canvas, Is.Not.Null);
             Assert.That(camera, Is.Not.Null);
@@ -669,6 +800,7 @@ namespace Game.Tests.PlayMode
                     camera.Render();
                     tex.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                     tex.Apply(false, false);
+                    onPixels?.Invoke(tex);
                     var bytes = EncodePng(tex);
                     var outputPath = Path.Combine(logsDir, pngFileName);
                     File.WriteAllBytes(outputPath, bytes);

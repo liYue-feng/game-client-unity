@@ -51,6 +51,7 @@ public static class PlayerPrefsScope
         PlayerPrefs.Save();
         DestroySingleton("[TalentManager]");
         DestroySingleton("[AchievementManager]");
+        DestroySingleton("[OnboardingHost]");
     }
 
     public static void Pop()

@@ -28,104 +28,105 @@ namespace Game.Protocol {
             "BGNvZGUYASABKAkiOQoJTG9naW5SZXNwEgsKA3VpZBgBIAEoAxIQCghuaWNr",
             "bmFtZRgCIAEoCRINCgV0b2tlbhgDIAEoCSIhCgxIZWFydGJlYXRSZXESEQoJ",
             "dGltZXN0YW1wGAEgASgDIiIKDUhlYXJ0YmVhdFJlc3ASEQoJdGltZXN0YW1w",
-            "GAEgASgDIugBCg1QbGF5ZXJBcmNoaXZlEhYKDnNjaGVtYV92ZXJzaW9uGAEg",
+            "GAEgASgDIocCCg1QbGF5ZXJBcmNoaXZlEhYKDnNjaGVtYV92ZXJzaW9uGAEg",
             "ASgFEgwKBGdvbGQYAiABKAUSCwoDZXhwGAMgASgFEhIKCmJlc3Rfc2NvcmUY",
             "BCABKAMSEwoLdG90YWxfa2lsbHMYBSABKAMSEwoLdG90YWxfZ2FtZXMYBiAB",
             "KAMSHwoXaGlnaGVzdF9jbGVhcmVkX2R1bmdlb24YByABKAUSFQoNdGFsZW50",
             "X3BvaW50cxgIIAEoBRIXCg91bmxvY2tlZF9zdHlsZXMYCSADKAUSFQoNbGFz",
-            "dF9zdHlsZV9pZBgKIAEoBSJCCg5TYXZlQXJjaGl2ZVJlcRIwCgdhcmNoaXZl",
-            "GAEgASgLMh8uZ2FtZS5wcm90b2NvbC52MS5QbGF5ZXJBcmNoaXZlIiIKD1Nh",
-            "dmVBcmNoaXZlUmVzcBIPCgdzdWNjZXNzGAEgASgIIhAKDkxvYWRBcmNoaXZl",
-            "UmVxIlIKD0xvYWRBcmNoaXZlUmVzcBINCgVmb3VuZBgBIAEoCBIwCgdhcmNo",
-            "aXZlGAIgASgLMh8uZ2FtZS5wcm90b2NvbC52MS5QbGF5ZXJBcmNoaXZlIj0K",
-            "CkdldFJhbmtSZXESEQoJcmFua190eXBlGAEgASgFEg0KBXN0YXJ0GAIgASgF",
-            "Eg0KBWNvdW50GAMgASgFIlUKCFJhbmtJdGVtEgsKA3VpZBgBIAEoAxIQCghu",
-            "aWNrbmFtZRgCIAEoCRINCgVsZXZlbBgDIAEoBRINCgVzY29yZRgEIAEoAxIM",
-            "CgRyYW5rGAUgASgFIjgKC0dldFJhbmtSZXNwEikKBXJhbmtzGAEgAygLMhou",
-            "Z2FtZS5wcm90b2NvbC52MS5SYW5rSXRlbSJyCg1TY29yZU1ldGFkYXRhEhMK",
-            "C2R1cmF0aW9uX21zGAEgASgDEg0KBWtpbGxzGAIgASgFEhUKDWR1bmdlb25f",
-            "bGV2ZWwYAyABKAUSEAoIc3R5bGVfaWQYBCABKAUSFAoMcGxheWVyX2xldmVs",
-            "GAUgASgFIlIKDlN1Ym1pdFNjb3JlUmVxEg0KBXNjb3JlGAEgASgDEjEKCG1l",
-            "dGFkYXRhGAIgASgLMh8uZ2FtZS5wcm90b2NvbC52MS5TY29yZU1ldGFkYXRh",
-            "IjYKD1N1Ym1pdFNjb3JlUmVzcBIPCgdzdWNjZXNzGAEgASgIEhIKCmJlc3Rf",
-            "c2NvcmUYAiABKAMixwEKD0NvbWJhdFJlc3VsdFJlcRIOCgZydW5faWQYASAB",
-            "KAkSFQoNZHVuZ2Vvbl9sZXZlbBgCIAEoBRINCgVzY29yZRgDIAEoAxINCgVr",
-            "aWxscxgEIAEoBRIVCg1zdXJ2aXZhbF90aW1lGAUgASgBEhAKCHN0eWxlX2lk",
-            "GAYgASgFEjAKB291dGNvbWUYByABKA4yHy5nYW1lLnByb3RvY29sLnYxLkJh",
-            "dHRsZU91dGNvbWUSFAoMcGxheWVyX2xldmVsGAggASgFIrUBChBDb21iYXRS",
-            "ZXN1bHRSZXNwEg8KB3N1Y2Nlc3MYASABKAgSEQoJZHVwbGljYXRlGAIgASgI",
-            "EhMKC3Jld2FyZF9nb2xkGAMgASgFEhIKCnJld2FyZF9leHAYBCABKAUSEgoK",
-            "YmVzdF9zY29yZRgFIAEoAxIwCgdhcmNoaXZlGAYgASgLMh8uZ2FtZS5wcm90",
-            "b2NvbC52MS5QbGF5ZXJBcmNoaXZlEg4KBnJ1bl9pZBgHIAEoCSKAAQoPRW5l",
-            "bXlDb25maWdJdGVtEgoKAmlkGAEgASgFEgwKBG5hbWUYAiABKAkSCgoCaHAY",
-            "AyABKAUSDgoGZGFtYWdlGAQgASgFEg0KBXNwZWVkGAUgASgCEhQKDGF0dGFj",
-            "a19yYW5nZRgGIAEoAhISCgplbmVteV90eXBlGAcgASgJIhQKEkdldEVuZW15",
-            "Q29uZmlnc1JlcSJJChNHZXRFbmVteUNvbmZpZ3NSZXNwEjIKB2NvbmZpZ3MY",
-            "ASADKAsyIS5nYW1lLnByb3RvY29sLnYxLkVuZW15Q29uZmlnSXRlbSJeChFE",
-            "dW5nZW9uQ29uZmlnSXRlbRINCgVsZXZlbBgBIAEoBRISCgpyb29tX2NvdW50",
-            "GAIgASgFEhUKDWVuZW15X2RlbnNpdHkYAyABKAISDwoHYm9zc19pZBgEIAEo",
-            "BSIkChNHZXREdW5nZW9uQ29uZmlnUmVxEg0KBWxldmVsGAEgASgFIpsBChRH",
-            "ZXREdW5nZW9uQ29uZmlnUmVzcBINCgVsZXZlbBgBIAEoBRISCgpyb29tX2Nv",
-            "dW50GAIgASgFEhUKDWVuZW15X2RlbnNpdHkYAyABKAISDwoHYm9zc19pZBgE",
-            "IAEoBRI4Cg1lbmVteV9jb25maWdzGAUgAygLMiEuZ2FtZS5wcm90b2NvbC52",
-            "MS5FbmVteUNvbmZpZ0l0ZW0i9wEKD1N0eWxlQ29uZmlnSXRlbRIQCghzdHls",
-            "ZV9pZBgBIAEoBRISCgpzdHlsZV9uYW1lGAIgASgJEhMKC2RhbWFnZV9tdWx0",
-            "GAMgASgCEhIKCnNwZWVkX211bHQYBCABKAISEgoKcGFycnlfbXVsdBgFIAEo",
-            "AhIXCg9kYXNoX3NwZWVkX211bHQYBiABKAISFgoOZGFzaF9jb3N0X211bHQY",
-            "ByABKAISHAoUc3BlY2lhbF9yZXNvdXJjZV9tYXgYCCABKAUSHQoVc3BlY2lh",
-            "bF9yZXNvdXJjZV9uYW1lGAkgASgJEhMKC2Rlc2NyaXB0aW9uGAogASgJIhQK",
-            "EkdldFN0eWxlQ29uZmlnc1JlcSJIChNHZXRTdHlsZUNvbmZpZ3NSZXNwEjEK",
-            "BnN0eWxlcxgBIAMoCzIhLmdhbWUucHJvdG9jb2wudjEuU3R5bGVDb25maWdJ",
-            "dGVtIiIKDlVubG9ja1N0eWxlUmVxEhAKCHN0eWxlX2lkGAEgASgFIjUKD1Vu",
-            "bG9ja1N0eWxlUmVzcBIPCgdzdWNjZXNzGAEgASgIEhEKCWdvbGRfY29zdBgC",
-            "IAEoBSKPAQoPUGxheWVyU3RhdHNEYXRhEg0KBWxldmVsGAEgASgFEgsKA2V4",
-            "cBgCIAEoBRIMCgRnb2xkGAMgASgFEg4KBm1heF9ocBgEIAEoBRITCgttYXhf",
-            "c3RhbWluYRgFIAEoBRIUCgxhdHRhY2tfcG93ZXIYBiABKAUSFwoPdW5sb2Nr",
-            "ZWRfc3R5bGVzGAcgAygFIhMKEUdldFBsYXllclN0YXRzUmVxIpIBChJHZXRQ",
-            "bGF5ZXJTdGF0c1Jlc3ASDQoFbGV2ZWwYASABKAUSCwoDZXhwGAIgASgFEgwK",
-            "BGdvbGQYAyABKAUSDgoGbWF4X2hwGAQgASgFEhMKC21heF9zdGFtaW5hGAUg",
-            "ASgFEhQKDGF0dGFja19wb3dlchgGIAEoBRIXCg91bmxvY2tlZF9zdHlsZXMY",
-            "ByADKAUilAEKFFVwZGF0ZVBsYXllclN0YXRzUmVxEg0KBWxldmVsGAEgASgF",
-            "EgsKA2V4cBgCIAEoBRIMCgRnb2xkGAMgASgFEg4KBm1heF9ocBgEIAEoBRIT",
-            "CgttYXhfc3RhbWluYRgFIAEoBRIUCgxhdHRhY2tfcG93ZXIYBiABKAUSFwoP",
-            "dW5sb2NrZWRfc3R5bGVzGAcgAygFIigKFVVwZGF0ZVBsYXllclN0YXRzUmVz",
-            "cBIPCgdzdWNjZXNzGAEgASgIIiQKDkNyZWF0ZU9yZGVyUmVxEhIKCnByb2R1",
-            "Y3RfaWQYASABKAUiIwoPQ3JlYXRlT3JkZXJSZXNwEhAKCG9yZGVyX25vGAEg",
-            "ASgJIkcKD1BheVJlc3VsdE5vdGlmeRIQCghvcmRlcl9ubxgBIAEoCRIOCgZz",
-            "dGF0dXMYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoBSIuCgxHTUNvbW1hbmRS",
-            "ZXESCwoDY21kGAEgASgJEhEKCWFyZ3NfanNvbhgCIAEoDCIsCg1HTUNvbW1h",
-            "bmRSZXNwEgsKA2NtZBgBIAEoCRIOCgZyZXN1bHQYAiABKAkiJgoJRXJyb3JS",
-            "ZXNwEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJKoQJCglNZXNzYWdlSWQS",
-            "GgoWTUVTU0FHRV9JRF9VTlNQRUNJRklFRBAAEhkKFE1FU1NBR0VfSURfTE9H",
-            "SU5fUkVREOkHEhoKFU1FU1NBR0VfSURfTE9HSU5fUkVTUBDqBxIdChhNRVNT",
-            "QUdFX0lEX0hFQVJUQkVBVF9SRVEQ6wcSHgoZTUVTU0FHRV9JRF9IRUFSVEJF",
-            "QVRfUkVTUBDsBxIgChtNRVNTQUdFX0lEX1NBVkVfQVJDSElWRV9SRVEQ0Q8S",
-            "IQocTUVTU0FHRV9JRF9TQVZFX0FSQ0hJVkVfUkVTUBDSDxIgChtNRVNTQUdF",
-            "X0lEX0xPQURfQVJDSElWRV9SRVEQ0w8SIQocTUVTU0FHRV9JRF9MT0FEX0FS",
-            "Q0hJVkVfUkVTUBDUDxIcChdNRVNTQUdFX0lEX0dFVF9SQU5LX1JFURC5FxId",
-            "ChhNRVNTQUdFX0lEX0dFVF9SQU5LX1JFU1AQuhcSIAobTUVTU0FHRV9JRF9T",
-            "VUJNSVRfU0NPUkVfUkVRELsXEiEKHE1FU1NBR0VfSURfU1VCTUlUX1NDT1JF",
-            "X1JFU1AQvBcSIQocTUVTU0FHRV9JRF9DT01CQVRfUkVTVUxUX1JFURChHxIi",
-            "Ch1NRVNTQUdFX0lEX0NPTUJBVF9SRVNVTFRfUkVTUBCiHxIlCiBNRVNTQUdF",
-            "X0lEX0dFVF9FTkVNWV9DT05GSUdTX1JFURCjHxImCiFNRVNTQUdFX0lEX0dF",
-            "VF9FTkVNWV9DT05GSUdTX1JFU1AQpB8SJgohTUVTU0FHRV9JRF9HRVRfRFVO",
-            "R0VPTl9DT05GSUdfUkVREKUfEicKIk1FU1NBR0VfSURfR0VUX0RVTkdFT05f",
-            "Q09ORklHX1JFU1AQph8SJQogTUVTU0FHRV9JRF9HRVRfU1RZTEVfQ09ORklH",
-            "U19SRVEQpx8SJgohTUVTU0FHRV9JRF9HRVRfU1RZTEVfQ09ORklHU19SRVNQ",
-            "EKgfEiAKG01FU1NBR0VfSURfVU5MT0NLX1NUWUxFX1JFURCpHxIhChxNRVNT",
-            "QUdFX0lEX1VOTE9DS19TVFlMRV9SRVNQEKofEiQKH01FU1NBR0VfSURfR0VU",
-            "X1BMQVlFUl9TVEFUU19SRVEQqx8SJQogTUVTU0FHRV9JRF9HRVRfUExBWUVS",
-            "X1NUQVRTX1JFU1AQrB8SJwoiTUVTU0FHRV9JRF9VUERBVEVfUExBWUVSX1NU",
-            "QVRTX1JFURCtHxIoCiNNRVNTQUdFX0lEX1VQREFURV9QTEFZRVJfU1RBVFNf",
-            "UkVTUBCuHxIgChtNRVNTQUdFX0lEX0NSRUFURV9PUkRFUl9SRVEQiScSIQoc",
-            "TUVTU0FHRV9JRF9DUkVBVEVfT1JERVJfUkVTUBCKJxIhChxNRVNTQUdFX0lE",
-            "X1BBWV9SRVNVTFRfTk9USUZZEIsnEh4KGU1FU1NBR0VfSURfR01fQ09NTUFO",
-            "RF9SRVEQ8S4SHwoaTUVTU0FHRV9JRF9HTV9DT01NQU5EX1JFU1AQ8i4SFQoQ",
-            "TUVTU0FHRV9JRF9FUlJPUhCPTipmCg1CYXR0bGVPdXRjb21lEh4KGkJBVFRM",
-            "RV9PVVRDT01FX1VOU1BFQ0lGSUVEEAASGgoWQkFUVExFX09VVENPTUVfVklD",
-            "VE9SWRABEhkKFUJBVFRMRV9PVVRDT01FX0RFRkVBVBACQjxaKmdhbWUtc2Vy",
-            "dmVyL2ludGVybmFsL3Byb3RvY29scGI7cHJvdG9jb2xwYqoCDUdhbWUuUHJv",
-            "dG9jb2xiBnByb3RvMw=="));
+            "dF9zdHlsZV9pZBgKIAEoBRIdChV1bmxvY2tlZF9hY2hpZXZlbWVudHMYCyAD",
+            "KAkiQgoOU2F2ZUFyY2hpdmVSZXESMAoHYXJjaGl2ZRgBIAEoCzIfLmdhbWUu",
+            "cHJvdG9jb2wudjEuUGxheWVyQXJjaGl2ZSIiCg9TYXZlQXJjaGl2ZVJlc3AS",
+            "DwoHc3VjY2VzcxgBIAEoCCIQCg5Mb2FkQXJjaGl2ZVJlcSJSCg9Mb2FkQXJj",
+            "aGl2ZVJlc3ASDQoFZm91bmQYASABKAgSMAoHYXJjaGl2ZRgCIAEoCzIfLmdh",
+            "bWUucHJvdG9jb2wudjEuUGxheWVyQXJjaGl2ZSI9CgpHZXRSYW5rUmVxEhEK",
+            "CXJhbmtfdHlwZRgBIAEoBRINCgVzdGFydBgCIAEoBRINCgVjb3VudBgDIAEo",
+            "BSJVCghSYW5rSXRlbRILCgN1aWQYASABKAMSEAoIbmlja25hbWUYAiABKAkS",
+            "DQoFbGV2ZWwYAyABKAUSDQoFc2NvcmUYBCABKAMSDAoEcmFuaxgFIAEoBSI4",
+            "CgtHZXRSYW5rUmVzcBIpCgVyYW5rcxgBIAMoCzIaLmdhbWUucHJvdG9jb2wu",
+            "djEuUmFua0l0ZW0icgoNU2NvcmVNZXRhZGF0YRITCgtkdXJhdGlvbl9tcxgB",
+            "IAEoAxINCgVraWxscxgCIAEoBRIVCg1kdW5nZW9uX2xldmVsGAMgASgFEhAK",
+            "CHN0eWxlX2lkGAQgASgFEhQKDHBsYXllcl9sZXZlbBgFIAEoBSJSCg5TdWJt",
+            "aXRTY29yZVJlcRINCgVzY29yZRgBIAEoAxIxCghtZXRhZGF0YRgCIAEoCzIf",
+            "LmdhbWUucHJvdG9jb2wudjEuU2NvcmVNZXRhZGF0YSI2Cg9TdWJtaXRTY29y",
+            "ZVJlc3ASDwoHc3VjY2VzcxgBIAEoCBISCgpiZXN0X3Njb3JlGAIgASgDIscB",
+            "Cg9Db21iYXRSZXN1bHRSZXESDgoGcnVuX2lkGAEgASgJEhUKDWR1bmdlb25f",
+            "bGV2ZWwYAiABKAUSDQoFc2NvcmUYAyABKAMSDQoFa2lsbHMYBCABKAUSFQoN",
+            "c3Vydml2YWxfdGltZRgFIAEoARIQCghzdHlsZV9pZBgGIAEoBRIwCgdvdXRj",
+            "b21lGAcgASgOMh8uZ2FtZS5wcm90b2NvbC52MS5CYXR0bGVPdXRjb21lEhQK",
+            "DHBsYXllcl9sZXZlbBgIIAEoBSLUAQoQQ29tYmF0UmVzdWx0UmVzcBIPCgdz",
+            "dWNjZXNzGAEgASgIEhEKCWR1cGxpY2F0ZRgCIAEoCBITCgtyZXdhcmRfZ29s",
+            "ZBgDIAEoBRISCgpyZXdhcmRfZXhwGAQgASgFEhIKCmJlc3Rfc2NvcmUYBSAB",
+            "KAMSMAoHYXJjaGl2ZRgGIAEoCzIfLmdhbWUucHJvdG9jb2wudjEuUGxheWVy",
+            "QXJjaGl2ZRIOCgZydW5faWQYByABKAkSHQoVdW5sb2NrZWRfYWNoaWV2ZW1l",
+            "bnRzGAggAygJIoABCg9FbmVteUNvbmZpZ0l0ZW0SCgoCaWQYASABKAUSDAoE",
+            "bmFtZRgCIAEoCRIKCgJocBgDIAEoBRIOCgZkYW1hZ2UYBCABKAUSDQoFc3Bl",
+            "ZWQYBSABKAISFAoMYXR0YWNrX3JhbmdlGAYgASgCEhIKCmVuZW15X3R5cGUY",
+            "ByABKAkiFAoSR2V0RW5lbXlDb25maWdzUmVxIkkKE0dldEVuZW15Q29uZmln",
+            "c1Jlc3ASMgoHY29uZmlncxgBIAMoCzIhLmdhbWUucHJvdG9jb2wudjEuRW5l",
+            "bXlDb25maWdJdGVtIl4KEUR1bmdlb25Db25maWdJdGVtEg0KBWxldmVsGAEg",
+            "ASgFEhIKCnJvb21fY291bnQYAiABKAUSFQoNZW5lbXlfZGVuc2l0eRgDIAEo",
+            "AhIPCgdib3NzX2lkGAQgASgFIiQKE0dldER1bmdlb25Db25maWdSZXESDQoF",
+            "bGV2ZWwYASABKAUimwEKFEdldER1bmdlb25Db25maWdSZXNwEg0KBWxldmVs",
+            "GAEgASgFEhIKCnJvb21fY291bnQYAiABKAUSFQoNZW5lbXlfZGVuc2l0eRgD",
+            "IAEoAhIPCgdib3NzX2lkGAQgASgFEjgKDWVuZW15X2NvbmZpZ3MYBSADKAsy",
+            "IS5nYW1lLnByb3RvY29sLnYxLkVuZW15Q29uZmlnSXRlbSL3AQoPU3R5bGVD",
+            "b25maWdJdGVtEhAKCHN0eWxlX2lkGAEgASgFEhIKCnN0eWxlX25hbWUYAiAB",
+            "KAkSEwoLZGFtYWdlX211bHQYAyABKAISEgoKc3BlZWRfbXVsdBgEIAEoAhIS",
+            "CgpwYXJyeV9tdWx0GAUgASgCEhcKD2Rhc2hfc3BlZWRfbXVsdBgGIAEoAhIW",
+            "Cg5kYXNoX2Nvc3RfbXVsdBgHIAEoAhIcChRzcGVjaWFsX3Jlc291cmNlX21h",
+            "eBgIIAEoBRIdChVzcGVjaWFsX3Jlc291cmNlX25hbWUYCSABKAkSEwoLZGVz",
+            "Y3JpcHRpb24YCiABKAkiFAoSR2V0U3R5bGVDb25maWdzUmVxIkgKE0dldFN0",
+            "eWxlQ29uZmlnc1Jlc3ASMQoGc3R5bGVzGAEgAygLMiEuZ2FtZS5wcm90b2Nv",
+            "bC52MS5TdHlsZUNvbmZpZ0l0ZW0iIgoOVW5sb2NrU3R5bGVSZXESEAoIc3R5",
+            "bGVfaWQYASABKAUiNQoPVW5sb2NrU3R5bGVSZXNwEg8KB3N1Y2Nlc3MYASAB",
+            "KAgSEQoJZ29sZF9jb3N0GAIgASgFIo8BCg9QbGF5ZXJTdGF0c0RhdGESDQoF",
+            "bGV2ZWwYASABKAUSCwoDZXhwGAIgASgFEgwKBGdvbGQYAyABKAUSDgoGbWF4",
+            "X2hwGAQgASgFEhMKC21heF9zdGFtaW5hGAUgASgFEhQKDGF0dGFja19wb3dl",
+            "chgGIAEoBRIXCg91bmxvY2tlZF9zdHlsZXMYByADKAUiEwoRR2V0UGxheWVy",
+            "U3RhdHNSZXEikgEKEkdldFBsYXllclN0YXRzUmVzcBINCgVsZXZlbBgBIAEo",
+            "BRILCgNleHAYAiABKAUSDAoEZ29sZBgDIAEoBRIOCgZtYXhfaHAYBCABKAUS",
+            "EwoLbWF4X3N0YW1pbmEYBSABKAUSFAoMYXR0YWNrX3Bvd2VyGAYgASgFEhcK",
+            "D3VubG9ja2VkX3N0eWxlcxgHIAMoBSKUAQoUVXBkYXRlUGxheWVyU3RhdHNS",
+            "ZXESDQoFbGV2ZWwYASABKAUSCwoDZXhwGAIgASgFEgwKBGdvbGQYAyABKAUS",
+            "DgoGbWF4X2hwGAQgASgFEhMKC21heF9zdGFtaW5hGAUgASgFEhQKDGF0dGFj",
+            "a19wb3dlchgGIAEoBRIXCg91bmxvY2tlZF9zdHlsZXMYByADKAUiKAoVVXBk",
+            "YXRlUGxheWVyU3RhdHNSZXNwEg8KB3N1Y2Nlc3MYASABKAgiJAoOQ3JlYXRl",
+            "T3JkZXJSZXESEgoKcHJvZHVjdF9pZBgBIAEoBSIjCg9DcmVhdGVPcmRlclJl",
+            "c3ASEAoIb3JkZXJfbm8YASABKAkiRwoPUGF5UmVzdWx0Tm90aWZ5EhAKCG9y",
+            "ZGVyX25vGAEgASgJEg4KBnN0YXR1cxgCIAEoCRISCgpwcm9kdWN0X2lkGAMg",
+            "ASgFIi4KDEdNQ29tbWFuZFJlcRILCgNjbWQYASABKAkSEQoJYXJnc19qc29u",
+            "GAIgASgMIiwKDUdNQ29tbWFuZFJlc3ASCwoDY21kGAEgASgJEg4KBnJlc3Vs",
+            "dBgCIAEoCSImCglFcnJvclJlc3ASDAoEY29kZRgBIAEoBRILCgNtc2cYAiAB",
+            "KAkqhAkKCU1lc3NhZ2VJZBIaChZNRVNTQUdFX0lEX1VOU1BFQ0lGSUVEEAAS",
+            "GQoUTUVTU0FHRV9JRF9MT0dJTl9SRVEQ6QcSGgoVTUVTU0FHRV9JRF9MT0dJ",
+            "Tl9SRVNQEOoHEh0KGE1FU1NBR0VfSURfSEVBUlRCRUFUX1JFURDrBxIeChlN",
+            "RVNTQUdFX0lEX0hFQVJUQkVBVF9SRVNQEOwHEiAKG01FU1NBR0VfSURfU0FW",
+            "RV9BUkNISVZFX1JFURDRDxIhChxNRVNTQUdFX0lEX1NBVkVfQVJDSElWRV9S",
+            "RVNQENIPEiAKG01FU1NBR0VfSURfTE9BRF9BUkNISVZFX1JFURDTDxIhChxN",
+            "RVNTQUdFX0lEX0xPQURfQVJDSElWRV9SRVNQENQPEhwKF01FU1NBR0VfSURf",
+            "R0VUX1JBTktfUkVRELkXEh0KGE1FU1NBR0VfSURfR0VUX1JBTktfUkVTUBC6",
+            "FxIgChtNRVNTQUdFX0lEX1NVQk1JVF9TQ09SRV9SRVEQuxcSIQocTUVTU0FH",
+            "RV9JRF9TVUJNSVRfU0NPUkVfUkVTUBC8FxIhChxNRVNTQUdFX0lEX0NPTUJB",
+            "VF9SRVNVTFRfUkVREKEfEiIKHU1FU1NBR0VfSURfQ09NQkFUX1JFU1VMVF9S",
+            "RVNQEKIfEiUKIE1FU1NBR0VfSURfR0VUX0VORU1ZX0NPTkZJR1NfUkVREKMf",
+            "EiYKIU1FU1NBR0VfSURfR0VUX0VORU1ZX0NPTkZJR1NfUkVTUBCkHxImCiFN",
+            "RVNTQUdFX0lEX0dFVF9EVU5HRU9OX0NPTkZJR19SRVEQpR8SJwoiTUVTU0FH",
+            "RV9JRF9HRVRfRFVOR0VPTl9DT05GSUdfUkVTUBCmHxIlCiBNRVNTQUdFX0lE",
+            "X0dFVF9TVFlMRV9DT05GSUdTX1JFURCnHxImCiFNRVNTQUdFX0lEX0dFVF9T",
+            "VFlMRV9DT05GSUdTX1JFU1AQqB8SIAobTUVTU0FHRV9JRF9VTkxPQ0tfU1RZ",
+            "TEVfUkVREKkfEiEKHE1FU1NBR0VfSURfVU5MT0NLX1NUWUxFX1JFU1AQqh8S",
+            "JAofTUVTU0FHRV9JRF9HRVRfUExBWUVSX1NUQVRTX1JFURCrHxIlCiBNRVNT",
+            "QUdFX0lEX0dFVF9QTEFZRVJfU1RBVFNfUkVTUBCsHxInCiJNRVNTQUdFX0lE",
+            "X1VQREFURV9QTEFZRVJfU1RBVFNfUkVREK0fEigKI01FU1NBR0VfSURfVVBE",
+            "QVRFX1BMQVlFUl9TVEFUU19SRVNQEK4fEiAKG01FU1NBR0VfSURfQ1JFQVRF",
+            "X09SREVSX1JFURCJJxIhChxNRVNTQUdFX0lEX0NSRUFURV9PUkRFUl9SRVNQ",
+            "EIonEiEKHE1FU1NBR0VfSURfUEFZX1JFU1VMVF9OT1RJRlkQiycSHgoZTUVT",
+            "U0FHRV9JRF9HTV9DT01NQU5EX1JFURDxLhIfChpNRVNTQUdFX0lEX0dNX0NP",
+            "TU1BTkRfUkVTUBDyLhIVChBNRVNTQUdFX0lEX0VSUk9SEI9OKmYKDUJhdHRs",
+            "ZU91dGNvbWUSHgoaQkFUVExFX09VVENPTUVfVU5TUEVDSUZJRUQQABIaChZC",
+            "QVRUTEVfT1VUQ09NRV9WSUNUT1JZEAESGQoVQkFUVExFX09VVENPTUVfREVG",
+            "RUFUEAJCPFoqZ2FtZS1zZXJ2ZXIvaW50ZXJuYWwvcHJvdG9jb2xwYjtwcm90",
+            "b2NvbHBiqgINR2FtZS5Qcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Game.Protocol.MessageId), typeof(global::Game.Protocol.BattleOutcome), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -133,7 +134,7 @@ namespace Game.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.LoginResp), global::Game.Protocol.LoginResp.Parser, new[]{ "Uid", "Nickname", "Token" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.HeartbeatReq), global::Game.Protocol.HeartbeatReq.Parser, new[]{ "Timestamp" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.HeartbeatResp), global::Game.Protocol.HeartbeatResp.Parser, new[]{ "Timestamp" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.PlayerArchive), global::Game.Protocol.PlayerArchive.Parser, new[]{ "SchemaVersion", "Gold", "Exp", "BestScore", "TotalKills", "TotalGames", "HighestClearedDungeon", "TalentPoints", "UnlockedStyles", "LastStyleId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.PlayerArchive), global::Game.Protocol.PlayerArchive.Parser, new[]{ "SchemaVersion", "Gold", "Exp", "BestScore", "TotalKills", "TotalGames", "HighestClearedDungeon", "TalentPoints", "UnlockedStyles", "LastStyleId", "UnlockedAchievements" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.SaveArchiveReq), global::Game.Protocol.SaveArchiveReq.Parser, new[]{ "Archive" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.SaveArchiveResp), global::Game.Protocol.SaveArchiveResp.Parser, new[]{ "Success" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.LoadArchiveReq), global::Game.Protocol.LoadArchiveReq.Parser, null, null, null, null, null),
@@ -145,7 +146,7 @@ namespace Game.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.SubmitScoreReq), global::Game.Protocol.SubmitScoreReq.Parser, new[]{ "Score", "Metadata" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.SubmitScoreResp), global::Game.Protocol.SubmitScoreResp.Parser, new[]{ "Success", "BestScore" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.CombatResultReq), global::Game.Protocol.CombatResultReq.Parser, new[]{ "RunId", "DungeonLevel", "Score", "Kills", "SurvivalTime", "StyleId", "Outcome", "PlayerLevel" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.CombatResultResp), global::Game.Protocol.CombatResultResp.Parser, new[]{ "Success", "Duplicate", "RewardGold", "RewardExp", "BestScore", "Archive", "RunId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.CombatResultResp), global::Game.Protocol.CombatResultResp.Parser, new[]{ "Success", "Duplicate", "RewardGold", "RewardExp", "BestScore", "Archive", "RunId", "UnlockedAchievements" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.EnemyConfigItem), global::Game.Protocol.EnemyConfigItem.Parser, new[]{ "Id", "Name", "Hp", "Damage", "Speed", "AttackRange", "EnemyType" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.GetEnemyConfigsReq), global::Game.Protocol.GetEnemyConfigsReq.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Game.Protocol.GetEnemyConfigsResp), global::Game.Protocol.GetEnemyConfigsResp.Parser, new[]{ "Configs" }, null, null, null, null),
@@ -1130,6 +1131,7 @@ namespace Game.Protocol {
       talentPoints_ = other.talentPoints_;
       unlockedStyles_ = other.unlockedStyles_.Clone();
       lastStyleId_ = other.lastStyleId_;
+      unlockedAchievements_ = other.unlockedAchievements_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1258,6 +1260,20 @@ namespace Game.Protocol {
       }
     }
 
+    /// <summary>Field number for the "unlocked_achievements" field.</summary>
+    public const int UnlockedAchievementsFieldNumber = 11;
+    private static readonly pb::FieldCodec<string> _repeated_unlockedAchievements_codec
+        = pb::FieldCodec.ForString(90);
+    private readonly pbc::RepeatedField<string> unlockedAchievements_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// 服务端已发放奖励的成就 ID，只能由战斗结算追加；客户端保存存档不能增删。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> UnlockedAchievements {
+      get { return unlockedAchievements_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1283,6 +1299,7 @@ namespace Game.Protocol {
       if (TalentPoints != other.TalentPoints) return false;
       if(!unlockedStyles_.Equals(other.unlockedStyles_)) return false;
       if (LastStyleId != other.LastStyleId) return false;
+      if(!unlockedAchievements_.Equals(other.unlockedAchievements_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1300,6 +1317,7 @@ namespace Game.Protocol {
       if (TalentPoints != 0) hash ^= TalentPoints.GetHashCode();
       hash ^= unlockedStyles_.GetHashCode();
       if (LastStyleId != 0) hash ^= LastStyleId.GetHashCode();
+      hash ^= unlockedAchievements_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1355,6 +1373,7 @@ namespace Game.Protocol {
         output.WriteRawTag(80);
         output.WriteInt32(LastStyleId);
       }
+      unlockedAchievements_.WriteTo(output, _repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1402,6 +1421,7 @@ namespace Game.Protocol {
         output.WriteRawTag(80);
         output.WriteInt32(LastStyleId);
       }
+      unlockedAchievements_.WriteTo(ref output, _repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1440,6 +1460,7 @@ namespace Game.Protocol {
       if (LastStyleId != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(LastStyleId);
       }
+      size += unlockedAchievements_.CalculateSize(_repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1480,6 +1501,7 @@ namespace Game.Protocol {
       if (other.LastStyleId != 0) {
         LastStyleId = other.LastStyleId;
       }
+      unlockedAchievements_.Add(other.unlockedAchievements_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1540,6 +1562,10 @@ namespace Game.Protocol {
             LastStyleId = input.ReadInt32();
             break;
           }
+          case 90: {
+            unlockedAchievements_.AddEntriesFrom(input, _repeated_unlockedAchievements_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1598,6 +1624,10 @@ namespace Game.Protocol {
           }
           case 80: {
             LastStyleId = input.ReadInt32();
+            break;
+          }
+          case 90: {
+            unlockedAchievements_.AddEntriesFrom(ref input, _repeated_unlockedAchievements_codec);
             break;
           }
         }
@@ -4546,6 +4576,7 @@ namespace Game.Protocol {
       bestScore_ = other.bestScore_;
       archive_ = other.archive_ != null ? other.archive_.Clone() : null;
       runId_ = other.runId_;
+      unlockedAchievements_ = other.unlockedAchievements_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4639,6 +4670,20 @@ namespace Game.Protocol {
       }
     }
 
+    /// <summary>Field number for the "unlocked_achievements" field.</summary>
+    public const int UnlockedAchievementsFieldNumber = 8;
+    private static readonly pb::FieldCodec<string> _repeated_unlockedAchievements_codec
+        = pb::FieldCodec.ForString(66);
+    private readonly pbc::RepeatedField<string> unlockedAchievements_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// 本次结算新达成、奖励已由服务端发放的成就 ID；duplicate=true 时是首次结算的快照。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> UnlockedAchievements {
+      get { return unlockedAchievements_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4661,6 +4706,7 @@ namespace Game.Protocol {
       if (BestScore != other.BestScore) return false;
       if (!object.Equals(Archive, other.Archive)) return false;
       if (RunId != other.RunId) return false;
+      if(!unlockedAchievements_.Equals(other.unlockedAchievements_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4675,6 +4721,7 @@ namespace Game.Protocol {
       if (BestScore != 0L) hash ^= BestScore.GetHashCode();
       if (archive_ != null) hash ^= Archive.GetHashCode();
       if (RunId.Length != 0) hash ^= RunId.GetHashCode();
+      hash ^= unlockedAchievements_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4721,6 +4768,7 @@ namespace Game.Protocol {
         output.WriteRawTag(58);
         output.WriteString(RunId);
       }
+      unlockedAchievements_.WriteTo(output, _repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4759,6 +4807,7 @@ namespace Game.Protocol {
         output.WriteRawTag(58);
         output.WriteString(RunId);
       }
+      unlockedAchievements_.WriteTo(ref output, _repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4790,6 +4839,7 @@ namespace Game.Protocol {
       if (RunId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(RunId);
       }
+      size += unlockedAchievements_.CalculateSize(_repeated_unlockedAchievements_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -4826,6 +4876,7 @@ namespace Game.Protocol {
       if (other.RunId.Length != 0) {
         RunId = other.RunId;
       }
+      unlockedAchievements_.Add(other.unlockedAchievements_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -4876,6 +4927,10 @@ namespace Game.Protocol {
             RunId = input.ReadString();
             break;
           }
+          case 66: {
+            unlockedAchievements_.AddEntriesFrom(input, _repeated_unlockedAchievements_codec);
+            break;
+          }
         }
       }
     #endif
@@ -4924,6 +4979,10 @@ namespace Game.Protocol {
           }
           case 58: {
             RunId = input.ReadString();
+            break;
+          }
+          case 66: {
+            unlockedAchievements_.AddEntriesFrom(ref input, _repeated_unlockedAchievements_codec);
             break;
           }
         }

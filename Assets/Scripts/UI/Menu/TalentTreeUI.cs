@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -63,6 +64,8 @@ public class TalentTreeUI : MonoBehaviour
     private string _selectedTalentId;
     private bool _built;
     private Vector2 _lastCanvasSize;
+
+    public string SelectedTalentId => _selectedTalentId;
 
     private sealed class BranchView
     {
@@ -135,6 +138,7 @@ public class TalentTreeUI : MonoBehaviour
 
         _selectedTalentId = talentId;
         RefreshNodes();
+        OnboardingHost.ExistingInstance?.NotifyTargetContextChanged();
     }
 
     public void RefreshLayoutNow()
@@ -169,6 +173,10 @@ public class TalentTreeUI : MonoBehaviour
 
         _built = true;
         BuildUI();
+        OnboardingHost.Instance.PushMenuScreen(
+            OnboardingCatalog.TalentTreeScreen,
+            this,
+            OnboardingHost.HasAffordableUnlockableTalent());
     }
 
     private void BuildUI()
@@ -547,6 +555,7 @@ public class TalentTreeUI : MonoBehaviour
         if (TalentManager.Instance.TryUpgradeTalent(_selectedTalentId))
         {
             AudioManager.Instance?.PlaySFX("ui_confirm");
+            OnboardingHost.ExistingInstance?.Director.NotifyTalentSpent();
         }
         else
         {
@@ -554,6 +563,7 @@ public class TalentTreeUI : MonoBehaviour
         }
 
         RefreshNodes();
+        OnboardingHost.ExistingInstance?.NotifyTargetContextChanged();
     }
 
     private void PickInitialSelection()
@@ -941,6 +951,8 @@ public class TalentTreeUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (TalentManager.HasInstance)
         {
             TalentManager.CurrentInstance.OnTalentChanged -= RefreshNodes;

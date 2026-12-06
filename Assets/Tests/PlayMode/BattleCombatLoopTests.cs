@@ -1368,14 +1368,12 @@ namespace Game.Tests.PlayMode
 
             Invoke(stateMachine, "RequestAttack");
             Assert.That(GetStateName(stateMachine), Is.EqualTo("Attack1"));
-            for (var sample = 0; sample < 200; sample++)
+            // 每帧观察 Active；以真实时间限时，不让高帧率在前摇刚开始时用尽采样次数。
+            var attackDeadline = Time.realtimeSinceStartup + 3f;
+            while (Time.realtimeSinceStartup < attackDeadline
+                   && GetFieldValue(stateMachine, "_attackPhase")?.ToString() == "Windup")
             {
-                if (GetFieldValue(stateMachine, "_attackPhase")?.ToString() == "Active")
-                {
-                    break;
-                }
-
-                yield return new WaitForSeconds(0.01f);
+                yield return null;
             }
 
             Assert.That(GetFieldValue(stateMachine, "_attackPhase")?.ToString(), Is.EqualTo("Active"));

@@ -552,7 +552,9 @@ public class TalentManager : MonoBehaviour
     /// <summary>退出在线模式时切回离线存储模式</summary>
     public void SetOfflineMode()
     {
+        if (!IsOnlineAuthoritative) return;
         IsOnlineAuthoritative = false;
+        AvailablePoints = PlayerPrefs.GetInt(PointsPrefKey, DefaultInitialPoints);
     }
 
     /// <summary>
@@ -616,7 +618,8 @@ public class TalentManager : MonoBehaviour
 
     void SaveToPrefs()
     {
-        PlayerPrefs.SetInt(PointsPrefKey, AvailablePoints);
+        // 服务端发放的在线余额不应覆盖离线余额，切换模式时各自回读。
+        if (!IsOnlineAuthoritative) PlayerPrefs.SetInt(PointsPrefKey, AvailablePoints);
         PlayerPrefs.SetInt(SpentPrefKey, TotalSpentPoints);
         foreach (var node in AllTalents)
         {

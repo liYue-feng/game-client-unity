@@ -96,6 +96,13 @@ namespace Game.Tests.PlayMode
                 host.ArchiveSaved += archiveSavedHandler;
                 host.ArchiveReloaded += archiveReloadedHandler;
 
+                // 显式保存合法选项，不依赖首次登录迁移恰好已写入默认流派。
+                Assert.That(host.SaveArchive(new PlayerArchive { SchemaVersion = 2, LastStyleId = 1 }), Is.True);
+                yield return WaitUntilRealtime(() => archiveSaved, "default style save acknowledgement");
+                archiveSaved = false;
+                var awards = expectedArchive.GetType().GetProperty("UnlockedAchievements")?.GetValue(expectedArchive) as IList;
+                Assert.That(awards, Is.Not.Null);
+                awards.Add("level_10");
                 Assert.That(host.SaveArchive(expectedArchive), Is.True);
                 yield return WaitUntilRealtime(() => archiveSaved, "archive save acknowledgement");
                 Assert.That(host.ReloadArchive(), Is.True);
@@ -113,6 +120,7 @@ namespace Game.Tests.PlayMode
                 ResetUnlockedStyles(expectedArchive, 1);
                 Assert.That(ArchiveMatches(reloadedArchive, expectedArchive), Is.True,
                     $"reloaded archive: {reloadedArchive}");
+                Assert.That(host.Progress.UnlockedAchievements, Is.Empty, "普通存档不能自行发放成就。");
                 frameTracker.AssertContract("archive");
                 Debug.Log("[REAL_BACKEND] ARCHIVE_ROUND_TRIP_OK");
             }
@@ -142,6 +150,9 @@ namespace Game.Tests.PlayMode
         public IEnumerator OnlineVictory_PersistsTwoRealWavesAndReloadsSameSession()
         {
             RequireIntegrationOptIn();
+            const string AchievementPrefsKey = "ach_data";
+            var hadAchievements = PlayerPrefs.HasKey(AchievementPrefsKey);
+            var previousAchievements = PlayerPrefs.GetString(AchievementPrefsKey);
             OnlineSessionHost host = null;
             Action archiveSavedHandler = null;
             Action archiveReloadedHandler = null;
@@ -154,6 +165,9 @@ namespace Game.Tests.PlayMode
                 yield return StartOnlineSession("integration-battle-victory");
                 host = _onlineHost;
                 AssertNewOnlineSession(host);
+                // 称号存在本机；新服务端账号本身不会清除旧测试留下的连击称号。
+                var achievements = FindComponent(GameObject.Find("[AchievementManager]"), "AchievementManager");
+                Invoke(achievements, "ResetAll");
                 var client = NetworkClient.Instance;
                 var uid = client.UID;
                 var token = client.Token;
@@ -174,6 +188,15 @@ namespace Game.Tests.PlayMode
                 var spawner = FindActiveSceneComponent("WaveSpawner");
                 var run = FindActiveSceneComponent("BattleRunController");
                 var gameOver = FindActiveSceneComponent("GameOverUI");
+                var resultProvider = (Func<CombatResultData>)GetField(run, "_resultDataProvider");
+                SetField(run, "_resultDataProvider", new Func<CombatResultData>(() =>
+                {
+                    // 两波夹具保留真实胜利路径，注入等级与连击以同时验证两类成就。
+                    var result = resultProvider();
+                    result.playerLevel = 10;
+                    result.maxCombo = 50;
+                    return result;
+                }));
                 yield return ResetRunningWaves(spawner, setup);
                 SetField(spawner, "waves", CreateTwoWaveConfiguration(spawner.GetType().Assembly));
                 SetField(spawner, "waveDelay", 0f);
@@ -187,12 +210,20 @@ namespace Game.Tests.PlayMode
                 yield return WaitForWaveAndAliveCount(spawner, 1, 1);
                 var secondEnemy = GetOnlyAliveEnemy(spawner);
                 Assert.That(secondEnemy.GetType().Name, Is.EqualTo("Archer"));
+                var talent = FindComponent(GameObject.Find("[TalentManager]"), "TalentManager");
+                var pointsBefore = (int)GetProperty(talent, "AvailablePoints");
+                Assert.That(pointsBefore, Is.Zero, "新在线账号不能继承离线初始天赋点。");
                 DamageToDeath(secondEnemy);
 
                 var pendingObserved = false;
                 yield return WaitForSavedSettlement(
                     gameOver,
-                    () => pendingObserved = true,
+                    () =>
+                    {
+                        pendingObserved = true;
+                        Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore),
+                            "等待服务器结算时，客户端不得先加天赋点。");
+                    },
                     "victory settlement");
 
                 Assert.That(pendingObserved, Is.True,
@@ -202,6 +233,11 @@ namespace Game.Tests.PlayMode
                 Assert.That(archiveSaveCount, Is.EqualTo(1), "Victory must persist exactly one settlement archive.");
                 AssertProgress(host.Progress, 10, 20, 200, 2, 1, 1);
                 AssertSavedRewardUi(gameOver, 10, 20);
+                Assert.That(host.Progress.UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
+                Assert.That(host.Progress.TalentPoints, Is.EqualTo(pointsBefore + 5), "本局 2 点，服务端成就 3 点，连击仅称号。");
+                Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
+                var newAwardsText = FindDescendant(gameOver.transform, "AchievementReward").GetComponent<Text>().text;
+                Assert.That(newAwardsText, Does.Contain("小有所成").And.Contain("连珠"));
 
                 var menuButton = FindDescendant(gameOver.transform, "BtnMainMenu").GetComponent<Button>();
                 Assert.That(menuButton.interactable, Is.True);
@@ -215,7 +251,21 @@ namespace Game.Tests.PlayMode
 
                 AssertProgress(host.Progress, 10, 20, 200, 2, 1, 1);
                 Assert.That(host.Progress.SchemaVersion, Is.EqualTo(1));
-                Assert.That(host.Progress.TalentPoints, Is.Positive, "胜利后局外天赋点也必须持久化。");
+                Assert.That(host.Progress.TalentPoints, Is.EqualTo(pointsBefore + 5));
+                Assert.That(host.Progress.UnlockedAchievements, Is.EqualTo(new[] { "level_10" }));
+                Assert.That(Invoke(achievements, "ClaimReward", "level_10"), Is.False);
+                Assert.That(Invoke(achievements, "ClaimReward", "combo_50"), Is.False);
+                Assert.That(GetProperty(talent, "AvailablePoints"), Is.EqualTo(pointsBefore + 5));
+                FindActiveSceneButton("BtnAchievement").onClick.Invoke();
+                var achievementUi = FindActiveSceneComponent("AchievementUI");
+                var serverRow = FindDescendant(achievementUi.transform, "Ach_level_10");
+                Assert.That(FindDescendant(serverRow.transform, "Status").GetComponent<Text>().text, Is.EqualTo("已到账"));
+                var titleRow = FindDescendant(achievementUi.transform, "Ach_combo_50");
+                var titleLabel = FindDescendant(titleRow.transform, "RewardText").GetComponent<Text>();
+                Assert.That(titleLabel.text, Is.EqualTo("在线仅称号"));
+                Assert.That(titleLabel.font.name, Is.EqualTo("MaShanZheng-Regular"));
+                Assert.That(FindDescendant(titleRow.transform, "Status").GetComponent<Text>().text, Is.EqualTo("已达成"));
+                Assert.That(titleRow.GetComponentsInChildren<Button>(true), Is.Empty);
                 Assert.That(host.Progress.UnlockedStyles, Does.Contain(1));
                 Assert.That(host.Progress.LastStyleId, Is.EqualTo(1));
                 Assert.That(NetworkClient.Instance.UID, Is.EqualTo(uid));
@@ -239,7 +289,12 @@ namespace Game.Tests.PlayMode
                 }
 
                 frameTracker.Dispose();
-                RestoreOfflineRuntime();
+                RestoreOfflineRuntime(() =>
+                {
+                    if (hadAchievements) PlayerPrefs.SetString(AchievementPrefsKey, previousAchievements);
+                    else PlayerPrefs.DeleteKey(AchievementPrefsKey);
+                    PlayerPrefs.Save();
+                });
             }
 
             yield return FinishOfflineCleanup();
@@ -571,7 +626,7 @@ namespace Game.Tests.PlayMode
                    actualStyles.Cast<int>().SequenceEqual(expectedStyles.Cast<int>());
         }
 
-        private void RestoreOfflineRuntime()
+        private void RestoreOfflineRuntime(Action afterShutdown = null)
         {
             Time.timeScale = 1f;
             if (_activeSettings == null || _activeSettings.Restored)
@@ -581,6 +636,7 @@ namespace Game.Tests.PlayMode
 
             _activeSettings.Restore();
             ShutdownApplication(FindApplication());
+            afterShutdown?.Invoke();
             InvokeEnsureApplication(_activeSettings.ApplicationAssembly);
         }
 

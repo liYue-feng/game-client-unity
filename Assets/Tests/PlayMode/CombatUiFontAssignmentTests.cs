@@ -18,8 +18,7 @@ namespace Game.Tests.PlayMode
         private const int CaptureHeight = 540;
         private static readonly string[] ExpectedFontNames =
         {
-            "SourceHanSerifCN-Regular",
-            "SourceHanSerifCN-Bold",
+
             "MaShanZheng-Regular",
             "ZhiMangXing-Regular"
         };

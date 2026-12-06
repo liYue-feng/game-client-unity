@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Gameplay;
 using Game.Protocol;
 
@@ -18,6 +19,7 @@ namespace Game.Online
         public int RewardExp { get; internal set; }
         public bool Duplicate { get; internal set; }
         public PlayerArchive Archive { get; internal set; }
+        public IReadOnlyList<string> UnlockedAchievements { get; internal set; } = Array.Empty<string>();
     }
 
     public interface IBattleSettlementGateway

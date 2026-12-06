@@ -14,11 +14,10 @@ public enum UiFontWeight
 }
 
 /// <summary>
-/// UI 3 字体层级角色（严格遵守 docs/art-direction.md 第 6 节）：
+/// UI 毛笔字层级（见 docs/art-direction.md）：
 /// - HeroTitle：志莽行书 ZhiMangXing（主标题“剑”、大章节名、胜利/落败大字）
 /// - Calligraphy：马善政楷书 MaShanZheng（按钮、关卡名、卷轴标题、印章字）
-/// - Body：思源宋体 Regular（正文说明、数值、辅助信息、标点回退）
-/// - BodyBold：思源宋体 Bold（强调正文、统计数值、缺字安全回退）
+/// - Body / BodyBold：马善政楷书（正文、数值和强调；保留角色供界面区分字号和颜色）
 /// </summary>
 public enum UiFontRole
 {
@@ -29,34 +28,25 @@ public enum UiFontRole
 }
 
 /// <summary>
-/// 统一中文字体提供方（3 字体体系，全部 SIL OFL 1.1）：
-/// - 志莽行书 ZhiMangXing（子集）
-/// - 马善政楷书 MaShanZheng（子集）
-/// - 思源宋体 SourceHanSerifCN Regular / Bold（子集 + 标点回退）
+/// 统一毛笔字：大题字用志莽行，正文和小标题用马善政子集。
 /// </summary>
 public static class CombatUiFontProvider
 {
-    public const string RegularResourcePath = "Fonts/SourceHanSerif/SourceHanSerifCN-Regular";
-    public const string BoldResourcePath = "Fonts/SourceHanSerif/SourceHanSerifCN-Bold";
+
     public const string CalligraphyResourcePath = "Fonts/Calligraphy/MaShanZheng-Regular";
     public const string HeroTitleResourcePath = "Fonts/Calligraphy/ZhiMangXing-Regular";
     public const string LegacyFallbackResourcePath = "LegacyRuntime.ttf";
 
-    // UI 5 档固定字号（以 960x540 为参考分辨率，任何文字不得小于 16px，见 docs/art-direction.md 第 6 节）
-    public const int MinReadableFontSize = 16;
-    public const int FontSizeBody = 16;      // 正文说明、辅助信息、进度数字
-    public const int FontSizeCaption = 16;   // 兼容别名（不小于 16px）
+    // 960x540 参考分辨率下，楷书笔毫在 18px 以下容易粘连。
+    public const int MinReadableFontSize = 18;
+    public const int FontSizeBody = MinReadableFontSize;
+    public const int FontSizeCaption = MinReadableFontSize;
     public const int FontSizeLabel = 20;     // 条目标题、按钮文字、分类页签
     public const int FontSizeSubTitle = 24;  // 分支标题、主按钮大字、子标题
     public const int FontSizeTitle = 32;     // 页面/弹窗主标题
     public const int FontSizeHero = 64;      // 主菜单大题字“剑”
 
-    private static bool _regularAttempted;
-    private static bool _boldAttempted;
-    private static bool _calligraphyAttempted;
-    private static bool _heroTitleAttempted;
-    private static Font _cachedRegular;
-    private static Font _cachedBold;
+
     private static Font _cachedCalligraphy;
     private static Font _cachedHeroTitle;
     private static Font _cachedFallback;
@@ -78,60 +68,17 @@ public static class CombatUiFontProvider
     {
         if (role == UiFontRole.HeroTitle)
         {
-            if (!_heroTitleAttempted || _cachedHeroTitle == null)
-            {
-                _heroTitleAttempted = true;
-                _cachedHeroTitle = Resources.Load<Font>(HeroTitleResourcePath);
-            }
+            if (_cachedHeroTitle == null) _cachedHeroTitle = Resources.Load<Font>(HeroTitleResourcePath);
 
             if (_cachedHeroTitle != null)
             {
                 return _cachedHeroTitle;
             }
 
-            role = UiFontRole.Calligraphy;
         }
 
-        if (role == UiFontRole.Calligraphy)
-        {
-            if (!_calligraphyAttempted || _cachedCalligraphy == null)
-            {
-                _calligraphyAttempted = true;
-                _cachedCalligraphy = Resources.Load<Font>(CalligraphyResourcePath);
-            }
-
-            if (_cachedCalligraphy != null)
-            {
-                return _cachedCalligraphy;
-            }
-
-            role = UiFontRole.BodyBold;
-        }
-
-        if (role == UiFontRole.BodyBold)
-        {
-            if (!_boldAttempted || _cachedBold == null)
-            {
-                _boldAttempted = true;
-                _cachedBold = Resources.Load<Font>(BoldResourcePath);
-            }
-
-            if (_cachedBold != null)
-            {
-                return _cachedBold;
-            }
-        }
-
-        if (!_regularAttempted || _cachedRegular == null)
-        {
-            _regularAttempted = true;
-            _cachedRegular = Resources.Load<Font>(RegularResourcePath);
-        }
-
-        if (_cachedRegular != null)
-        {
-            return _cachedRegular;
-        }
+        if (_cachedCalligraphy == null) _cachedCalligraphy = Resources.Load<Font>(CalligraphyResourcePath);
+        if (_cachedCalligraphy != null) return _cachedCalligraphy;
 
         if (_cachedFallback == null)
         {
@@ -156,7 +103,7 @@ public static class CombatUiFontProvider
     }
 
     /// <summary>
-    /// 按 3 字体层级角色解析字体回退链（HeroTitle -> Calligraphy -> BodyBold -> Body -> LegacyRuntime）。
+    /// 大题字回退到楷书；仅资源缺失时使用编辑器内置字体。
     /// </summary>
     public static Font ResolveFont(
         UiFontRole role,
@@ -174,29 +121,8 @@ public static class CombatUiFontProvider
                 }
             }
 
-            if (role == UiFontRole.HeroTitle || role == UiFontRole.Calligraphy)
-            {
-                var calligraphy = resourceLoader(CalligraphyResourcePath);
-                if (calligraphy != null)
-                {
-                    return calligraphy;
-                }
-            }
-
-            if (role != UiFontRole.Body)
-            {
-                var bold = resourceLoader(BoldResourcePath);
-                if (bold != null)
-                {
-                    return bold;
-                }
-            }
-
-            var regular = resourceLoader(RegularResourcePath);
-            if (regular != null)
-            {
-                return regular;
-            }
+            var calligraphy = resourceLoader(CalligraphyResourcePath);
+            if (calligraphy != null) return calligraphy;
         }
 
         return builtinLoader?.Invoke(LegacyFallbackResourcePath);
@@ -235,18 +161,16 @@ public static class CombatUiFontProvider
     }
 
     /// <summary>
-    /// 判断字体名是否属于项目允许的 3 字体体系（志莽行书 / 马善政楷书 / 思源宋体 Regular &amp; Bold）。
+    /// 判断字体名是否属于项目允许的两款毛笔字体。
     /// </summary>
     public static bool IsAllowedProjectFontName(string fontName)
     {
-        return string.Equals(fontName, "SourceHanSerifCN-Regular", StringComparison.Ordinal)
-            || string.Equals(fontName, "SourceHanSerifCN-Bold", StringComparison.Ordinal)
-            || string.Equals(fontName, "MaShanZheng-Regular", StringComparison.Ordinal)
+        return string.Equals(fontName, "MaShanZheng-Regular", StringComparison.Ordinal)
             || string.Equals(fontName, "ZhiMangXing-Regular", StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// 为 UGUI Text 应用统一字体（思源宋体 Regular/Bold）。
+    /// 为 UGUI Text 应用统一的楷书正文。
     /// </summary>
     public static Font Apply(
         Text text,
@@ -260,7 +184,7 @@ public static class CombatUiFontProvider
     }
 
     /// <summary>
-    /// 为 UGUI Text 应用指定角色字体；当书法字体缺少文本中的标点或符号（如“·”）时，自动回退至思源宋体避免出现“□”缺字方块。
+    /// 大题字缺字时使用楷书。正文不叠加 Unity 的伪粗体，以免小字号笔画粘连。
     /// </summary>
     public static Font ApplyRole(
         Text text,
@@ -273,31 +197,13 @@ public static class CombatUiFontProvider
             return font;
         }
 
-        bool isCalligraphy = role == UiFontRole.HeroTitle || role == UiFontRole.Calligraphy;
-        if (isCalligraphy && !string.IsNullOrEmpty(text.text) && !HasAllCharacters(font, text.text))
+        if (role == UiFontRole.HeroTitle && !HasAllCharacters(font, text.text))
         {
-            var fallbackFont = GetFont(UiFontRole.BodyBold);
-            if (fallbackFont != null && HasAllCharacters(fallbackFont, text.text))
-            {
-                font = fallbackFont;
-                role = UiFontRole.BodyBold;
-            }
-            else
-            {
-                var regularFont = GetFont(UiFontRole.Body);
-                if (regularFont != null)
-                {
-                    font = regularFont;
-                    role = UiFontRole.Body;
-                }
-            }
+            font = GetCalligraphyFont();
         }
 
         text.font = font;
-        bool usingNonItalicCustom =
-            (role == UiFontRole.BodyBold && _cachedBold != null && ReferenceEquals(font, _cachedBold)) ||
-            (role == UiFontRole.Calligraphy && _cachedCalligraphy != null && ReferenceEquals(font, _cachedCalligraphy)) ||
-            (role == UiFontRole.HeroTitle && _cachedHeroTitle != null && ReferenceEquals(font, _cachedHeroTitle));
+        bool usingNonItalicCustom = font != null && (font == _cachedCalligraphy || font == _cachedHeroTitle);
 
         if (usingNonItalicCustom && fallbackStyle == FontStyle.Bold)
         {
@@ -316,7 +222,7 @@ public static class CombatUiFontProvider
     }
 
     /// <summary>
-    /// 创建带标点自动分段回退的书法单行标题（如“第一章 · 墨林”中汉字用马善政/志莽行书，“·”自动用思源宋体，零缺字方块）。
+    /// 创建书法单行标题；志莽行缺失的标点分段回退至楷书。
     /// </summary>
     public static RectTransform CreateSegmentedCalligraphyLine(
         Transform parent,
@@ -470,12 +376,7 @@ public static class CombatUiFontProvider
 
     public static void ClearCache()
     {
-        _regularAttempted = false;
-        _boldAttempted = false;
-        _calligraphyAttempted = false;
-        _heroTitleAttempted = false;
-        _cachedRegular = null;
-        _cachedBold = null;
+
         _cachedCalligraphy = null;
         _cachedHeroTitle = null;
         _cachedFallback = null;

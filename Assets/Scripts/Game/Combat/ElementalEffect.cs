@@ -232,7 +232,7 @@ public class ElementalEffectManager : MonoBehaviour
                 }
                 var burn = target.AddComponent<ActiveEffect>();
                 burn.Init(ElementalType.Burn, dps * level, duration);
-                SpawnVisual(target, ShuiMoPalette.Vermillion, "🔥");
+                SpawnVisual(target, ShuiMoPalette.Vermillion, "火");
                 break;
 
             case "elem_frost":
@@ -247,7 +247,7 @@ public class ElementalEffectManager : MonoBehaviour
                 }
                 var frost = target.AddComponent<ActiveEffect>();
                 frost.Init(ElementalType.Frost, 2f * level, duration, slow: slow);
-                SpawnVisual(target, ShuiMoPalette.FlowerBlue, "❄");
+                SpawnVisual(target, ShuiMoPalette.FlowerBlue, "冰");
                 break;
 
             case "elem_thunder":
@@ -262,7 +262,7 @@ public class ElementalEffectManager : MonoBehaviour
                 var thunder = target.AddComponent<ActiveEffect>();
                 thunder.Init(ElementalType.Thunder, dps, duration, tickFreq: 0.8f);
                 thunder.bounceCount = 2 + level;
-                SpawnVisual(target, ShuiMoPalette.Gamboge, "⚡");
+                SpawnVisual(target, ShuiMoPalette.Gamboge, "雷");
                 break;
 
             case "elem_poison":
@@ -276,7 +276,7 @@ public class ElementalEffectManager : MonoBehaviour
                 }
                 var poison = target.AddComponent<ActiveEffect>();
                 poison.Init(ElementalType.Poison, dps, duration);
-                SpawnVisual(target, ShuiMoPalette.JadeGreen, "☠");
+                SpawnVisual(target, ShuiMoPalette.JadeGreen, "毒");
                 break;
 
             case "elem_ink_flame":
