@@ -1375,7 +1375,8 @@ namespace Game.Tests.PlayMode
                     break;
                 }
 
-                yield return new WaitForSeconds(0.01f);
+                // Active 可能只经历一帧；定时等待会漏掉该帧，即使命中盒正常工作。
+                yield return null;
             }
 
             Assert.That(GetFieldValue(stateMachine, "_attackPhase")?.ToString(), Is.EqualTo("Active"));

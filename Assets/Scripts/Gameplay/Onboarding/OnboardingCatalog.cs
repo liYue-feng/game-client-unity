@@ -34,7 +34,7 @@ namespace Game.Gameplay.Onboarding
                 "StartBattle", false, "menu.first", 100, OnboardingContext.MainMenu),
             new OnboardingStep(OnboardingStepId.Move,
                 "第一关开战，旧档及新档均未完成移动", "水平移动输入幅度大于零点一，累计零点六秒",
-                "按左右方向键，且向前行。", "拖动左侧墨点，且向前行。",
+                "按左右方向键，且向前行。", "在左半屏拖动，且向前行。",
                 "MoveControl", false, "tutorial.move", 50, OnboardingContext.Battle),
             new OnboardingStep(OnboardingStepId.Attack,
                 "第一关中移动结束或从该步恢复", "收到轻攻击输入",
