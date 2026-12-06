@@ -47,7 +47,7 @@ public class StaminaBar : MonoBehaviour
             else
             {
                 fillImage.color = _isWarning
-                    ? ShuiMoPalette.CinnabarRed
+                    ? ShuiMoPalette.InkBlack
                     : ShuiMoPalette.InkDeep;
             }
         }
@@ -59,7 +59,7 @@ public class StaminaBar : MonoBehaviour
         {
             float alpha = Mathf.PingPong(Time.time * flashSpeed, 1f);
             Color c = fillImage.color;
-            c.a = 0.4f + alpha * 0.6f;
+            c.a = 0.86f + alpha * 0.14f;
             fillImage.color = c;
         }
         else if (fillImage != null)

@@ -47,6 +47,9 @@ public sealed class BattleCameraRig : MonoBehaviour
             MakeLayer("BattlePlateRight", _plate, art, -40)
         };
         _tiles[1].flipX = _tiles[2].flipX = true;
+        // 第一章以浅雾衬前景；略收底图纸色，避免新增的纸质 HUD 淹没墨景层次。
+        if (chapter != 2)
+            foreach (var tile in _tiles) tile.color = new Color(0.93f, 0.93f, 0.93f, 1f);
         FrameBackdrop();
     }
 

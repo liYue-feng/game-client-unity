@@ -434,7 +434,7 @@ public class BattleSceneSetup : MonoBehaviour
     private void CreateBattlePresentation()
     {
         var touchObject = new GameObject("[InkTouchControls]");
-        touchObject.AddComponent<InkTouchControls>();
+        touchObject.AddComponent<InkTouchControls>().HudJoystick = _inputMediator.HudJoystick;
         var tutorialObject = new GameObject("[TutorialPresenter]");
         tutorialObject.AddComponent<TutorialPresenter>();
     }
