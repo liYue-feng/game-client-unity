@@ -82,11 +82,17 @@ namespace Game.Tests.PlayMode
                 SetStatic("InkTouchControls", "ForceMobileChrome", true);
                 yield return null;
                 yield return null;
-                var origin = GameObject.Find("JoystickOrigin");
+                var touchCanvas = GameObject.Find("InkTouchCanvas");
+                var origin = touchCanvas.transform.Find("JoystickOrigin");
                 Assert.That(origin, Is.Not.Null);
-                Assert.That(origin.activeInHierarchy, Is.True);
+                Assert.That(origin.gameObject.activeInHierarchy, Is.False, "待机只显示固定 HUD 摇杆，不叠加浮动圈。");
+                var fixedJoystick = GameObject.Find("VirtualJoystick");
+                Assert.That(fixedJoystick?.transform.Find("PaperWash"), Is.Not.Null);
+                var inputMediator = FindSceneComponent("InputMediator");
+                Assert.That(inputMediator.GetType().GetProperty("HudJoystick").GetValue(inputMediator),
+                    Is.SameAs(fixedJoystick.GetComponent(ClientType("InkVirtualJoystick"))));
                 Assert.That(hint.text, Does.Contain("左半屏"));
-                yield return Capture(GameObject.Find("InkTouchCanvas").GetComponent<Canvas>(), "mobile-controls.png");
+                yield return Capture(touchCanvas.GetComponent<Canvas>(), "mobile-controls.png");
 
                 var gameOver = FindSceneComponent("GameOverUI");
                 gameOver.GetType().GetMethod("DisplayGameOver").Invoke(gameOver, new object[]

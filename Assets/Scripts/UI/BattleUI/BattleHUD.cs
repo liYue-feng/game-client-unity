@@ -142,7 +142,7 @@ public class BattleHUD : MonoBehaviour
         var hpBar = hpBrush.gameObject.AddComponent<PlayerHPBar>();
         hpBar.hpSlider = hpBrush.Slider;
         hpBar.fillImage = hpBrush.FillImage;
-        hpBar.usePrecoloredSprite = InkUiKitAssets.BarHp != null;
+
         hpBar.Initialize(playerStats);
         _playerHPBar = hpBar;
 
@@ -171,7 +171,7 @@ public class BattleHUD : MonoBehaviour
         var staminaBar = qiBrush.gameObject.AddComponent<StaminaBar>();
         staminaBar.staminaSlider = qiBrush.Slider;
         staminaBar.fillImage = qiBrush.FillImage;
-        staminaBar.usePrecoloredSprite = InkUiKitAssets.BarQi != null;
+
         staminaBar.Initialize(playerStats);
         _staminaBar = staminaBar;
 
@@ -364,8 +364,8 @@ public class BattleHUD : MonoBehaviour
         var backing = go.AddComponent<Image>();
         var circleBg = InkUiArtFactory.CreateTalentNodeCircleSprite(
             96,
-            new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.80f),
-            ShuiMoPalette.InkDeep,
+            ShuiMoPalette.RicePaper,
+            ShuiMoPalette.InkBlack,
             filled: false,
             vermillionCue: false,
             selectedRing: false);
@@ -385,7 +385,7 @@ public class BattleHUD : MonoBehaviour
             var iconImg = iconGo.AddComponent<Image>();
             iconImg.sprite = iconSprite;
             iconImg.preserveAspect = true;
-            iconImg.color = new Color(1f, 1f, 1f, 0.92f);
+            iconImg.color = Color.white;
             iconImg.raycastTarget = false;
         }
 
@@ -483,10 +483,7 @@ public class BattleHUD : MonoBehaviour
             new Vector2(400f, 18f),
             new Vector2(0f, 0f),
             Vector2.zero);
-        if (expBrush.TrackImage != null)
-        {
-            expBrush.TrackImage.color = new Color(0.28f, 0.25f, 0.22f, 0.78f);
-        }
+
         _expBarRect = expBrush.GetComponent<RectTransform>();
 
         var expLabel = CreateAlignedLabel(
@@ -552,6 +549,9 @@ public class BattleHUD : MonoBehaviour
         txt.alignment = alignment;
         txt.verticalOverflow = VerticalWrapMode.Overflow;
         txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+        var outline = go.AddComponent<Outline>();
+        outline.effectColor = new Color(ShuiMoPalette.RicePaper.r, ShuiMoPalette.RicePaper.g, ShuiMoPalette.RicePaper.b, 0.64f);
+        outline.effectDistance = new Vector2(0.8f, -0.8f);
         return txt;
     }
 

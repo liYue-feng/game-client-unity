@@ -321,10 +321,10 @@ public class BattleSceneSetup : MonoBehaviour
         var styles = StyleIndicator.CreateSealBar(hud.transform);
         styles.OnStyleRequested += _inputMediator.QueueStyleSwitch;
         hud.OnSkillButtonClicked += _inputMediator.QueueHudAction;
-        _inputMediator.HudJoystick = hud.VirtualJoystick;
 
-        // 等待一帧后初始化（确保玩家组件都已就绪）
-        StartCoroutine(InitializeHUDCoroutine(hud));
+        // 摇杆由 InitializeForBattle 创建；先建视图再绑定，避免输入层拿到空引用。
+        hud.InitializeForBattle(_player.GetComponent<CharacterStats>(), _waveSpawner);
+        _inputMediator.HudJoystick = hud.VirtualJoystick;
     }
 
     void BindBattleStyle()
@@ -346,16 +346,6 @@ public class BattleSceneSetup : MonoBehaviour
         }
     }
 
-    private System.Collections.IEnumerator InitializeHUDCoroutine(BattleHUD hud)
-    {
-        var stats = _player.GetComponent<CharacterStats>();
-        if (stats != null && hud != null)
-        {
-            hud.InitializeForBattle(stats, _waveSpawner);
-        }
-
-        yield break;
-    }
 
     /// <summary>创建波次刷怪器</summary>
     private void CreateWaveSpawner()
@@ -434,7 +424,7 @@ public class BattleSceneSetup : MonoBehaviour
     private void CreateBattlePresentation()
     {
         var touchObject = new GameObject("[InkTouchControls]");
-        touchObject.AddComponent<InkTouchControls>();
+        touchObject.AddComponent<InkTouchControls>().HudJoystick = _inputMediator.HudJoystick;
         var tutorialObject = new GameObject("[TutorialPresenter]");
         tutorialObject.AddComponent<TutorialPresenter>();
     }

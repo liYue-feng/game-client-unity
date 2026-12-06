@@ -14,7 +14,7 @@ public enum BrushBarVariant
 
 /// <summary>
 /// 可复用毛笔笔刷进度条组件（内含标准非交互 Slider，兼容 PlayerHPBar / StaminaBar / ExpBar / BossHPBar / 成就进度条）。
-/// 优先使用 UIKit 的 bar-track + bar-hp/bar-qi/bar-exp 笔刷素材；若未导入则平滑回退至程序化毛笔笔刷精灵。
+/// 用不透底的宣纸笔腹托住墨色，避免战场深浅改变条的局部对比。
 /// </summary>
 [RequireComponent(typeof(RectTransform), typeof(Slider))]
 public sealed class BrushBar : MonoBehaviour
@@ -81,20 +81,10 @@ public sealed class BrushBar : MonoBehaviour
             _trackImage = bgGo.GetComponent<Image>() ?? bgGo.AddComponent<Image>();
         }
 
-        Sprite kitTrack = InkUiKitAssets.BarTrack;
-        if (kitTrack != null)
-        {
-            _trackImage.sprite = kitTrack;
-            _trackImage.color = new Color(0.55f, 0.52f, 0.48f, 0.55f);
-        }
-        else
-        {
-            _ownedTrackSprite = InkUiArtFactory.CreateInkBarTrackSprite(
-                Mathf.Max(32, Mathf.RoundToInt(size.x)),
-                Mathf.Max(12, Mathf.RoundToInt(size.y)));
-            _trackImage.sprite = _ownedTrackSprite;
-            _trackImage.color = Color.white;
-        }
+        _ownedTrackSprite = InkUiArtFactory.CreateHudPaperBrushSprite();
+        _trackImage.sprite = _ownedTrackSprite;
+        _trackImage.color = Color.white;
+        _trackImage.raycastTarget = false;
 
         // 2. 填充区
         var fillAreaGo = transform.Find("Fill Area")?.gameObject;
@@ -102,12 +92,14 @@ public sealed class BrushBar : MonoBehaviour
         {
             fillAreaGo = new GameObject("Fill Area");
             fillAreaGo.transform.SetParent(transform, false);
-            var areaRt = fillAreaGo.AddComponent<RectTransform>();
-            areaRt.anchorMin = Vector2.zero;
-            areaRt.anchorMax = Vector2.one;
-            areaRt.offsetMin = new Vector2(2f, 1f);
-            areaRt.offsetMax = new Vector2(-2f, -1f);
+            fillAreaGo.AddComponent<RectTransform>();
         }
+        var areaRt = (RectTransform)fillAreaGo.transform;
+        // 留纸边让进度刚出现时也清楚；数值归零时仍显示完整纸槽。
+        areaRt.anchorMin = new Vector2(0.033f, 0.32f);
+        areaRt.anchorMax = new Vector2(0.94f, 0.68f);
+        areaRt.offsetMin = Vector2.zero;
+        areaRt.offsetMax = Vector2.zero;
 
         var fillGo = fillAreaGo.transform.Find("Fill")?.gameObject;
         if (fillGo == null)
@@ -127,21 +119,10 @@ public sealed class BrushBar : MonoBehaviour
             _fillImage = fillGo.GetComponent<Image>() ?? fillGo.AddComponent<Image>();
         }
 
-        Sprite kitFill = GetFillSprite(variant);
-        if (kitFill != null)
-        {
-            _fillImage.sprite = kitFill;
-            _fillImage.color = Color.white;
-        }
-        else
-        {
-            _ownedFillSprite = InkUiArtFactory.CreateInkBrushBarFillSprite(
-                Mathf.Max(32, Mathf.RoundToInt(size.x) - 4),
-                Mathf.Max(10, Mathf.RoundToInt(size.y) - 2));
-            _fillImage.sprite = _ownedFillSprite;
-            _fillImage.color = GetFallbackFillColor(variant);
-        }
-
+        _ownedFillSprite = InkUiArtFactory.CreateInkBrushBarFillSprite(256, 24);
+        _fillImage.sprite = _ownedFillSprite;
+        _fillImage.color = GetFillColor(variant);
+        _fillImage.raycastTarget = false;
         _slider.fillRect = _fillImage.rectTransform;
     }
 
@@ -155,27 +136,15 @@ public sealed class BrushBar : MonoBehaviour
         }
     }
 
-    private static Sprite GetFillSprite(BrushBarVariant variant)
-    {
-        switch (variant)
-        {
-            case BrushBarVariant.Qi:
-                return InkUiKitAssets.BarQi;
-            case BrushBarVariant.Exp:
-                return InkUiKitAssets.BarExp;
-            default:
-                return InkUiKitAssets.BarHp;
-        }
-    }
-
-    private static Color GetFallbackFillColor(BrushBarVariant variant)
+    private static Color GetFillColor(BrushBarVariant variant)
     {
         switch (variant)
         {
             case BrushBarVariant.Qi:
                 return ShuiMoPalette.InkDeep;
             case BrushBarVariant.Exp:
-                return ShuiMoPalette.BurntSienna;
+                // 藤黄调赭石，保留暖色但不在宣纸上失去对比。
+                return new Color32(0x9E, 0x68, 0x2F, 0xFF);
             default:
                 return ShuiMoPalette.Vermillion;
         }

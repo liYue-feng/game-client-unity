@@ -123,13 +123,13 @@ public class NetworkStatusUI : MonoBehaviour
                 _statusText.color = new Color(0.9f, 0.6f, 0.1f);
                 break;
             case NetworkStatus.Reconnecting:
-                _statusText.text = "↻ 重连中...";
+                _statusText.text = "重连中…";
                 _statusText.color = new Color(0.9f, 0.6f, 0.1f);
                 break;
             case NetworkStatus.Disconnected:
                 _statusText.text = string.IsNullOrWhiteSpace(_customDisconnectReason)
-                    ? "✕ 离线"
-                    : $"✕ {_customDisconnectReason}";
+                    ? "× 离线"
+                    : $"× {_customDisconnectReason}";
                 _statusText.color = new Color(0.8f, 0.25f, 0.25f);
                 break;
         }

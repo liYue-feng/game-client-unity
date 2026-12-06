@@ -237,7 +237,7 @@ public sealed class StageSelectUI : MonoBehaviour
             ShuiMoPalette.RicePaper);
         InkUiLayout.ApplyScreenPercentRect(backBtn.GetComponent<RectTransform>(), 7.0f, 5.9f, 14.0f, 11.9f);
 
-        // 6. 标题卷轴（规格 31.0, 6.2, 68.5, 17.8，马善政楷书 + “·”回退思源宋体）
+        // 6. 标题卷轴（规格 31.0, 6.2, 68.5, 17.8，统一使用马善政楷书）
         var titleScroll = ScrollPanel.Create(
             canvasGo.transform,
             "ChapterTitleScroll",
