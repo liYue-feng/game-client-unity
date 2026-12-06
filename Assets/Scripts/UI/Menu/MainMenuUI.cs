@@ -44,6 +44,7 @@ public sealed class MainMenuUI : MonoBehaviour
     private Texture2D _titleInnerPaperTexture;
     private Texture2D _titleInkCloudTexture;
     private Vector2 _lastCanvasSize;
+    private Game.Core.GameApplicationState? _lastApplicationState;
 
     private void Awake()
     {
@@ -65,6 +66,22 @@ public sealed class MainMenuUI : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (_onlineSession == null)
+        {
+            if (OnlineSessionHost.Instance != null)
+            {
+                BindOnlineSession();
+            }
+            else
+            {
+                var currentState = Game.GameApplication.Instance?.State;
+                if (currentState != _lastApplicationState)
+                {
+                    RefreshSessionDisplay(OnlineSessionState.Idle);
+                }
+            }
+        }
+
         if (_canvasRect != null)
         {
             var size = _canvasRect.rect.size;
@@ -471,6 +488,8 @@ public sealed class MainMenuUI : MonoBehaviour
         {
             _statusText.text = _onlineSession == null ? GetApplicationStatusLabel() : GetStatusLabel(state);
         }
+
+        _lastApplicationState = Game.GameApplication.Instance?.State;
 
         if (_retryButton != null)
         {
