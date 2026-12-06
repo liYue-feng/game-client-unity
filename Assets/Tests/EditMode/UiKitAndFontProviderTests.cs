@@ -187,17 +187,16 @@ namespace Game.Tests.EditMode
                 "UIKit/nav/back-stroke",
                 "UIKit/nav/lock-seal",
                 "UIKit/backgrounds/bg1-far",
-                "UIKit/backgrounds/bg1-mid",
-                "UIKit/backgrounds/bg1-near",
+                "UIKit/backgrounds/bg2-far",
                 "UIKit/maps/map1",
                 "UIKit/maps/map2",
                 "UIKit/maps/vignettes/vig1-1",
+                "UIKit/maps/vignettes/vig1-5",
                 "UIKit/maps/vignettes/vig2-5",
                 "UIKit/plates/plate-menu-v2",
                 "UIKit/plates/plate-levels",
                 "UIKit/plates/plate-victory",
-                "UIKit/plates/plate-defeat",
-                "Sprites/UI/MainMenu_KeyArt"
+                "UIKit/plates/plate-defeat"
             };
 
             foreach (var path in requiredPaths)
@@ -213,6 +212,46 @@ namespace Game.Tests.EditMode
                 Assert.That(sprite.texture.mipmapCount, Is.EqualTo(1),
                     $"UIKit sprite '{path}' must disable mipmaps (Art Direction §9).");
             }
+        }
+
+        [Test]
+        public void DeferredChapterOneMapAndUiBackdrop_MappedAndExcludedFromFirstPack()
+        {
+            var deferredType = FindRuntimeType("DeferredGameAssets");
+            var groupFor = deferredType.GetMethod("GroupFor", BindingFlags.Static | BindingFlags.Public);
+            Assert.That(groupFor, Is.Not.Null);
+
+            var ch1Keys = new[]
+            {
+                "UIKit/plates/plate-levels",
+                "UIKit/maps/map1",
+                "UIKit/maps/vignettes/vig1-1",
+                "UIKit/maps/vignettes/vig1-2",
+                "UIKit/maps/vignettes/vig1-3",
+                "UIKit/maps/vignettes/vig1-4",
+                "UIKit/maps/vignettes/vig1-5",
+            };
+
+            foreach (var key in ch1Keys)
+            {
+                Assert.That(groupFor.Invoke(null, new object[] { key }), Is.EqualTo("chapter-one-map"), key);
+                Assert.That(Resources.Load<Sprite>(key), Is.Null, $"'{key}' must not remain in Resources.");
+                Assert.That(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/DeferredAssets/{key}.png"),
+                    Is.Not.Null, $"'{key}' must exist under Assets/DeferredAssets.");
+            }
+
+            Assert.That(groupFor.Invoke(null, new object[] { "UIKit/backgrounds/bg1-far" }), Is.EqualTo("ui-backdrop"));
+            Assert.That(Resources.Load<Sprite>("UIKit/backgrounds/bg1-far"), Is.Null);
+            Assert.That(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/DeferredAssets/UIKit/backgrounds/bg1-far.png"), Is.Not.Null);
+            Assert.That(groupFor.Invoke(null, new object[] { "UIKit/panels/scroll-h" }), Is.EqualTo("chapter-two-map"));
+            Assert.That(Resources.Load<Sprite>("UIKit/panels/scroll-h"), Is.Null);
+            Assert.That(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/DeferredAssets/UIKit/panels/scroll-h.png"), Is.Not.Null);
+            Assert.That(groupFor.Invoke(null, new object[] { "UIKit/panels/panel-torn" }), Is.EqualTo("battle-ui"));
+            Assert.That(Resources.Load<Sprite>("UIKit/panels/panel-torn"), Is.Null);
+            Assert.That(UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/DeferredAssets/UIKit/panels/panel-torn.png"), Is.Not.Null);
+            Assert.That(groupFor.Invoke(null, new object[] { "Sounds/gentle_wind" }), Is.EqualTo("battle-sfx"));
+            Assert.That(Resources.Load<AudioClip>("Sounds/gentle_wind"), Is.Null);
+            Assert.That(Resources.Load<Sprite>("Sprites/UI/MainMenu_KeyArt"), Is.Null);
         }
 
         private static Type FindRuntimeType(string typeName)

@@ -265,8 +265,9 @@ private static byte[] BuildText()
         $entries = @(Get-CatalogEntries)
         $entries.Count | Should BeGreaterThan 0
 
+        $firstPackKeys = @('ui_click', 'ui_confirm', 'ui_cancel', 'ui_coin')
         foreach ($entry in $entries) {
-            $root = if ($entry.Key -like 'bgm_*') { Join-Path $projectRoot 'Assets/DeferredAssets/Sounds' } else { $soundsRoot }
+            $root = if ($firstPackKeys -contains $entry.Key) { $soundsRoot } else { Join-Path $projectRoot 'Assets/DeferredAssets/Sounds' }
             $wav = Join-Path $root $entry.File
             $wav | Should Exist
             if (-not (Test-Path -LiteralPath $wav)) { continue }

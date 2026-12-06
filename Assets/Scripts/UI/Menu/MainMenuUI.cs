@@ -149,7 +149,6 @@ public sealed class MainMenuUI : MonoBehaviour
     {
         return InkUiKitAssets.PlateMenu
             ?? Resources.Load<Sprite>(DefaultKeyArtResourcePath)
-            ?? Resources.Load<Sprite>("Sprites/UI/MainMenu_KeyArt")
             ?? InkUiKitAssets.HeroStanding;
     }
 

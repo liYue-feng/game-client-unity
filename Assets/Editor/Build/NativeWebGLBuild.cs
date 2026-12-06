@@ -57,7 +57,7 @@ namespace Game.Editor.Build
                     target = target,
                     scenes = scenes,
                     locationPathName = output,
-                    options = BuildOptions.DetailedBuildReport,
+                    options = BuildOptions.DetailedBuildReport | BuildOptions.UncompressedAssetBundle,
                 });
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new BuildFailedException($"Native WebGL: {report.summary.result} ({report.summary.totalErrors} errors)");

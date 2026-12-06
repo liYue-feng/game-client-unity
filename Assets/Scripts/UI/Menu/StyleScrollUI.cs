@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Gameplay.Onboarding;
 using Game.Online;
@@ -151,6 +152,10 @@ public sealed class StyleScrollUI : MonoBehaviour
         farImg.color = new Color(1f, 1f, 1f, 0.24f);
         farImg.raycastTarget = false;
         farImg.enabled = farImg.sprite != null;
+        if (farImg.sprite == null && !DeferredGameAssets.IsReady(DeferredGameAssets.UiBackdrop))
+        {
+            StartCoroutine(LoadFarBackdropAsync(farImg));
+        }
 
         // 2. 顶部栏：回锋返回笔触 + 小横卷标题“流 派”+ 朱砂印“道” + 当前金币
         var backBtn = InkButton.Create(
@@ -597,6 +602,14 @@ public sealed class StyleScrollUI : MonoBehaviour
         txt.raycastTarget = false;
         CombatUiFontProvider.ApplyRole(txt, role);
         return txt;
+    }
+
+    private IEnumerator LoadFarBackdropAsync(Image farImg)
+    {
+        yield return DeferredGameAssets.Ensure(DeferredGameAssets.UiBackdrop);
+        if (this == null || !isActiveAndEnabled || farImg == null) yield break;
+        farImg.sprite = InkUiKitAssets.GetBackgroundLayer(1, "far");
+        farImg.enabled = farImg.sprite != null;
     }
 
     private static void Stretch(RectTransform rt)

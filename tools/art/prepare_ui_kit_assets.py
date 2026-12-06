@@ -365,8 +365,7 @@ def process_hero_sprites(char_sheet: Path) -> None:
         hero_out = Image.fromarray(hero_rgba, mode="RGBA")
         hero_out = crop_to_alpha(hero_out, pad=10, alpha_thresh=12)
         hero_out = resize_max(hero_out, 640, 640)
-        OUT_KEYART_PATH.parent.mkdir(parents=True, exist_ok=True)
-        hero_out.save(OUT_KEYART_PATH)
+        (OUT_UIKIT_ROOT / "hud").mkdir(parents=True, exist_ok=True)
         hero_out.save(OUT_UIKIT_ROOT / "hud" / "hero-standing.png")
 
         # 2. Top-left pose head/shoulders close-up for circular BattleHUD avatar portrait
@@ -419,10 +418,10 @@ def build_all(raw_dir: Path, char_sheet: Path) -> None:
     # Frames & Panels
     process_ink_stroke(raw_dir / "frame-title.png", OUT_UIKIT_ROOT / "frames" / "frame-title.png", 640, 220)
     process_paper_object(raw_dir / "frame-wave.png", OUT_UIKIT_ROOT / "frames" / "frame-wave.png", 512, 192)
-    process_paper_object(raw_dir / "scroll-h.png", OUT_UIKIT_ROOT / "panels" / "scroll-h.png", 1024, 512)
+    process_paper_object(raw_dir / "scroll-h.png", DEFERRED_UIKIT_ROOT / "panels" / "scroll-h.png", 1024, 512)
     process_paper_object(raw_dir / "scroll-v.png", OUT_UIKIT_ROOT / "panels" / "scroll-v.png", 480, 840)
     process_paper_object(raw_dir / "panel-mounted.png", OUT_UIKIT_ROOT / "panels" / "panel-mounted.png", 800, 560)
-    process_paper_object(raw_dir / "panel-torn.png", OUT_UIKIT_ROOT / "panels" / "panel-torn.png", 800, 560)
+    process_paper_object(raw_dir / "panel-torn.png", DEFERRED_UIKIT_ROOT / "panels" / "panel-torn.png", 800, 560)
 
     # Seals
     process_colored_stroke(raw_dir / "seal-square.png", OUT_UIKIT_ROOT / "seals" / "seal-square.png", VERMILION, VERMILION_DARK, 192, 192)
@@ -442,22 +441,17 @@ def build_all(raw_dir: Path, char_sheet: Path) -> None:
     process_paper_object(raw_dir / "lock-seal.png", OUT_UIKIT_ROOT / "nav" / "lock-seal.png", 256, 192, lum_thresh=0.955)
     process_ink_stroke(raw_dir / "select-glow.png", OUT_UIKIT_ROOT / "nav" / "select-glow.png", 256, 256, white_cut=0.97, boost=1.2)
 
-    # Backgrounds (ch1 & ch2)
-    process_opaque_landscape(raw_dir / "bg1-far.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-far.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg1-mid.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-mid.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg1-near.png", OUT_UIKIT_ROOT / "backgrounds" / "bg1-near.png", 1280, 540)
+    # Backgrounds (ch1 & ch2 far layers only; mid/near layers are unused at runtime)
+    process_opaque_landscape(raw_dir / "bg1-far.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg1-far.png", 1280, 540)
     process_opaque_landscape(raw_dir / "bg2-far.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-far.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg2-mid.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-mid.png", 1280, 540)
-    process_transparent_landscape(raw_dir / "bg2-near.png", DEFERRED_UIKIT_ROOT / "backgrounds" / "bg2-near.png", 1280, 540)
 
-    # Chapter Maps & 10 Stage Vignettes
-    process_opaque_landscape(raw_dir / "map1.png", OUT_UIKIT_ROOT / "maps" / "map1.png", 1280, 540)
+    # Chapter Maps & 10 Stage Vignettes (all deferred by chapter)
+    process_opaque_landscape(raw_dir / "map1.png", DEFERRED_UIKIT_ROOT / "maps" / "map1.png", 1280, 540)
     process_opaque_landscape(raw_dir / "map2.png", DEFERRED_UIKIT_ROOT / "maps" / "map2.png", 1280, 540)
     for ch in (1, 2):
         for idx in range(1, 6):
             name = f"vig{ch}-{idx}.png"
-            target_root = DEFERRED_UIKIT_ROOT if ch == 2 else OUT_UIKIT_ROOT
-            process_vignette(raw_dir / name, target_root / "maps" / "vignettes" / name)
+            process_vignette(raw_dir / name, DEFERRED_UIKIT_ROOT / "maps" / "vignettes" / name)
 
     # Hero key art & HUD portrait
     if char_sheet.is_file():
@@ -465,7 +459,7 @@ def build_all(raw_dir: Path, char_sheet: Path) -> None:
 
     total_files = sum(1 for _ in OUT_UIKIT_ROOT.rglob("*.png"))
     total_kb = sum(p.stat().st_size for p in OUT_UIKIT_ROOT.rglob("*.png")) // 1024
-    print(f"Prepared {total_files} UIKit PNG assets ({total_kb} KB total) + {OUT_KEYART_PATH.name}")
+    print(f"Prepared {total_files} first-pack UIKit PNG assets ({total_kb} KB total)")
 
 
 def main() -> int:

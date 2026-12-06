@@ -13,7 +13,7 @@ using Game.Core;
 /// 2. 程序化生成占位音效（正弦波/噪声）
 ///
 /// 正式素材由 tools/audio/generate_ink_audio.py 按固定种子合成，
-/// 登记见 Assets/Resources/Sounds/CREDITS.md。缺失文件仍退回下方占位音。
+/// 登记见 docs/sounds/CREDITS.md。缺失文件仍退回下方占位音。
 /// </summary>
 public class AudioManager : MonoBehaviour, IGameService
 {
@@ -66,7 +66,9 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void PlayBattleAmbience(string key)
     {
-        if (!_initialized || !_clips.TryGetValue(key, out var clip) || clip == null) return;
+        if (!_initialized) return;
+        TryResolveDeferredClip(key);
+        if (!_clips.TryGetValue(key, out var clip) || clip == null) return;
         if (_ambient == null) _ambient = gameObject.AddComponent<AudioSource>();
         _ambient.playOnAwake = false;
         _ambient.loop = true;
@@ -696,6 +698,7 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public void PlaySFX(string clipName, float pitchVariation = 0.05f)
     {
+        TryResolveDeferredClip(clipName);
         if (!_clips.TryGetValue(clipName, out var clip)) return;
 
         var src = GetFreeSfxSource();
@@ -705,6 +708,17 @@ public class AudioManager : MonoBehaviour, IGameService
         src.volume = sfxVolume * masterVolume;
         src.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
         src.Play();
+    }
+
+    private void TryResolveDeferredClip(string clipName)
+    {
+        if (string.IsNullOrEmpty(clipName) || _loadedFromResources.Contains(clipName)) return;
+        if (!SoundCatalog.Catalog.TryGetValue(clipName, out var entry)) return;
+        string resourceName = entry.suggestedFile.Replace(".wav", "").Replace(".mp3", "");
+        var loaded = DeferredGameAssets.Load<AudioClip>($"{SoundsResourcePath}/{resourceName}");
+        if (loaded == null) return;
+        _clips[clipName] = loaded;
+        _loadedFromResources.Add(clipName);
     }
 
     private AudioSource GetFreeSfxSource()

@@ -19,8 +19,7 @@ namespace Game.Editor
             string normalized = assetPath.Replace('\\', '/');
             bool isUiKit = normalized.StartsWith("Assets/Resources/UIKit/", System.StringComparison.OrdinalIgnoreCase)
                 || normalized.StartsWith("Assets/DeferredAssets/UIKit/", System.StringComparison.OrdinalIgnoreCase);
-            bool isMainMenuKeyArt = normalized.Equals("Assets/Resources/Sprites/UI/MainMenu_KeyArt.png", System.StringComparison.OrdinalIgnoreCase);
-            if (!isUiKit && !isMainMenuKeyArt)
+            if (!isUiKit)
             {
                 return;
             }

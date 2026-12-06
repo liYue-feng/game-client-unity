@@ -21,7 +21,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "AiRes" / "Q版水墨武者对决.png"
-DEFAULT_OUTPUT = ROOT / "Assets" / "Resources" / "Sprites" / "UI" / "MainMenu_KeyArt.png"
+DEFAULT_OUTPUT = ROOT / "Assets" / "Resources" / "UIKit" / "hud" / "hero-standing.png"
 
 # Fixed ShuiMo palette from docs/art-direction.md section 2 (sorted dark -> light)
 INK_STOPS: Tuple[Tuple[float, Tuple[int, int, int]], ...] = (

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Gameplay.Onboarding;
 using UnityEngine;
@@ -207,6 +208,10 @@ public class TalentTreeUI : MonoBehaviour
         farImg.color = new Color(1f, 1f, 1f, 0.24f);
         farImg.raycastTarget = false;
         farImg.enabled = farImg.sprite != null;
+        if (farImg.sprite == null && !DeferredGameAssets.IsReady(DeferredGameAssets.UiBackdrop))
+        {
+            StartCoroutine(LoadFarBackdropAsync(farImg));
+        }
 
         BuildSharedArt();
         BuildTopBar(canvasGo.transform);
@@ -971,6 +976,14 @@ public class TalentTreeUI : MonoBehaviour
         DestroySprite(ref _nodeReadySelSprite);
         DestroySprite(ref _nodeLockedSprite);
         DestroySprite(ref _nodeLockedSelSprite);
+    }
+
+    private IEnumerator LoadFarBackdropAsync(Image farImg)
+    {
+        yield return DeferredGameAssets.Ensure(DeferredGameAssets.UiBackdrop);
+        if (this == null || !isActiveAndEnabled || farImg == null) yield break;
+        farImg.sprite = InkUiKitAssets.GetBackgroundLayer(1, "far");
+        farImg.enabled = farImg.sprite != null;
     }
 
     private static void DestroyTexture(ref Texture2D tex)

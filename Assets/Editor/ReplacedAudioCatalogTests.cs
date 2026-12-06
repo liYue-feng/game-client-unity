@@ -297,7 +297,9 @@ namespace Game.Editor
 
         private static void AssertImport(string key, string fileName)
         {
-            var assetPath = "Assets/" + (key.StartsWith("bgm_", StringComparison.Ordinal) ? "DeferredAssets" : "Resources") + "/Sounds/" + fileName;
+            var resourceName = Path.GetFileNameWithoutExtension(fileName);
+            var isDeferred = DeferredGameAssets.GroupFor("Sounds/" + resourceName) != null;
+            var assetPath = "Assets/" + (isDeferred ? "DeferredAssets" : "Resources") + "/Sounds/" + fileName;
             var importer = AssetImporter.GetAtPath(assetPath) as AudioImporter;
             Assert.That(importer, Is.Not.Null, key);
             Assert.That(importer.forceToMono, Is.True, key);

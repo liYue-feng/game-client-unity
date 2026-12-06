@@ -87,13 +87,19 @@ public sealed class StageSelectUI : MonoBehaviour
     private int _currentChapter = 1;
     private int _selectedStageIndex = 1;
     private Coroutine _chapterArtRequest;
+    private int _chapterArtRequestVersion;
+    private Coroutine _backdropFallbackRequest;
 
     private Texture2D _paperTex;
     private Image _ch1PlateImage;
     private GameObject _ch2BackdropGroup;
     private Image _ch2FarImage;
+    private ScrollPanel _ch2ScrollPanel;
     private GameObject _ch2ScrollPanelObj;
     private Image _ch2MapImage;
+    private GameObject _loadingHintObj;
+    private Text _loadingHintText;
+    private Button _loadingRetryBtn;
     private Transform _chapterTitleLine;
     private Button _prevChapterBtn;
     private Button _nextChapterBtn;
@@ -156,6 +162,9 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        _chapterArtRequestVersion++;
+        _chapterArtRequest = null;
+        _backdropFallbackRequest = null;
         OnboardingHost.ExistingInstance?.SetStageSelectMapReady(true);
         OnboardingHost.ExistingInstance?.PopMenuScreen(this);
 
@@ -224,6 +233,7 @@ public sealed class StageSelectUI : MonoBehaviour
             "Chapter2ScrollFrame",
             ScrollPanelStyle.HorizontalScroll,
             new Vector2(956f, 400f));
+        _ch2ScrollPanel = ch2Scroll;
         _ch2ScrollPanelObj = ch2Scroll.gameObject;
         InkUiLayout.ApplyScreenPercentRect(ch2Scroll.GetComponent<RectTransform>(), 0.0f, 14.0f, 100.0f, 92.0f);
 
@@ -241,6 +251,57 @@ public sealed class StageSelectUI : MonoBehaviour
         _mapNodesRoot = mapPanelGo.AddComponent<RectTransform>();
         Stretch(_mapNodesRoot);
         CreateNodeViews();
+
+        // 4.5 章节美术按页加载提示层（默认隐藏，仅分包尚未就绪时显示）
+        var loadingGo = new GameObject("ChapterArtLoadingHint");
+        loadingGo.transform.SetParent(canvasGo.transform, false);
+        var loadingRt = loadingGo.AddComponent<RectTransform>();
+        loadingRt.anchorMin = new Vector2(0.5f, 0.5f);
+        loadingRt.anchorMax = new Vector2(0.5f, 0.5f);
+        loadingRt.pivot = new Vector2(0.5f, 0.5f);
+        loadingRt.anchoredPosition = new Vector2(0f, -12f);
+        loadingRt.sizeDelta = new Vector2(360f, 112f);
+        var loadingBg = loadingGo.AddComponent<Image>();
+        loadingBg.color = new Color(
+            ShuiMoPalette.RicePaper.r,
+            ShuiMoPalette.RicePaper.g,
+            ShuiMoPalette.RicePaper.b,
+            0.92f);
+        loadingBg.raycastTarget = false;
+
+        _loadingHintText = CreateText(
+            loadingGo.transform,
+            "ChapterArtLoadingText",
+            "水墨长卷展开中...",
+            20,
+            TextAnchor.MiddleCenter,
+            UiFontRole.Calligraphy);
+        _loadingHintText.color = ShuiMoPalette.InkBlack;
+        _loadingHintText.raycastTarget = false;
+        var ltRt = _loadingHintText.rectTransform;
+        ltRt.anchorMin = new Vector2(0.05f, 0.45f);
+        ltRt.anchorMax = new Vector2(0.95f, 0.92f);
+        ltRt.offsetMin = Vector2.zero;
+        ltRt.offsetMax = Vector2.zero;
+
+        _loadingRetryBtn = InkButton.Create(
+            loadingGo.transform,
+            "BtnRetryChapterArt",
+            "重  试",
+            InkButtonStyle.Secondary,
+            new Vector2(120f, 36f),
+            RetryChapterArt,
+            CombatUiFontProvider.FontSizeLabel,
+            ShuiMoPalette.InkBlack);
+        var retryRt = _loadingRetryBtn.GetComponent<RectTransform>();
+        retryRt.anchorMin = new Vector2(0.5f, 0.08f);
+        retryRt.anchorMax = new Vector2(0.5f, 0.08f);
+        retryRt.pivot = new Vector2(0.5f, 0f);
+        retryRt.anchoredPosition = Vector2.zero;
+        _loadingRetryBtn.gameObject.SetActive(false);
+
+        _loadingHintObj = loadingGo;
+        _loadingHintObj.SetActive(false);
 
         // 5. 返回笔触按钮（规格 7.5, 5.9, 12.5, 11.9，一笔回锋笔触，不用箭头）。
         // 规格宽度只有屏幕 5%，放不下"返回"两个字，曾被缩成一个"返"字显得残缺；
@@ -510,26 +571,11 @@ public sealed class StageSelectUI : MonoBehaviour
 
         _selectedStageIndex = defaultStage;
 
-        bool isCh1 = _currentChapter == 1;
-        bool hasCh1Plate = InkUiKitAssets.PlateLevels != null;
-        if (_ch1PlateImage != null)
+        _chapterArtRequestVersion++;
+        if (_chapterArtRequest != null)
         {
-            _ch1PlateImage.gameObject.SetActive(isCh1 && hasCh1Plate);
-        }
-
-        if (_ch2BackdropGroup != null)
-        {
-            _ch2BackdropGroup.SetActive(!isCh1 || !hasCh1Plate);
-            if (_ch2FarImage != null)
-            {
-                _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(_currentChapter, "far");
-                _ch2FarImage.enabled = _ch2FarImage.sprite != null;
-            }
-            if (_ch2MapImage != null)
-            {
-                _ch2MapImage.sprite = InkUiKitAssets.GetChapterMap(_currentChapter);
-                _ch2MapImage.enabled = _ch2MapImage.sprite != null;
-            }
+            StopCoroutine(_chapterArtRequest);
+            _chapterArtRequest = null;
         }
 
         if (_chapterTitleLine != null)
@@ -545,11 +591,88 @@ public sealed class StageSelectUI : MonoBehaviour
         if (_prevChapterBtn != null) _prevChapterBtn.interactable = _currentChapter > 1;
         if (_nextChapterBtn != null) _nextChapterBtn.interactable = _currentChapter < ChapterStages.Length;
 
-        RefreshNodes();
-        RefreshDetailBar();
-        if (!isCh1 && _chapterArtRequest == null && !DeferredGameAssets.IsReady(DeferredGameAssets.ChapterTwoMap))
-            _chapterArtRequest = StartCoroutine(RefreshChapterTwoArt());
+        string requiredGroup = GroupForChapter(_currentChapter);
+        if (DeferredGameAssets.IsReady(requiredGroup))
+        {
+            HideLoadingHint();
+            ApplyChapterBackdrop();
+            RefreshNodes();
+            RefreshDetailBar();
+            NotifyChapterReady();
+        }
+        else
+        {
+            if (_ch1PlateImage != null) _ch1PlateImage.gameObject.SetActive(false);
+            if (_ch2BackdropGroup != null) _ch2BackdropGroup.SetActive(false);
+            ShowLoadingHint("水墨长卷展开中...", allowRetry: false);
+            RefreshNodes();
+            RefreshDetailBar();
+            OnboardingHost.ExistingInstance?.SetStageSelectMapReady(false);
+            _chapterArtRequest = StartCoroutine(RefreshChapterArt(_currentChapter, requiredGroup, _chapterArtRequestVersion));
+        }
+    }
 
+    private static string GroupForChapter(int chapter)
+    {
+        return chapter == 1 ? DeferredGameAssets.ChapterOneMap : DeferredGameAssets.ChapterTwoMap;
+    }
+
+    private void ApplyChapterBackdrop()
+    {
+        bool isCh1 = _currentChapter == 1;
+        var ch1Plate = isCh1 ? InkUiKitAssets.PlateLevels : null;
+        bool hasCh1Plate = ch1Plate != null;
+        if (_ch1PlateImage != null)
+        {
+            if (isCh1) _ch1PlateImage.sprite = ch1Plate;
+            _ch1PlateImage.gameObject.SetActive(isCh1 && hasCh1Plate);
+        }
+
+        if (_ch2BackdropGroup != null)
+        {
+            bool showScrollFallback = !isCh1 || !hasCh1Plate;
+            _ch2BackdropGroup.SetActive(showScrollFallback);
+            if (showScrollFallback)
+            {
+                if (_ch2ScrollPanel != null)
+                {
+                    _ch2ScrollPanel.Configure(ScrollPanelStyle.HorizontalScroll, new Vector2(956f, 400f));
+                }
+                if (_ch2FarImage != null)
+                {
+                    _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(_currentChapter, "far");
+                    _ch2FarImage.enabled = _ch2FarImage.sprite != null;
+                    if (isCh1 && _ch2FarImage.sprite == null
+                        && _backdropFallbackRequest == null
+                        && !DeferredGameAssets.IsReady(DeferredGameAssets.UiBackdrop))
+                    {
+                        _backdropFallbackRequest = StartCoroutine(RefreshFallbackBackdrop());
+                    }
+                }
+                if (_ch2MapImage != null)
+                {
+                    _ch2MapImage.sprite = InkUiKitAssets.GetChapterMap(_currentChapter);
+                    _ch2MapImage.enabled = _ch2MapImage.sprite != null;
+                }
+            }
+        }
+    }
+
+    private void ShowLoadingHint(string message, bool allowRetry)
+    {
+        if (_loadingHintObj == null) return;
+        _loadingHintObj.SetActive(true);
+        if (_loadingHintText != null) _loadingHintText.text = message;
+        if (_loadingRetryBtn != null) _loadingRetryBtn.gameObject.SetActive(allowRetry);
+    }
+
+    private void HideLoadingHint()
+    {
+        if (_loadingHintObj != null) _loadingHintObj.SetActive(false);
+    }
+
+    private void NotifyChapterReady()
+    {
         var onboarding = OnboardingHost.ExistingInstance;
         if (onboarding != null)
         {
@@ -558,16 +681,57 @@ public sealed class StageSelectUI : MonoBehaviour
         }
     }
 
-    private IEnumerator RefreshChapterTwoArt()
+    private void RetryChapterArt()
     {
-        yield return DeferredGameAssets.Ensure(DeferredGameAssets.ChapterTwoMap);
+        if (_chapterArtRequest != null) return;
+        string group = GroupForChapter(_currentChapter);
+        if (DeferredGameAssets.IsReady(group))
+        {
+            HideLoadingHint();
+            ApplyChapterBackdrop();
+            RefreshNodes();
+            RefreshDetailBar();
+            NotifyChapterReady();
+            return;
+        }
+
+        _chapterArtRequestVersion++;
+        ShowLoadingHint("水墨长卷展开中...", allowRetry: false);
+        _chapterArtRequest = StartCoroutine(RefreshChapterArt(_currentChapter, group, _chapterArtRequestVersion));
+    }
+
+    private IEnumerator RefreshChapterArt(int targetChapter, string group, int requestVersion)
+    {
+        yield return DeferredGameAssets.Ensure(group);
+        if (this == null || !isActiveAndEnabled || requestVersion != _chapterArtRequestVersion || _currentChapter != targetChapter)
+        {
+            yield break;
+        }
+
         _chapterArtRequest = null;
-        if (_currentChapter != 2 || !DeferredGameAssets.IsReady(DeferredGameAssets.ChapterTwoMap)) yield break;
-        _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(2, "far");
-        _ch2FarImage.enabled = _ch2FarImage.sprite != null;
-        _ch2MapImage.sprite = InkUiKitAssets.GetChapterMap(2);
-        _ch2MapImage.enabled = _ch2MapImage.sprite != null;
+        if (!DeferredGameAssets.IsReady(group))
+        {
+            ShowLoadingHint("长卷加载失败，请重试", allowRetry: true);
+            yield break;
+        }
+
+        HideLoadingHint();
+        ApplyChapterBackdrop();
         RefreshNodes();
+        RefreshDetailBar();
+        NotifyChapterReady();
+    }
+
+    private IEnumerator RefreshFallbackBackdrop()
+    {
+        yield return DeferredGameAssets.Ensure(DeferredGameAssets.UiBackdrop);
+        _backdropFallbackRequest = null;
+        if (this == null || !isActiveAndEnabled || _currentChapter != 1 || _ch2FarImage == null) yield break;
+        if (_ch2BackdropGroup != null && _ch2BackdropGroup.activeSelf)
+        {
+            _ch2FarImage.sprite = InkUiKitAssets.GetBackgroundLayer(1, "far");
+            _ch2FarImage.enabled = _ch2FarImage.sprite != null;
+        }
     }
 
     public void SelectStage(int stageIndexOneBased)

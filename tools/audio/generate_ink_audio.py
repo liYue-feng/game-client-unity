@@ -586,7 +586,8 @@ def main() -> None:
             rms = float(np.sqrt(np.mean(np.square(middle))))
             if rms < 0.02:
                 raise RuntimeError(f"{key} 中段能量过低 {rms}")
-        path = (ROOT / "Assets/DeferredAssets/Sounds" if key.startswith("bgm_") else SOUND_DIR) / filename
+        first_pack_keys = {"ui_click", "ui_confirm", "ui_cancel", "ui_coin"}
+        path = (SOUND_DIR if key in first_pack_keys else ROOT / "Assets/DeferredAssets/Sounds") / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         write_wav(path, audio)
         streaming = key.startswith("bgm_")

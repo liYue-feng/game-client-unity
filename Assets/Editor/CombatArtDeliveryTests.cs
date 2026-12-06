@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Game.Data;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -46,8 +48,10 @@ namespace Game.Editor
 
             foreach (var spec in expectedSheets)
             {
-                var frames = AiSpriteLoader.LoadAnimationFrames(spec.Path);
-                Assert.That(frames, Is.Not.Null, $"Missing sprite sheet: {spec.Path}");
+                var frames = AssetDatabase.LoadAllAssetsAtPath($"Assets/ArchiveArt/{spec.Path}.png")
+                    .OfType<Sprite>()
+                    .ToArray();
+                Assert.That(frames, Is.Not.Null, $"Missing archived sprite sheet: {spec.Path}");
                 Assert.That(frames.Length, Is.EqualTo(spec.Frames), $"Unexpected frame count for {spec.Path}");
                 foreach (var frame in frames)
                 {

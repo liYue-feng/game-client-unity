@@ -32,6 +32,17 @@ namespace Game.Editor.Build
             }).ToArray();
             var manifest = BuildPipeline.BuildAssetBundles(output, definitions, BuildAssetBundleOptions.ChunkBasedCompression, target);
             if (manifest == null) throw new BuildFailedException("Deferred asset bundle build failed.");
+            var expectedBundles = new System.Collections.Generic.HashSet<string>(
+                definitions.Select(group => group.assetBundleName), StringComparer.Ordinal);
+            foreach (var file in Directory.EnumerateFiles(output))
+            {
+                var name = Path.GetFileName(file);
+                if (name == DeferredGameAssets.BundleFolder || name == DeferredGameAssets.BundleFolder + ".manifest"
+                    || name == "cdn.txt") continue;
+                var baseName = name.EndsWith(".manifest", StringComparison.Ordinal)
+                    ? name.Substring(0, name.Length - ".manifest".Length) : name;
+                if (!expectedBundles.Contains(baseName)) File.Delete(file);
+            }
             foreach (var group in definitions)
             {
                 if (manifest.GetAllDependencies(group.assetBundleName).Length != 0)

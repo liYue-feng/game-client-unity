@@ -37,7 +37,7 @@ namespace Game.Editor
 
         private static void ConfigureCombatAnimationImporters()
         {
-            string combatRoot = "Assets/DeferredAssets/CombatArt";
+            string combatRoot = "Assets/ArchiveArt/CombatArt";
             if (!Directory.Exists(combatRoot))
             {
                 return;

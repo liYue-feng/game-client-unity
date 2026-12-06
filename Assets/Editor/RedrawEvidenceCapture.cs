@@ -38,15 +38,15 @@ namespace Game.Editor
             var root = new GameObject("RedrawEvidence");
             try
             {
-                Place(root.transform, "Assets/Resources/Sprites/Environment/BG_FarMountains.png", new Vector3(0f, 2.4f, 2f), 12f);
-                Place(root.transform, "Assets/Resources/Sprites/Environment/BG_MidForest.png", new Vector3(0f, 1.5f, 1f), 12f);
-                Place(root.transform, "Assets/Resources/Sprites/Environment/BG_NearGround.png", new Vector3(0f, 0.35f, 0f), 12f);
-                Place(root.transform, "Assets/Resources/Sprites/Environment/GroundTiles.png", new Vector3(0f, -0.15f, -1f), 12f);
-                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Player/Idle.png", new Vector3(-4.2f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Grunt/Idle.png", new Vector3(-2.2f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Archer/Idle.png", new Vector3(-0.4f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Elite/Idle.png", new Vector3(1.6f, 0f, -2f));
-                PlaceFrame(root.transform, "Assets/DeferredAssets/CombatArt/Enemies/Boss/Idle.png", new Vector3(4.0f, 0f, -2f));
+                Place(root.transform, "Assets/ArchiveArt/Environment/BG_FarMountains.png", new Vector3(0f, 2.4f, 2f), 12f);
+                Place(root.transform, "Assets/ArchiveArt/Environment/BG_MidForest.png", new Vector3(0f, 1.5f, 1f), 12f);
+                Place(root.transform, "Assets/ArchiveArt/Environment/BG_NearGround.png", new Vector3(0f, 0.35f, 0f), 12f);
+                Place(root.transform, "Assets/ArchiveArt/Environment/GroundTiles.png", new Vector3(0f, -0.15f, -1f), 12f);
+                PlaceFrame(root.transform, "Assets/ArchiveArt/CombatArt/Player/Idle.png", new Vector3(-4.2f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/ArchiveArt/CombatArt/Enemies/Grunt/Idle.png", new Vector3(-2.2f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/ArchiveArt/CombatArt/Enemies/Archer/Idle.png", new Vector3(-0.4f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/ArchiveArt/CombatArt/Enemies/Elite/Idle.png", new Vector3(1.6f, 0f, -2f));
+                PlaceFrame(root.transform, "Assets/ArchiveArt/CombatArt/Enemies/Boss/Idle.png", new Vector3(4.0f, 0f, -2f));
                 Save(camera, path);
             }
             finally

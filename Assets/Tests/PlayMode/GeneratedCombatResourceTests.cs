@@ -47,6 +47,8 @@ namespace Game.Tests.PlayMode
         {
             var audioType = FindType("AudioManager");
             var catalogType = FindType("SoundCatalog");
+            var deferredType = FindType("DeferredGameAssets");
+            var groupFor = deferredType.GetMethod("GroupFor", StaticFlags);
             var host = new GameObject("[GeneratedCombatResourceTests.AudioManager]");
             try
             {
@@ -70,7 +72,8 @@ namespace Game.Tests.PlayMode
 
                     Assert.That((bool)isLoaded.Invoke(audio, new object[] { key }), Is.True,
                         $"AudioManager did not load '{key}' from {resourcePath}.");
-                    var clip = key.StartsWith("bgm_", StringComparison.Ordinal)
+                    var isDeferred = groupFor.Invoke(null, new object[] { resourcePath }) != null;
+                    var clip = isDeferred
                         ? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/DeferredAssets/Sounds/" + suggestedFile)
                         : Resources.Load<AudioClip>(resourcePath);
                     Assert.That(clip, Is.Not.Null, $"Missing generated audio resource {resourcePath}.");

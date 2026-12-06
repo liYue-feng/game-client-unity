@@ -9,13 +9,22 @@ namespace Game.Editor.Build
     // in the WebGL mobile build; use smaller blocks for full-screen and UI art.
     public sealed class WebGLAssetImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
         public override int GetPostprocessOrder() => 100;
 
         internal static bool IsRuntimePath(string path) =>
             path.StartsWith("Assets/Resources/", StringComparison.Ordinal) ||
             path.StartsWith("Assets/DeferredAssets/", StringComparison.Ordinal) ||
             path.StartsWith("Assets/Art/InkVfx/", StringComparison.Ordinal);
+
+        internal static bool UsesAstc6x6(string path) =>
+            path.Contains("/BattleAnimation/") ||
+            path.Contains("/CombatArt/") ||
+            path.Contains("/BattlePlates/") ||
+            path.Contains("/UIKit/plates/") ||
+            path.Contains("/UIKit/backgrounds/") ||
+            path.Contains("/UIKit/panels/") ||
+            (path.Contains("/UIKit/maps/") && !path.Contains("/vignettes/"));
 
         internal static TextureImporterPlatformSettings SpriteSettings(TextureImporterPlatformSettings settings,
             string path, int sourceWidth, int sourceHeight, int defaultMax)
@@ -27,7 +36,7 @@ namespace Game.Editor.Build
             settings.name = "WebGL";
             settings.overridden = true;
             settings.maxTextureSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Math.Min(longEdge, limit)), 32, 8192);
-            settings.format = path.Contains("/BattleAnimation/") || path.Contains("/CombatArt/")
+            settings.format = UsesAstc6x6(path)
                 ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_5x5;
             settings.compressionQuality = 100;
             settings.crunchedCompression = false;

@@ -11,27 +11,41 @@ public static class DeferredGameAssets
 {
     public const string AssetRoot = "Assets/DeferredAssets/";
     public const string BundleFolder = "ink-content-v1";
+    public const string ChapterOneMap = "chapter-one-map";
     public const string ChapterTwoMap = "chapter-two-map";
+    public const string UiBackdrop = "ui-backdrop";
     public const string MenuMusic = "menu-music";
     public const string BattleMusic = "battle-music";
+    public const string BattleSfx = "battle-sfx";
     public const string BattleUi = "battle-ui";
     private static readonly Dictionary<string, AssetBundle> Bundles = new Dictionary<string, AssetBundle>();
     private static readonly HashSet<string> Loading = new HashSet<string>();
     private static readonly Dictionary<string, string[]> BundleAddresses = new Dictionary<string, string[]>();
     private static string _remoteRoot;
+#if UNITY_EDITOR
+    internal static Func<string, bool> EditorReadyOverride;
+    internal static Func<string, IEnumerator> EditorEnsureOverride;
+#endif
 
     public static string GroupFor(string key)
     {
         if (key == "Sounds/bgm_menu") return MenuMusic;
         if (key.StartsWith("VFX/", StringComparison.Ordinal)) return "battle-vfx";
         if (key.StartsWith("Sounds/bgm_", StringComparison.Ordinal)) return BattleMusic;
+        if (key.StartsWith("Sounds/", StringComparison.Ordinal)
+            && key != "Sounds/ui_tap" && key != "Sounds/ui_confirm"
+            && key != "Sounds/ui_cancel" && key != "Sounds/coin_pickup") return BattleSfx;
+        if (key == "UIKit/backgrounds/bg1-far") return UiBackdrop;
+        if (key == "UIKit/plates/plate-levels" || key == "UIKit/maps/map1"
+            || key.StartsWith("UIKit/maps/vignettes/vig1-", StringComparison.Ordinal)) return ChapterOneMap;
         if (key.StartsWith("UIKit/backgrounds/bg2-", StringComparison.Ordinal) || key == "UIKit/maps/map2"
+            || key == "UIKit/panels/scroll-h"
             || key.StartsWith("UIKit/maps/vignettes/vig2-", StringComparison.Ordinal)) return ChapterTwoMap;
         if (key.StartsWith("UIKit/hud/", StringComparison.Ordinal) && key != "UIKit/hud/hero-standing"
+            || key == "UIKit/panels/panel-torn"
             || key == "UIKit/plates/plate-victory" || key == "UIKit/plates/plate-defeat") return BattleUi;
         if (key == "BattlePlates/plate-hud-ch2-final") return "battle-plate-two";
         if (key.StartsWith("BattlePlates/", StringComparison.Ordinal)) return "battle-plate-one";
-        if (key.StartsWith("CombatArt/", StringComparison.Ordinal)) return "animation-legacy";
         if (!key.StartsWith("BattleAnimation/", StringComparison.Ordinal)) return null;
         var parts = key.Split('/');
         return parts.Length >= 4 && parts[1] == "Enemies" ? "animation-" + parts[2].ToLowerInvariant() : "animation-player";
@@ -42,9 +56,9 @@ public static class DeferredGameAssets
         yield return "battle-vfx";
         yield return BattleUi;
         yield return BattleMusic;
+        yield return BattleSfx;
         yield return "battle-plate-one";
         yield return "animation-player";
-        yield return "animation-legacy";
         // Both chapters use the archer and grunt in their campaign waves.
         yield return "animation-grunt";
         yield return "animation-archer";
@@ -65,7 +79,7 @@ public static class DeferredGameAssets
     public static bool IsReady(string group)
     {
 #if UNITY_EDITOR
-        return true;
+        return EditorReadyOverride == null || EditorReadyOverride(group);
 #else
         return Bundles.ContainsKey(group);
 #endif
@@ -76,6 +90,7 @@ public static class DeferredGameAssets
         string group = GroupFor(key);
         if (group == null) return Resources.Load<T>(key);
 #if UNITY_EDITOR
+        if (EditorReadyOverride != null && !EditorReadyOverride(group)) return null;
         var extension = typeof(T) == typeof(AudioClip) ? ".wav" : typeof(T) == typeof(GameObject) ? ".prefab" : ".png";
         return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(AssetRoot + key + extension);
 #else
@@ -142,6 +157,7 @@ public static class DeferredGameAssets
         }
         finally { Loading.Remove(group); }
 #else
+        if (EditorEnsureOverride != null) yield return EditorEnsureOverride(group);
         yield break;
 #endif
     }
