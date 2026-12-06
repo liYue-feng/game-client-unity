@@ -69,6 +69,38 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
     public int TotalWaves => waves?.Length ?? 0;
     public int AliveEnemyCount => _aliveEnemies.Count;
 
+    public bool HasAliveElite
+    {
+        get
+        {
+            for (int i = 0; i < _aliveEnemies.Count; i++)
+            {
+                var obj = _aliveEnemies[i];
+                if (obj != null && obj.activeInHierarchy && obj.GetComponent<Elite>() != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    public bool HasAliveBoss
+    {
+        get
+        {
+            for (int i = 0; i < _aliveEnemies.Count; i++)
+            {
+                var obj = _aliveEnemies[i];
+                if (obj != null && obj.activeInHierarchy && obj.GetComponent<Boss>() != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     private void Awake()
     {
         RegisterPools();
@@ -412,7 +444,11 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
 
         _aliveEnemies.Add(enemyObj);
         OnAliveEnemyCountChanged?.Invoke(_aliveEnemies.Count);
-        if (enemyBase is Boss boss)
+        if (enemyBase is Elite)
+        {
+            OnboardingHost.ExistingInstance?.RegisterActiveElite(enemyBase);
+        }
+        else if (enemyBase is Boss boss)
         {
             OnBossSpawned?.Invoke(boss);
         }
@@ -462,7 +498,11 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         }
 
         OnAliveEnemyCountChanged?.Invoke(_aliveEnemies.Count);
-        if (enemy is Boss boss)
+        if (enemy is Elite)
+        {
+            OnboardingHost.ExistingInstance?.UnregisterActiveElite(enemy);
+        }
+        else if (enemy is Boss boss)
         {
             OnBossRemoved?.Invoke(boss);
         }
@@ -521,7 +561,11 @@ public class WaveSpawner : MonoBehaviour, System.IDisposable
         CancelActiveCombatActions();
         foreach (var enemyObject in new List<GameObject>(_aliveEnemies))
         {
-            if (enemyObject != null && enemyObject.GetComponent<EnemyBase>() is Boss boss)
+            if (enemyObject != null && enemyObject.GetComponent<EnemyBase>() is Elite elite)
+            {
+                OnboardingHost.ExistingInstance?.UnregisterActiveElite(elite);
+            }
+            else if (enemyObject != null && enemyObject.GetComponent<EnemyBase>() is Boss boss)
             {
                 OnBossRemoved?.Invoke(boss);
             }

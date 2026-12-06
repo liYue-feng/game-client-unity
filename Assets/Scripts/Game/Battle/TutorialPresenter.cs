@@ -1,29 +1,43 @@
 using Game.Gameplay;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 第 1 关第一次进入时，在左上角依次提示移动、攻击、冲刺、弹反。
-/// 不暂停、不挡操作。自动游玩注入脚本输入时不出现，也不写进度。
+/// 战斗场景新手引导驱动器：
+/// - 替换旧的四步本地 TutorialSequence 路径，全面改为由 OnboardingHost.Instance.Director 驱动；
+/// - 逐帧同步 InputMediator 的脚本输入来源，自动游玩或注入输入时隐藏且不写进度；
+/// - 仅在可操作帧把真实输入转给 Director.ObserveTutorialInput，并用非缩放时间推进可见计时；
+/// - 视觉容器与纸条由水墨引导展示层统一渲染（步骤 3 进一步补全水墨视觉与指向圈）。
 /// </summary>
 public sealed class TutorialPresenter : MonoBehaviour
 {
-    private TutorialSequence _sequence;
+    private OnboardingHost _host;
+    private OnboardingDirector _director;
     private InputMediator _input;
+    private PlayerInputBridge _inputBridge;
+    private CharacterStats _playerStats;
+
+    private GameObject _canvasObject;
     private GameObject _strip;
     private Text _label;
     private Texture2D _paper;
+    private bool _subscribed;
+    private bool _isHintPresented;
 
     private void Start()
     {
-        _sequence = new TutorialSequence(LevelProgressStore.SavedTutorialStep);
-        _input = FindObjectOfType<InputMediator>();
+        _host = OnboardingHost.Instance;
+        _director = _host.Director;
+        ResolvePlayerReferences();
         BuildStrip();
-        Refresh();
+        Subscribe();
+        SyncAutomationAndRefresh();
     }
 
     private void OnDestroy()
     {
+        Unsubscribe();
         if (_paper != null)
         {
             Destroy(_paper);
@@ -33,82 +47,165 @@ public sealed class TutorialPresenter : MonoBehaviour
 
     private void Update()
     {
-        if (_input == null)
+        if (_host == null)
         {
-            _input = FindObjectOfType<InputMediator>();
+            _host = OnboardingHost.Instance;
+            _director = _host.Director;
+            Subscribe();
         }
 
-        if (!ShouldTeach())
+        if (_input == null || _inputBridge == null || _playerStats == null)
         {
-            if (_strip != null)
-            {
-                _strip.SetActive(false);
-            }
-
-            return;
+            ResolvePlayerReferences();
         }
 
-        _sequence.Observe(
-            _input.MoveInput,
-            _input.AttackPressed,
-            _input.DashPressed,
-            _input.ParryPressed,
-            Time.deltaTime);
-        if (_sequence.PersistedStep != LevelProgressStore.SavedTutorialStep)
+        _host.SyncAutomatedFromInput(_input);
+
+        if (CanObservePlayerInput())
         {
-            LevelProgressStore.SavedTutorialStep = _sequence.PersistedStep;
+            _director.ObserveTutorialInput(
+                _input.MoveInput,
+                _input.AttackPressed,
+                _input.DashPressed,
+                _input.ParryPressed,
+                Time.deltaTime);
         }
 
         Refresh();
+
+        if (_isHintPresented && _strip != null && _strip.activeInHierarchy)
+        {
+            _director.TickVisibleHint(Time.unscaledDeltaTime);
+        }
     }
 
-    private bool ShouldTeach()
+    private void ResolvePlayerReferences()
     {
-        return _sequence != null
-            && !_sequence.IsDone
-            && LevelRunContext.SelectedLevel == 1
-            && (_input == null || _input.ScriptedInputSupplier == null);
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            _input = player.GetComponent<InputMediator>();
+            _inputBridge = player.GetComponent<PlayerInputBridge>();
+            _playerStats = player.GetComponent<CharacterStats>();
+        }
+        else if (_input == null)
+        {
+            _input = FindObjectOfType<InputMediator>();
+        }
+    }
+
+    private bool CanObservePlayerInput()
+    {
+        if (_director == null || _input == null)
+        {
+            return false;
+        }
+
+        if (_input.ScriptedInputSupplier != null || _host.IsAutomated)
+        {
+            return false;
+        }
+
+        if (Time.timeScale <= 0f)
+        {
+            return false;
+        }
+
+        if (_inputBridge != null && !_inputBridge.InputEnabled)
+        {
+            return false;
+        }
+
+        if (_playerStats != null && _playerStats.IsDead)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void Subscribe()
+    {
+        if (_subscribed || _director == null)
+        {
+            return;
+        }
+
+        _director.HintChanged += HandleHintChanged;
+        _subscribed = true;
+    }
+
+    private void Unsubscribe()
+    {
+        if (!_subscribed || _director == null)
+        {
+            return;
+        }
+
+        _director.HintChanged -= HandleHintChanged;
+        _subscribed = false;
+    }
+
+    private void HandleHintChanged(OnboardingStep _)
+    {
+        Refresh();
+    }
+
+    private void SyncAutomationAndRefresh()
+    {
+        _host.SyncAutomatedFromInput(_input);
+        Refresh();
     }
 
     private void Refresh()
     {
-        if (_strip == null || _label == null || _sequence == null)
+        if (_strip == null || _label == null || _director == null)
         {
+            _isHintPresented = false;
             return;
         }
 
-        if (!ShouldTeach())
+        var step = _director.CurrentHint;
+        if (step == null || _host.IsAutomated)
         {
-            _strip.SetActive(false);
+            _isHintPresented = false;
+            if (_strip.activeSelf)
+            {
+                _strip.SetActive(false);
+            }
             return;
         }
 
-        _strip.SetActive(true);
+        if (!_strip.activeSelf)
+        {
+            _strip.SetActive(true);
+        }
+
         var scheme = InkTouchControls.PreferTouchHints ? InputScheme.Touch : InputScheme.Keyboard;
-        var hint = TutorialSequence.Hint(_sequence.Current, scheme);
-        _label.text = _sequence.IsLingering ? hint + "  ·  已成" : hint;
+        var hint = step.TextFor(scheme);
+        _label.text = _director.IsTutorialLingering ? hint + "  ·  已成" : hint;
+        _isHintPresented = true;
     }
 
     private void BuildStrip()
     {
-        var canvasObject = new GameObject("TutorialCanvas");
-        canvasObject.transform.SetParent(transform, false);
-        var canvas = canvasObject.AddComponent<Canvas>();
+        _canvasObject = new GameObject("TutorialCanvas");
+        _canvasObject.transform.SetParent(transform, false);
+        var canvas = _canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 40;
-        var scaler = canvasObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(960f, 540f);
-        scaler.matchWidthOrHeight = 0.5f;
+        InkUiLayout.EnsureCanvasScaler(_canvasObject);
+        _canvasObject.AddComponent<GraphicRaycaster>();
 
         _strip = new GameObject("TutorialStrip");
-        _strip.transform.SetParent(canvasObject.transform, false);
+        _strip.transform.SetParent(_canvasObject.transform, false);
         var rect = _strip.AddComponent<RectTransform>();
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(0f, 1f);
         rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(32f, -32f);
-        rect.sizeDelta = new Vector2(392f, 72f);
+        rect.anchoredPosition = new Vector2(80f, -92f);
+        rect.sizeDelta = new Vector2(420f, 72f);
+
         var image = _strip.AddComponent<RawImage>();
         _paper = CreateStrip(196, 36);
         image.texture = _paper;
@@ -122,8 +219,8 @@ public sealed class TutorialPresenter : MonoBehaviour
         labelRect.offsetMin = new Vector2(20f, 8f);
         labelRect.offsetMax = new Vector2(-16f, -8f);
         _label = labelObject.AddComponent<Text>();
-        _label.font = InkUiFont.BodyFont();
-        _label.fontSize = InkUiFont.Label;
+        CombatUiFontProvider.ApplyRole(_label, UiFontRole.Calligraphy);
+        _label.fontSize = 20;
         _label.alignment = TextAnchor.MiddleLeft;
         _label.color = InkArtColors.Sumi;
         _label.raycastTarget = false;

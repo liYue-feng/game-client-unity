@@ -31,6 +31,9 @@ public class LevelUpUI : MonoBehaviour
     /// <summary>是否打开中</summary>
     public bool IsOpen => _isOpen;
 
+    /// <summary>是否已打开且存在可见可选卡片。</summary>
+    public bool HasVisibleOptions => _isOpen && _currentOptions != null && _currentOptions.Count > 0;
+
     private void Awake()
     {
         _upgradeManager = FindObjectOfType<UpgradeManager>();
@@ -66,6 +69,16 @@ public class LevelUpUI : MonoBehaviour
 
         RequestLevelUpPause();
         RefreshOptions();
+
+        if (_currentOptions != null && _currentOptions.Count > 0)
+        {
+            var onboarding = OnboardingHost.ExistingInstance;
+            if (onboarding != null)
+            {
+                onboarding.SyncAutomatedFromInput(FindObjectOfType<InputMediator>());
+                onboarding.Director.NotifyLevelUpChoiceShown();
+            }
+        }
     }
 
     /// <summary>自动游玩时选第一项，避免升级界面把时间停在 0。</summary>
@@ -94,6 +107,7 @@ public class LevelUpUI : MonoBehaviour
         ReleaseLevelUpPause();
         ClearOptions();
         _currentOptions = new List<ItemData>();
+        OnboardingHost.ExistingInstance?.Director.NotifyLevelUpChoiceClosed();
 
         if (_pendingOptions.Count > 0 && isActiveAndEnabled)
         {
@@ -341,6 +355,13 @@ public class LevelUpUI : MonoBehaviour
         // 统一走 UpgradeManager
         if (_upgradeManager != null)
             _upgradeManager.ApplyUpgrade(item);
+
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SyncAutomatedFromInput(FindObjectOfType<InputMediator>());
+            onboarding.Director.NotifyLevelUpChoiceSelected();
+        }
 
         OnUpgradeSelected?.Invoke(item);
         Hide();

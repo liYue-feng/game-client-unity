@@ -32,6 +32,7 @@ public class Achievement
 public class AchievementManager : MonoBehaviour, IGameService
 {
     private static AchievementManager _instance;
+    public static AchievementManager ExistingInstance => _instance;
     public static AchievementManager Instance
     {
         get

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Gameplay;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -140,6 +141,9 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.SetStageSelectMapReady(true);
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         if (_paperTex != null)
         {
             Destroy(_paperTex);
@@ -154,6 +158,10 @@ public sealed class StageSelectUI : MonoBehaviour
 
     private void BuildUI()
     {
+        var onboarding = OnboardingHost.Instance;
+        onboarding.SetStageSelectMapReady(false);
+        onboarding.PushMenuScreen(OnboardingCatalog.StageSelectScreen, this);
+
         var canvasGo = new GameObject("StageSelectCanvas");
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
@@ -524,6 +532,13 @@ public sealed class StageSelectUI : MonoBehaviour
 
         RefreshNodes();
         RefreshDetailBar();
+
+        var onboarding = OnboardingHost.ExistingInstance;
+        if (onboarding != null)
+        {
+            onboarding.SetStageSelectMapReady(true);
+            onboarding.NotifyChapterViewed(_currentChapter);
+        }
     }
 
     public void SelectStage(int stageIndexOneBased)
@@ -641,6 +656,7 @@ public sealed class StageSelectUI : MonoBehaviour
     {
         var level = LevelCatalog.LoadProduction().Find(_currentChapter, _selectedStageIndex);
         if (level == null || !LevelProgressRules.IsUnlocked(level.level, LevelAccess.HighestCleared())) return;
+        OnboardingHost.ExistingInstance?.Director.NotifyStartBattleSelected();
         LevelRunContext.Select(level.level);
         AudioManager.Instance?.PlaySFX("ui_click");
         int chapter = _currentChapter;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Gameplay.Onboarding;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -73,6 +74,7 @@ public class AchievementUI : MonoBehaviour
         _built = true;
         BuildUI();
         RefreshItems();
+        OnboardingHost.Instance.PushMenuScreen(OnboardingCatalog.AchievementsScreen, this);
 
         var mgr = AchievementManager.Instance;
         if (mgr != null)
@@ -518,6 +520,8 @@ public class AchievementUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnboardingHost.ExistingInstance?.PopMenuScreen(this);
+
         var mgr = AchievementManager.Instance;
         if (mgr != null)
         {
