@@ -23,6 +23,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
     private const float StripHeightWithSub = 94f;
     private const float FadeDurationSeconds = 0.20f;
     private const float SafeMargin = 16f;
+    private const float HintLeftPadding = 72f;
+    private const float HintRightPadding = 22f;
 
     private enum MentorMood
     {
@@ -306,11 +308,11 @@ public sealed class OnboardingOverlayView : MonoBehaviour
 
         bool showSub = step.Id == OnboardingStepId.FirstStyleSwitch;
         _subInfoText.gameObject.SetActive(showSub);
-        _stripRect.sizeDelta = new Vector2(StripWidth, showSub ? StripHeightWithSub : StripHeightNormal);
         if (showSub)
         {
             RefreshStyleSwitchDynamicState();
         }
+        UpdateStripSize(showSub);
 
         if (forceRebuildKeycaps || stepChanged)
         {
@@ -440,6 +442,11 @@ public sealed class OnboardingOverlayView : MonoBehaviour
             _lastStyleSubText = text;
             _subInfoText.text = text;
             _subInfoText.color = ready ? (Color)InkArtColors.Cinnabar : (Color)InkArtColors.Mid;
+            if (_stripRect != null)
+            {
+                UpdateStripSize(showSub: true);
+                ApplyStripPlacement();
+            }
         }
 
         if (ready != _lastSpecialReady && _lastScheme == InputScheme.Keyboard)
@@ -622,17 +629,17 @@ public sealed class OnboardingOverlayView : MonoBehaviour
                 break;
             case "AttackControl":
                 _resolvedTarget = _lastScheme == InputScheme.Touch
-                    ? FindActiveRect("轻点出剑")
+                    ? FindActiveRect("BtnSkillSlash")
                     : (_keycapsObj != null && _keycapsObj.activeInHierarchy ? _keycapsRect : null);
                 break;
             case "DashControl":
                 _resolvedTarget = _lastScheme == InputScheme.Touch
-                    ? FindActiveRect("横划闪身")
+                    ? FindActiveRect("BtnSkillDash")
                     : (_keycapsObj != null && _keycapsObj.activeInHierarchy ? _keycapsRect : null);
                 break;
             case "ParryControl":
                 _resolvedTarget = _lastScheme == InputScheme.Touch
-                    ? FindActiveRect("长按弹反")
+                    ? null
                     : (_keycapsObj != null && _keycapsObj.activeInHierarchy ? _keycapsRect : null);
                 break;
             case "UpgradeChoice":
@@ -777,6 +784,30 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         return FindActiveRect("BtnStageSelect");
     }
 
+    private void UpdateStripSize(bool showSub)
+    {
+        if (_stripRect == null)
+        {
+            return;
+        }
+
+        float cw = _canvasRect != null && _canvasRect.rect.width > 1f
+            ? _canvasRect.rect.width
+            : InkUiLayout.ReferenceWidth;
+        float textWidth = _hintText != null ? _hintText.preferredWidth : 0f;
+        if (showSub && _subInfoText != null)
+        {
+            textWidth = Mathf.Max(textWidth, _subInfoText.preferredWidth);
+        }
+
+        float maxWidth = Mathf.Max(StripWidth, cw - SafeMargin * 2f);
+        float width = Mathf.Clamp(
+            Mathf.Ceil(Mathf.Max(StripWidth, HintLeftPadding + textWidth + HintRightPadding)),
+            StripWidth,
+            maxWidth);
+        _stripRect.sizeDelta = new Vector2(width, showSub ? StripHeightWithSub : StripHeightNormal);
+    }
+
     private void ApplyStripPlacement()
     {
         if (_stripRect == null || _canvasRect == null || _activeStep == null)
@@ -801,8 +832,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         }
         else if (_activeStep.Id == OnboardingStepId.FirstBoss)
         {
-            // 墨兽登场：右上安全位，紧贴 Boss 血条右下方，避开 Boss 血条、暂停印章与主角
-            topLeftPos = new Vector2(cw - size.x - 16f, 138f);
+            // 墨兽登场：右上安全位，紧贴 Boss 血条右下方，避开 Boss 血条、暂停印章与主角，并留出 >= 24px(1080p) 右边距
+            topLeftPos = new Vector2(cw - size.x - SafeMargin, 138f);
         }
         else if (_activeStep.Id == OnboardingStepId.FirstStyleSwitch)
         {
@@ -1265,15 +1296,15 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         hintRt.anchorMin = new Vector2(0f, 1f);
         hintRt.anchorMax = new Vector2(1f, 1f);
         hintRt.pivot = new Vector2(0f, 1f);
-        hintRt.offsetMin = new Vector2(72f, -62f);
-        hintRt.offsetMax = new Vector2(-16f, -30f);
+        hintRt.offsetMin = new Vector2(HintLeftPadding, -62f);
+        hintRt.offsetMax = new Vector2(-HintRightPadding, -30f);
         _hintText = hintObj.AddComponent<Text>();
         _hintText.text = string.Empty;
         _hintText.fontSize = 20;
         _hintText.alignment = TextAnchor.MiddleLeft;
         _hintText.color = InkArtColors.Sumi;
         _hintText.raycastTarget = false;
-        _hintText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _hintText.horizontalOverflow = HorizontalWrapMode.Wrap;
         _hintText.verticalOverflow = VerticalWrapMode.Overflow;
         CombatUiFontProvider.ApplyRole(_hintText, UiFontRole.Calligraphy);
 
@@ -1284,8 +1315,8 @@ public sealed class OnboardingOverlayView : MonoBehaviour
         subRt.anchorMin = new Vector2(0f, 0f);
         subRt.anchorMax = new Vector2(1f, 0f);
         subRt.pivot = new Vector2(0f, 0f);
-        subRt.offsetMin = new Vector2(72f, 8f);
-        subRt.offsetMax = new Vector2(-16f, 34f);
+        subRt.offsetMin = new Vector2(HintLeftPadding, 8f);
+        subRt.offsetMax = new Vector2(-HintRightPadding, 34f);
         _subInfoText = subObj.AddComponent<Text>();
         _subInfoText.text = string.Empty;
         _subInfoText.fontSize = 16;

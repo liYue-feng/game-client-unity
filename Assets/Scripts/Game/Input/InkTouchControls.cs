@@ -44,7 +44,6 @@ public sealed class InkTouchControls : MonoBehaviour
     private Sprite _knobSprite;
     private Image _originPaper;
     private Texture2D _speckTexture;
-    private GameObject _hints;
 
     private void OnEnable()
     {
@@ -146,11 +145,6 @@ public sealed class InkTouchControls : MonoBehaviour
         if (_knob != null)
         {
             _knob.gameObject.SetActive(Current.JoystickActive);
-        }
-
-        if (_hints != null && _hints.activeSelf != showIdle)
-        {
-            _hints.SetActive(showIdle);
         }
 
         if (Current.JoystickActive)
@@ -282,21 +276,6 @@ public sealed class InkTouchControls : MonoBehaviour
             _specks[i] = image;
         }
 
-        _hints = new GameObject("GestureHints");
-        _hints.transform.SetParent(_canvasRect, false);
-        var hintsRect = _hints.AddComponent<RectTransform>();
-        hintsRect.anchorMin = new Vector2(0.5f, 0.5f);
-        hintsRect.anchorMax = new Vector2(0.5f, 0.5f);
-        hintsRect.anchoredPosition = new Vector2(280f, 152f);
-        hintsRect.sizeDelta = new Vector2(200f, 160f);
-        var lines = new[] { "轻点出剑", "上划重击", "横划闪身", "长按弹反" };
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var text = CreateHint(_hints.transform, lines[i]);
-            text.rectTransform.anchoredPosition = new Vector2(0f, 56f - i * 32f);
-        }
-
-        _hints.SetActive(PreferTouchHints);
         _origin.gameObject.SetActive(false);
     }
 
@@ -317,22 +296,6 @@ public sealed class InkTouchControls : MonoBehaviour
         image.raycastTarget = false;
         image.color = InkArtColors.Sumi;
         return rect;
-    }
-
-    private static Text CreateHint(Transform parent, string content)
-    {
-        var textObject = new GameObject(content);
-        textObject.transform.SetParent(parent, false);
-        var rect = textObject.AddComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(180f, 28f);
-        var text = textObject.AddComponent<Text>();
-        text.font = InkUiFont.BodyFont();
-        text.fontSize = InkUiFont.Body;
-        text.alignment = TextAnchor.MiddleRight;
-        text.color = InkArtColors.Dense;
-        text.text = content;
-        text.raycastTarget = false;
-        return text;
     }
 
     private static Texture2D CreateBlot(int size, float seed)

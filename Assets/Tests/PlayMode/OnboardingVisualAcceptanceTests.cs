@@ -88,6 +88,7 @@ namespace Game.Tests.PlayMode
 
                 SetStatic("InkTouchControls", "ForceMobileChrome", true);
                 yield return WaitFrames(3);
+                Assert.That(GameObject.Find("GestureHints"), Is.Null, "触屏模式不应显示旧的右上角手势文字残留。");
                 AssertOverlayTypographyAndNoMissingGlyphs(battleOverlay);
                 yield return CaptureComposite(Path.Combine(shotsDir, "02b-move-touch.png"), battleOverlay);
                 SetStatic("InkTouchControls", "ForceMobileChrome", false);
@@ -413,6 +414,8 @@ namespace Game.Tests.PlayMode
                 Canvas.ForceUpdateCanvases();
                 yield return null;
 
+                AssertStripMarginsAndTextFit(activeOverlay, outputPath);
+
                 tex = new Texture2D(ShotWidth, ShotHeight, TextureFormat.RGBA32, false);
                 RenderTexture.active = rt;
                 cam.Render();
@@ -448,6 +451,37 @@ namespace Game.Tests.PlayMode
                 UnityEngine.Object.DestroyImmediate(rt);
                 if (tempCamObj != null) UnityEngine.Object.DestroyImmediate(tempCamObj);
             }
+        }
+
+        private static void AssertStripMarginsAndTextFit(Component overlay, string outputPath)
+        {
+            if (overlay == null)
+            {
+                return;
+            }
+
+            var canvas = overlay.GetComponentInChildren<Canvas>(true);
+            var canvasRt = canvas != null ? canvas.GetComponent<RectTransform>() : null;
+            var strip = overlay.GetComponentsInChildren<RectTransform>(true)
+                .FirstOrDefault(rt => rt.name == "TutorialStrip");
+            var hintText = overlay.GetComponentsInChildren<Text>(true)
+                .FirstOrDefault(t => t.name == "Hint");
+            if (canvasRt == null || strip == null || !strip.gameObject.activeInHierarchy || hintText == null)
+            {
+                return;
+            }
+
+            float scaleTo1080p = ShotWidth / Mathf.Max(1f, canvasRt.rect.width);
+            float leftPx = strip.anchoredPosition.x * scaleTo1080p;
+            float rightMarginPx = (canvasRt.rect.width - (strip.anchoredPosition.x + strip.rect.width)) * scaleTo1080p;
+            Assert.That(leftPx, Is.GreaterThanOrEqualTo(24f - 0.5f),
+                $"引导纸条左边距不足 24px（1920x1080）：实际 {leftPx:F1}px ({outputPath})");
+            Assert.That(rightMarginPx, Is.GreaterThanOrEqualTo(24f - 0.5f),
+                $"引导纸条右边距不足 24px（1920x1080）：实际 {rightMarginPx:F1}px ({outputPath})");
+
+            float hintAvailableWidth = hintText.rectTransform.rect.width;
+            Assert.That(hintText.preferredWidth, Is.LessThanOrEqualTo(hintAvailableWidth + 1f),
+                $"引导正文宽度 {hintText.preferredWidth:F1} 超过纸条文本区宽度 {hintAvailableWidth:F1}（文本：{hintText.text}，{outputPath}）");
         }
 
         private static void ResetOnboardingAndProgress()
