@@ -16,7 +16,7 @@ except ImportError:
 SHEETS = {
     'player': ('Player', 512, 1.48, {'idle': 4, 'run': 6, 'attack': 6, 'heavy': 6,
                                       'dash': 4, 'hurt': 2, 'die': 6, 'parry': 4, 'parry-success': 4}),
-    'grunt': ('Enemies/Grunt', 512, 0.65, {'idle': 4}),
+    'grunt': ('Enemies/Grunt', 512, 0.65, {'idle': 4, 'walk': 4, 'attack': 4, 'hurt': 2, 'die': 4}),
     'archer': ('Enemies/Archer', 512, 1.16, {'idle': 4, 'attack': 4, 'hurt': 2, 'die': 4}),
     'elite': ('Enemies/Elite', 512, 1.35, {'idle': 4, 'attack': 6, 'hurt': 2, 'die': 4}),
     'boss': ('Enemies/Boss', 768, 2.25, {'idle': 4, 'attack': 6, 'hurt': 2, 'die': 6}),
